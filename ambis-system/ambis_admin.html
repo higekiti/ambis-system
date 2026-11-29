@@ -4242,6 +4242,7 @@ function renderPlList(){
         <td><div class="action-btns">
           ${p.status==='confirmed'&&p.date&&p.date>=today?plCalBtnHtml(p):''}
           <button class="btn btn-ghost btn-sm" onclick="openPlModal('edit','${escapeHtml(p.id)}')">編集</button>
+          ${p.status!=='request'?`<button class="btn btn-ghost btn-sm" title="同じ方の次回のレッスンを、今回の内容をコピーして登録" onclick="openPlModal('copy','${escapeHtml(p.id)}')">次回を登録</button>`:''}
         </div></td>
       </tr>`;
     }).join('');
@@ -4285,10 +4286,11 @@ function openPlModal(mode,id){
   const sel=document.getElementById('pl-member-sel');
   sel.innerHTML='<option value="">（選ぶと名前・連絡先が入ります）</option>'+members.filter(m=>m.status!=='left').map(m=>`<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('');
   document.getElementById('pl-paste-box').style.display='none'; document.getElementById('pl-paste-msg').textContent='';
-  if(mode==='edit'&&id){
+  if((mode==='edit'||mode==='copy')&&id){
     const p=privateLessons.find(x=>x.id===id); if(!p) return;
-    editingPlId=id;
-    document.getElementById('modal-pl-title').textContent='プライベートレッスンを編集';
+    const isCopy = mode==='copy';
+    editingPlId = isCopy ? null : id;
+    document.getElementById('modal-pl-title').textContent = isCopy ? '次回のプライベートレッスンを登録（前回の内容をコピー）' : 'プライベートレッスンを編集';
     const kind=p.kind||(p.memberId?'member':'guest');
     document.getElementById('pl-kind').value=kind; sel.value=p.memberId||'';
     const f={'pl-name':plName(p),'pl-kana':p.kana,'pl-phone':p.phone,'pl-email':p.email,'pl-age':p.age,'pl-guardian':p.guardian,'pl-belt':p.belt,'pl-guard':p.guard,'pl-weight':p.weight,'pl-height':p.height,
@@ -4299,8 +4301,20 @@ function openPlModal(mode,id){
     document.getElementById('pl-rcv-method').value=(p.rcvMethod&&p.rcvMethod!=='stripe')?p.rcvMethod:'cash'; document.getElementById('pl-rcv-date').value=p.rcvDate||p.date||'';
     document.getElementById('pl-price').value=p.price||PRIVATE_LESSON_FEE;
     document.getElementById('pl-paste-wrap').style.display='none';
-    document.getElementById('pl-actions-row').style.display='block';
-    document.getElementById('pl-del-btn').style.display='inline-block';
+    document.getElementById('pl-actions-row').style.display=isCopy?'none':'block';
+    document.getElementById('pl-del-btn').style.display=isCopy?'none':'inline-block';
+    if(isCopy){
+      // 次回分：日付は前回の1週間後（あとで変更可）・支払いは未払いから・申込時の希望日やメモは引き継がない
+      let nd='';
+      if(p.date){ const d=p.date.split('-').map(Number); const t=new Date(d[0],d[1]-1,d[2]+7); nd=localDateStr(t); }
+      document.getElementById('pl-date').value=nd;
+      document.getElementById('pl-status').value= nd ? 'confirmed' : 'request';
+      document.getElementById('pl-pay').value='pending';
+      document.getElementById('pl-rcv-method').value='cash'; document.getElementById('pl-rcv-date').value='';
+      document.getElementById('pl-wishes').value=''; document.getElementById('pl-note').value='';
+      setTimeout(()=>{ const el=document.getElementById('pl-date'); if(el){ el.focus(); } },200);
+      showToast('前回の内容をコピーしました。日付と時間を確認して保存してください');
+    }
   } else {
     document.getElementById('modal-pl-title').textContent='プライベートレッスン登録';
     document.getElementById('pl-paste-wrap').style.display='block';
