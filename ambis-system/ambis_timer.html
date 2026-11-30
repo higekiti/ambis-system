@@ -518,12 +518,28 @@ let lastAct=Date.now();
 function activity(){lastAct=Date.now();if(document.body.classList.contains('idle-on'))document.body.classList.remove('idle-on');}
 const WD=['日','月','火','水','木','金','土'];
 function toMin(t){const [h,m]=t.split(':').map(Number);return h*60+m;}
+// 管理アプリの「臨時変更・休講」を反映（モニターがログインしていればクラウドから・なければこの端末に残っている分）
+try{ window.__schEx = window.__schEx || JSON.parse(localStorage.getItem('ambis_schedule_exceptions')||'[]'); }catch(e){ window.__schEx=[]; }
+function ymdOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function normCls(n){return String(n||'').replace(/クラス$/,'');}
+function dayListFor(dt){
+  const ds=ymdOf(dt), ex=(window.__schEx||[]).filter(e=>e&&e.date===ds);
+  const hit=(e,c)=>(!e.targetClass||normCls(e.targetClass)===normCls(c.n))&&(!e.targetStart||e.targetStart===c.s);
+  let list=[];
+  SCHEDULE.filter(c=>c.dow===dt.getDay()).forEach(c=>{
+    if(ex.some(e=>e.type==='cancel'&&hit(e,c))) return;
+    const chg=ex.find(e=>e.type==='change'&&hit(e,c)&&e.newStart);
+    list.push(chg?{...c,s:chg.newStart,e:chg.newEnd||c.e,chg:true}:{...c});
+  });
+  ex.filter(e=>e.type==='extra'&&e.newStart).forEach(e=>list.push({dow:dt.getDay(),s:e.newStart,e:e.newEnd||e.newStart,n:e.targetClass||'臨時開催',chg:true}));
+  return list.sort((a,b)=>a.s.localeCompare(b.s));
+}
 function dayList(dow){return SCHEDULE.filter(c=>c.dow===dow).sort((a,b)=>a.s.localeCompare(b.s));}
 function renderIdle(){
   const now=new Date();const nowMin=now.getHours()*60+now.getMinutes();
   // 今日まだ残っているクラスがあれば「今日」、なければ次にクラスがある日を表示
-  let off=0,list=dayList(now.getDay());
-  if(!list.some(c=>toMin(c.e)>nowMin)){for(let d=1;d<8;d++){const dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d);const l=dayList(dt.getDay());if(l.length){off=d;list=l;break;}}}
+  let off=0,list=dayListFor(now);
+  if(!list.some(c=>toMin(c.e)>nowMin)){for(let d=1;d<8;d++){const dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d);const l=dayListFor(dt);if(l.length){off=d;list=l;break;}}}
   const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+off);
   $('sch-k').textContent=off===0?'TODAY':(off===1?'TOMORROW':'NEXT');
   $('sch-d').textContent=`${day.getMonth()+1}月${day.getDate()}日（${WD[day.getDay()]}）`;
@@ -533,10 +549,10 @@ function renderIdle(){
     if(off===0&&toMin(c.e)<=nowMin){cls='past';bd='DONE';}
     else if(off===0&&toMin(c.s)<=nowMin){cls='now';bd='NOW';}
     else if(!nextMarked){cls='next';bd='NEXT';nextMarked=true;}
-    return `<div class="sch-row ${cls}"><div class="tm">${c.s}–${c.e}</div><div class="nm">${c.n}</div><div class="bd">${bd}</div></div>`;
+    return `<div class="sch-row ${cls}"><div class="tm">${c.s}–${c.e}</div><div class="nm">${c.n}${c.chg?'<span style="font-size:.62em;opacity:.75;margin-left:.5em;">（時間変更）</span>':''}</div><div class="bd">${bd}</div></div>`;
   }).join(''):'<div class="sch-empty">本日のクラスはありません</div>';
   // 1週間のクラス数
-  let wk='';for(let i=0;i<7;i++){const dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);const n=dayList(dt.getDay()).length;
+  let wk='';for(let i=0;i<7;i++){const dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);const n=dayListFor(dt).length;
     wk+=`<div class="wk ${i===0?'today':''} ${n?'':'off'}"><div class="w">${i===0?'今日':WD[dt.getDay()]}</div><div class="c">${n||'—'}</div><div class="u">${n?'クラス':'休み'}</div></div>`;}
   $('sch-week').innerHTML=wk;
   $('idle-date').textContent=`${now.getFullYear()}.${now.getMonth()+1}.${now.getDate()}（${WD[now.getDay()]}）`;
@@ -623,7 +639,7 @@ requestAnimationFrame(loop);
 /* ══ スマホ連携（Firebase：timer/command ← スマホ、timer/state ← モニター） ══ */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check.js";
-import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { getAuth, signInWithCredential, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 const firebaseConfig = {
@@ -689,6 +705,13 @@ function setupDisplay(){
       publish();
     });
     publish(); beat=setInterval(publish,60000);           // 1分ごとに「モニター生きてます」を送る
+    // 臨時変更・休講（管理アプリで登録）を待機画面のスケジュールに反映
+    if(!window.__schExUnsub){
+      window.__schExUnsub=onSnapshot(collection(db,'schedule_exceptions'),snap=>{
+        window.__schEx=snap.docs.map(d=>d.data());
+        try{ localStorage.setItem('ambis_schedule_exceptions',JSON.stringify(window.__schEx)); }catch(e){}
+      },()=>{});
+    }
   });
 }
 
