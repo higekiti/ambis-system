@@ -550,6 +550,15 @@ input:focus,select:focus{border-color:var(--navy-light);}
 .news-like.on{border-color:#C8A769;background:#fbf6ec;color:#122E53;font-weight:600;}
 .news-like.on .nl-ic{filter:none;opacity:1;}
 .news-like .nl-n:empty{display:none;}
+.sched-alert{background:#fbf6ec;border:1px solid #e9d9b8;border-radius:12px;padding:10px 14px;margin-bottom:12px;cursor:pointer;}
+.sched-alert .sa-h{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;color:#a8894f;margin-bottom:4px;}
+.sched-alert .sa-go{font-size:20px;line-height:1;}
+.sched-alert .sa-row{display:flex;gap:8px;align-items:baseline;font-size:12px;line-height:1.6;color:#3a4656;}
+.sched-alert .sa-d{min-width:66px;font-weight:700;color:#122E53;}
+.sched-alert .sa-t{font-size:9.5px;padding:0 6px;border-radius:8px;background:#fff1d6;color:#a8894f;white-space:nowrap;}
+.sched-alert .sa-w{flex:1;}
+.sched-alert .sa-w b{color:#122E53;}
+.sched-alert .sa-more{font-size:10.5px;color:#a8894f;margin-top:2px;}
 .news-alert{display:flex;align-items:center;gap:12px;background:#122E53;color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:12px;cursor:pointer;box-shadow:0 2px 8px rgba(18,46,83,.18);}
 .news-alert .na-ic{font-size:20px;}
 .news-alert .na-txt{flex:1;min-width:0;}
@@ -1449,7 +1458,7 @@ function initCard(){
   }
 
   const startStrip=myAtt.length?streakStripHTML(myAtt):myAtt.length===0?`<div class="start-strip"><div class="sst-mark">✦</div><div><div class="sst-title">最初の一歩は、ここから。</div><div class="sst-sub">はじめての練習から、あなたの記録が始まります。</div></div></div>`:'';
-  content.innerHTML=newsAlertHTML()+nextClassBannerHTML()+cardHTML+startStrip+beltHTML+buildCalendar(member.id,myAtt);
+  content.innerHTML=newsAlertHTML()+schedAlertHTML()+nextClassBannerHTML()+cardHTML+startStrip+beltHTML+buildCalendar(member.id,myAtt);
   updateNewsBadge();
   setTimeout(maybeShowOnboarding,400);
   setTimeout(()=>{
@@ -1575,6 +1584,25 @@ function switchGiShop(tab,el){
 function newsAll(){ return window.__newsCache || JSON.parse(localStorage.getItem('ambis_news')||'[]'); }
 function newsSeenIds(){ try{ return new Set(JSON.parse(localStorage.getItem('ambis_news_seen')||'[]')); }catch(e){ return new Set(); } }
 function unreadNews(){ const seen=newsSeenIds(); return newsAll().filter(n=>n&&n.id&&!seen.has(n.id)).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))); }
+// 1週間以内の時間変更・休講・臨時開催（トップに出す）
+function schedAlertHTML(){
+  const now=new Date(), today=localDateStr(now), lim=localDateStr(new Date(now.getFullYear(),now.getMonth(),now.getDate()+7));
+  const dn=['日','月','火','水','木','金','土'], lbl={cancel:'休講',change:'時間変更',extra:'臨時開催'};
+  const list=getExceptions().filter(e=>e&&e.date>=today&&e.date<=lim).sort((a,b)=>(a.date+(a.targetStart||'')).localeCompare(b.date+(b.targetStart||'')));
+  if(!list.length) return '';
+  const line=e=>{
+    const p=e.date.split('-').map(Number), w=dn[new Date(p[0],p[1]-1,p[2]).getDay()];
+    const cls=escapeHtml(e.targetClass||(e.type==='extra'?'臨時開催':'すべてのクラス'))+(e.targetStart?`（${escapeHtml(e.targetStart)}〜の回）`:'');
+    const what = e.type==='change' ? `${cls} → <b>${escapeHtml(e.newStart||'')}〜${escapeHtml(e.newEnd||'')}</b>`
+               : e.type==='extra' ? `${cls} <b>${escapeHtml(e.newStart||'')}〜${escapeHtml(e.newEnd||'')}</b>`
+               : `${cls}は<b>お休み</b>`;
+    return `<div class="sa-row"><span class="sa-d">${p[1]}/${p[2]}（${w}）</span><span class="sa-t">${lbl[e.type]||''}</span><span class="sa-w">${what}</span></div>`;
+  };
+  const shown=list.slice(0,3);
+  return `<div class="sched-alert" onclick="showPage('schedule',document.getElementById('nav-schedule'))">
+    <div class="sa-h"><span>📅 1週間以内のスケジュール変更</span><span class="sa-go">›</span></div>
+    ${shown.map(line).join('')}${list.length>3?`<div class="sa-more">ほか${list.length-3}件</div>`:''}</div>`;
+}
 function newsAlertHTML(){
   const u=unreadNews(); if(!u.length) return '';
   return `<div class="news-alert" onclick="showPage('news',document.getElementById('nav-news'))">
