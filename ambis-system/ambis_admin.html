@@ -508,6 +508,7 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
     <div class="nav-label">OTHER</div>
     <div class="nav-item" onclick="showPage('tournament',this);closeSidebar()"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M5 4H3v2a4 4 0 0 0 4 4"/><path d="M19 4h2v2a4 4 0 0 1-4 4"/></svg></span>注目大会管理</div>
     <div class="nav-item" onclick="showPage('payment',this);closeSidebar()"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 7v10"/><path d="M8 11h8"/><path d="M8 15h8"/></svg></span>支払い管理</div>
+    <div class="nav-item" onclick="showPage('inventory',this);closeSidebar()"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span>道着・帯の在庫</div>
   </nav>
   <div class="sidebar-footer">
     <div class="instructor">INSTRUCTOR<span class="footer-name">Shota Shimizu</span></div>
@@ -700,6 +701,23 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
         <tbody id="pay-other-tbody"></tbody></table>
         <div class="empty-state" id="empty-pay-other" style="display:none;"><p>この月のプライベートレッスン・ビジター・レンタルはありません</p></div>
       </div>
+    </div>
+
+    <!-- ══ PAGE: INVENTORY ══ -->
+    <div class="page" id="page-inventory">
+      <div id="inv-warn" style="display:none;background:#fff4e5;border:1px solid #f1c27d;border-radius:8px;padding:10px 14px;font-size:12px;color:#8a5a00;margin-bottom:14px;"></div>
+      <div style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;line-height:1.7;">道着・帯の在庫は、この画面が正式な記録です。<b>残り＝仕入数 − 特典で渡した数 − 販売 − レンタル用 ± 調整</b>。特典で渡した数は、会員の「特典」欄（道着サイズ・帯の色）から自動で数えます。残りが2以下になると赤く表示します。</div>
+      <div class="section-header"><div class="section-title">道着（ORIGIN 1.0・ブラック）</div></div>
+      <div class="table-wrap"><table id="inv-gi-table"></table></div>
+      <div class="section-header" style="margin-top:22px;"><div class="section-title">帯（BJJ BELT）</div></div>
+      <div class="table-wrap"><table id="inv-belt-table"></table></div>
+      <div style="font-size:11px;color:var(--text-muted);margin:6px 0 0;">※レンタル用の道着・帯（販売しないもの）は「レンタル用」として記録すると、販売用の在庫から引かれます。仕入数の数字は、そのまま書き換えられます（仕入れが増えたとき）。</div>
+      <div class="section-header" style="margin-top:22px;"><div class="section-title">特典で渡した人</div></div>
+      <div class="table-wrap"><table><thead><tr><th>渡した日</th><th>会員</th><th>特典</th><th>道着サイズ</th><th>帯の色</th><th></th></tr></thead><tbody id="inv-benefit-tbody"></tbody></table>
+        <div class="empty-state" id="empty-inv-benefit" style="display:none;"><p>特典で道着・帯を渡した会員はまだいません</p></div></div>
+      <div class="section-header" style="margin-top:22px;"><div class="section-title">販売・レンタル用・調整の記録</div></div>
+      <div class="table-wrap"><table><thead><tr><th>日付</th><th>種類</th><th>品目</th><th>数</th><th>お名前・メモ</th><th></th></tr></thead><tbody id="inv-move-tbody"></tbody></table>
+        <div class="empty-state" id="empty-inv-move" style="display:none;"><p>記録はまだありません</p></div></div>
     </div>
 
     <!-- ══ PAGE: DORMANT ══ -->
@@ -1071,8 +1089,9 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
       </div>
       <div class="form-row-2">
         <div><label>道着・帯の特典</label><select id="f-bn-gi" onchange="updateBenefitNote(true)"><option value="">なし</option><option value="3">道着・帯（3か月継続）</option><option value="6">道着・帯（6か月継続）</option></select></div>
-        <div><label>道着サイズ</label><input type="text" id="f-bn-gisize" placeholder="例：A2"></div>
+        <div><label>道着サイズ</label><select id="f-bn-gisize"><option value="">未定</option><option>A0</option><option>A1</option><option>A2</option><option>A3</option><option>A4</option></select></div>
       </div>
+      <div class="form-row" id="f-bn-belt-row" style="display:none;"><label>特典の帯の色</label><select id="f-bn-beltcolor"><option value="白">白</option><option value="青">青</option><option value="紫">紫</option><option value="茶">茶</option><option value="黒">黒</option><option value="">渡していない</option></select></div>
       <div id="f-bn-gi-wrap" style="display:none;">
         <div class="form-row-2">
           <div><label>道着・帯を渡した日</label><input type="date" id="f-bn-gidate" onchange="updateBenefitNote()"></div>
@@ -1683,6 +1702,28 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
   </div>
 </div>
 
+<div class="modal-overlay" id="modal-invmove">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-header"><div class="modal-title">道着・帯の記録</div><button class="modal-close" onclick="document.getElementById('modal-invmove').classList.remove('open')">×</button></div>
+    <div class="modal-body">
+      <div class="form-row-2">
+        <div><label>日付 *</label><input type="date" id="im-date"></div>
+        <div><label>種類 *</label><select id="im-type"><option value="sale">販売</option><option value="rental">レンタル用にした</option><option value="restock">仕入れ（追加）</option><option value="adjust">調整（棚卸しで数を合わせる）</option></select></div>
+      </div>
+      <div class="form-row-2">
+        <div><label>品目 *</label><select id="im-item"></select></div>
+        <div><label>数 *</label><input type="number" id="im-qty" value="1"><div style="font-size:10px;color:var(--text-muted);">調整は、増やすなら＋、減らすなら−（例：-1）</div></div>
+      </div>
+      <div class="form-row"><label>お名前・メモ</label><input type="text" id="im-note" placeholder="例：山田様（会員価格）／棚卸しで1着不足"></div>
+      <div style="font-size:10.5px;color:var(--text-muted);">販売の金額・支払いは、これまでどおり「AMBIsグッズ販売管理.xlsx」とSquareで記録してください。ここは在庫の数だけです。</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('modal-invmove').classList.remove('open')">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveInvMove()">記録する</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modal-pl">
   <div class="modal">
     <div class="modal-header"><div class="modal-title" id="modal-pl-title">プライベートレッスン登録</div><button class="modal-close" onclick="closePlModal()">×</button></div>
@@ -1798,7 +1839,8 @@ let payments    = JSON.parse(localStorage.getItem('ambis_payments')    || '[]');
 let tournaments = JSON.parse(localStorage.getItem('ambis_tournaments') || '[]');
 let coachingNotes = JSON.parse(localStorage.getItem('ambis_coaching')  || '[]');
 let news          = JSON.parse(localStorage.getItem('ambis_news')      || '[]');
-let newsLikes     = [];   // 会員アプリの「いいね」（読み取りのみ・保存はしない）
+let newsLikes     = [];
+let giInventory   = JSON.parse(localStorage.getItem('ambis_gi_inventory') || '[]');   // 道着・帯の在庫（仕入数と、販売・レンタル用・調整の記録）   // 会員アプリの「いいね」（読み取りのみ・保存はしない）
 let classSchedule = JSON.parse(localStorage.getItem('ambis_schedule')  || 'null') || [
   {id:'sch-1',dow:1,name:'初心者クラス',start:'19:00',end:'20:00',type:'beginner'},
   {id:'sch-2',dow:1,name:'オールレベルクラス',start:'20:00',end:'21:00',type:'all'},
@@ -1863,7 +1905,7 @@ function showPage(page, el) {
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById('page-'+page).classList.add('active');
   if(el) el.classList.add('active');
-  const titles={members:'会員管理',attendance:'出席記録',belt:'昇格履歴',dormant:'休眠アラート',coaching:'コーチングノート',birthday:'誕生日管理',news:'道場ニュース',schedule:'練習カレンダー管理',rental:'レンタル管理',trial:'体験・ビジター管理',private:'プライベートレッスン',tournament:'注目大会管理',payment:'支払い管理',analytics:'出席分析'};
+  const titles={inventory:'道着・帯の在庫',members:'会員管理',attendance:'出席記録',belt:'昇格履歴',dormant:'休眠アラート',coaching:'コーチングノート',birthday:'誕生日管理',news:'道場ニュース',schedule:'練習カレンダー管理',rental:'レンタル管理',trial:'体験・ビジター管理',private:'プライベートレッスン',tournament:'注目大会管理',payment:'支払い管理',analytics:'出席分析'};
   document.getElementById('page-title').textContent = titles[page]||'';
 
   const actionsEl = document.getElementById('topbar-actions');
@@ -1901,6 +1943,9 @@ function showPage(page, el) {
   } else if(page==='private'){
     actionsEl.innerHTML='';
     renderPlList();
+  } else if(page==='inventory'){
+    actionsEl.innerHTML=`<button class="btn btn-ghost btn-sm" onclick="exportInventory()">Excelで保存</button><button class="btn btn-primary" onclick="openInvMoveModal()">＋ 販売・レンタル・調整を記録</button>`;
+    renderInventory();
   } else if(page==='tournament'){
     actionsEl.innerHTML=`<button class="btn btn-primary" onclick="openTournamentModal()">＋ 大会を登録</button>`;
     renderTournaments();
@@ -2077,6 +2122,7 @@ function openMemberModal(mode,id){
   document.getElementById('f-entry').value=ENTRY_FEE;
   buildInsOptions(''); document.getElementById('f-ins-date').value='';
   ['f-bn-campaign','f-bn-gisize','f-bn-gidate','f-bn-quit-amount','f-bn-quit-date'].forEach(x=>document.getElementById(x).value='');
+  document.getElementById('f-bn-beltcolor').value='白';
   document.getElementById('f-bn-entry').checked=false; document.getElementById('f-bn-gi').value=''; document.getElementById('f-bn-quit-method').value='cash';
 
   if(mode==='edit'&&id){
@@ -2115,7 +2161,8 @@ function openMemberModal(mode,id){
     document.getElementById('f-bn-entry').checked=!!m.benefitEntryFree;
     document.getElementById('f-bn-campaign').value=m.benefitCampaign||'';
     document.getElementById('f-bn-gi').value=m.benefitGi||'';
-    document.getElementById('f-bn-gisize').value=m.giSize||'';
+    { const gs=document.getElementById('f-bn-gisize'), v=String(m.giSize||'').toUpperCase().trim(); if(v && ![...gs.options].some(o=>o.value===v)) gs.insertAdjacentHTML('beforeend',`<option>${escapeHtml(v)}</option>`); gs.value=v; }
+    document.getElementById('f-bn-beltcolor').value=(m.giBeltColor===undefined?'白':m.giBeltColor);
     document.getElementById('f-bn-gidate').value=m.giGivenDate||'';
     document.getElementById('f-bn-quit-amount').value=m.giQuitFeeAmount||'';
     document.getElementById('f-bn-quit-date').value=m.giQuitFeeDate||'';
@@ -2312,6 +2359,7 @@ function updateBenefitNote(giChanged){
   const gi=document.getElementById('f-bn-gi').value, camp=document.getElementById('f-bn-campaign');
   if(giChanged && gi && !camp.value.trim()) camp.value = gi==='3' ? '11月オープン特典' : '12月キャンペーン';
   document.getElementById('f-bn-gi-wrap').style.display=gi?'block':'none';
+  document.getElementById('f-bn-belt-row').style.display=gi?'block':'none';
   const end=benefitEndDate(document.getElementById('f-joindate').value, gi);
   document.getElementById('f-bn-end').value=end||'';
   if(gi && giChanged && !document.getElementById('f-bn-quit-amount').value) document.getElementById('f-bn-quit-amount').placeholder=String(GI_QUIT_FEE);
@@ -2350,6 +2398,7 @@ function saveMember(){
     benefitCampaign:document.getElementById('f-bn-campaign').value.trim(),
     benefitGi:document.getElementById('f-bn-gi').value,
     giSize:document.getElementById('f-bn-gisize').value.trim(),
+    giBeltColor:document.getElementById('f-bn-gi').value ? document.getElementById('f-bn-beltcolor').value : '',
     giGivenDate:document.getElementById('f-bn-gidate').value,
     giQuitFeeAmount:Math.max(0,parseInt(document.getElementById('f-bn-quit-amount').value,10)||0),
     giQuitFeeDate:document.getElementById('f-bn-quit-date').value,
@@ -3461,6 +3510,107 @@ function saveHolidays(){
   saveAll(); renderExceptions();
   document.getElementById('modal-holiday').classList.remove('open');
   showToast(`${cbs.length}日分の祝日を休講にしました。会員アプリ・タイマーにも反映されます`);
+}
+// ══ 道着・帯の在庫 ══
+// giInventory：{id:'item-gi-A0', rec:'item', kind:'gi'|'belt', key:'A0'|'白', initial:10} と
+//              {id:'mv-…', rec:'move', date, type:'sale'|'rental'|'restock'|'adjust', kind, key, qty, note}
+const INV_DEFAULT={gi:[['A0',10],['A1',10],['A2',10],['A3',5],['A4',5]], belt:[['白',38],['青',8],['紫',8],['茶',8],['黒',8]]};
+const INV_LOW=2;
+function invItems(kind){
+  return INV_DEFAULT[kind].map(([k,n])=>{ const it=giInventory.find(x=>x.rec==='item'&&x.kind===kind&&x.key===k); return {key:k, initial: it?(+it.initial||0):n, saved:!!it}; });
+}
+function invBenefitRows(){
+  return members.filter(m=>!isDemoMemberId(m.id) && m.benefitGi).map(m=>({m, size:String(m.giSize||'').toUpperCase().trim(), belt:(m.giBeltColor===undefined?'白':m.giBeltColor), date:m.giGivenDate||m.joindate||''}))
+    .sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+}
+function invCalc(kind){
+  const ben=invBenefitRows(), mv=giInventory.filter(x=>x.rec==='move'&&x.kind===kind);
+  return invItems(kind).map(it=>{
+    const benefit = ben.filter(r=> kind==='gi' ? r.size===it.key : r.belt===it.key).length;
+    const sum=t=>mv.filter(x=>x.key===it.key&&x.type===t).reduce((a,x)=>a+(+x.qty||0),0);
+    const sale=sum('sale'), rental=sum('rental'), restock=sum('restock'), adjust=sum('adjust');
+    return {...it, benefit, sale, rental, restock, adjust, left: it.initial+restock-benefit-sale-rental+adjust};
+  });
+}
+function invTableHTML(kind){
+  const rows=invCalc(kind), unit=kind==='gi'?'着':'本';
+  const td=(v,st)=>`<td style="text-align:center;${st||''}">${v}</td>`;
+  const head=`<thead><tr><th>${kind==='gi'?'サイズ':'色'}</th><th style="text-align:center;">仕入数</th><th style="text-align:center;">特典で渡した</th><th style="text-align:center;">販売</th><th style="text-align:center;">レンタル用</th><th style="text-align:center;">追加・調整</th><th style="text-align:center;">残り</th></tr></thead>`;
+  const body=rows.map(r=>{
+    const low=r.left<=INV_LOW, neg=r.left<0;
+    return `<tr><td style="font-weight:600;">${r.key}</td>
+      <td style="text-align:center;"><input type="number" min="0" value="${r.initial}" style="width:64px;text-align:center;padding:4px;" onchange="setInvInitial('${kind}','${r.key}',this.value)"></td>
+      ${td(r.benefit)}${td(r.sale)}${td(r.rental)}${td((r.restock+r.adjust)>0?'+'+(r.restock+r.adjust):(r.restock+r.adjust)||0)}
+      ${td(`<b style="font-size:15px;">${r.left}</b> ${unit}${low?`<div style="font-size:10px;">${neg?'数が合いません':'残りわずか'}</div>`:''}`, low?'background:#fdecec;color:#c0392b;':'')}</tr>`;
+  }).join('');
+  const tot=rows.reduce((a,r)=>({i:a.i+r.initial,b:a.b+r.benefit,s:a.s+r.sale,r:a.r+r.rental,x:a.x+r.restock+r.adjust,l:a.l+r.left}),{i:0,b:0,s:0,r:0,x:0,l:0});
+  const foot=`<tr style="background:#f7f8fb;font-weight:600;"><td>合計</td>${td(tot.i)}${td(tot.b)}${td(tot.s)}${td(tot.r)}${td(tot.x)}${td(tot.l+' '+unit)}</tr>`;
+  return head+'<tbody>'+body+foot+'</tbody>';
+}
+function renderInventory(){
+  if(!document.getElementById('inv-gi-table')) return;
+  document.getElementById('inv-gi-table').innerHTML=invTableHTML('gi');
+  document.getElementById('inv-belt-table').innerHTML=invTableHTML('belt');
+  const ben=invBenefitRows();
+  const warn=[];
+  if(window.__giCloudOk===false) warn.push('在庫のデータをクラウドから読み込めませんでした（Firestoreのルールに「gi_inventory」がまだない可能性があります）。この端末にだけ保存されます。');
+  const noSize=ben.filter(r=>!r.size).length; if(noSize) warn.push(`特典で道着を渡した会員のうち${noSize}名は、道着サイズが未入力です。会員の編集画面で入れてください。`);
+  const w=document.getElementById('inv-warn'); w.innerHTML=warn.join('<br>'); w.style.display=warn.length?'block':'none';
+  document.getElementById('empty-inv-benefit').style.display=ben.length?'none':'block';
+  document.getElementById('inv-benefit-tbody').innerHTML=ben.map(r=>`<tr>
+    <td style="font-size:12px;">${escapeHtml(r.date||'未入力')}</td><td>${escapeHtml(r.m.name)}<div style="font-size:10px;color:var(--text-muted);">${escapeHtml(r.m.id)}</div></td>
+    <td style="font-size:12px;">${escapeHtml(r.m.benefitCampaign||'')}（${r.m.benefitGi}か月）</td>
+    <td>${r.size?escapeHtml(r.size):'<span style="color:#c0392b;font-size:12px;">未入力</span>'}</td><td>${r.belt?escapeHtml(r.belt):'―'}</td>
+    <td><button class="btn btn-ghost btn-sm" onclick="openMemberModal('edit','${r.m.id}')">編集</button></td></tr>`).join('');
+  const mv=giInventory.filter(x=>x.rec==='move').sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const tl={sale:'販売',rental:'レンタル用',restock:'仕入れ（追加）',adjust:'調整'};
+  document.getElementById('empty-inv-move').style.display=mv.length?'none':'block';
+  document.getElementById('inv-move-tbody').innerHTML=mv.map(x=>`<tr><td style="font-size:12px;">${escapeHtml(x.date||'')}</td><td style="font-size:12px;">${tl[x.type]||x.type}</td>
+    <td>${x.kind==='gi'?'道着 '+escapeHtml(x.key):'帯 '+escapeHtml(x.key)}</td><td>${(+x.qty>0&&x.type==='adjust')?'+':''}${escapeHtml(String(x.qty))}</td>
+    <td style="font-size:12px;color:var(--text-secondary);">${escapeHtml(x.note||'')}</td><td><button class="btn btn-ghost btn-sm" onclick="deleteInvMove('${x.id}')">削除</button></td></tr>`).join('');
+}
+function setInvInitial(kind,key,val){
+  const n=Math.max(0,parseInt(val,10)||0), id=`item-${kind}-${key}`;
+  const i=giInventory.findIndex(x=>x.id===id);
+  if(i===-1) giInventory.push({id, rec:'item', kind, key, initial:n}); else giInventory[i].initial=n;
+  saveAll(); renderInventory(); showToast('仕入数を更新しました');
+}
+function openInvMoveModal(){
+  document.getElementById('im-date').value=localDateStr();
+  document.getElementById('im-type').value='sale';
+  document.getElementById('im-item').innerHTML='<optgroup label="道着">'+INV_DEFAULT.gi.map(([k])=>`<option value="gi|${k}">道着 ${k}</option>`).join('')+'</optgroup><optgroup label="帯">'+INV_DEFAULT.belt.map(([k])=>`<option value="belt|${k}">帯 ${k}</option>`).join('')+'</optgroup>';
+  document.getElementById('im-qty').value=1; document.getElementById('im-note').value='';
+  document.getElementById('modal-invmove').classList.add('open');
+}
+function saveInvMove(){
+  const date=document.getElementById('im-date').value, type=document.getElementById('im-type').value;
+  const [kind,key]=document.getElementById('im-item').value.split('|');
+  let qty=parseInt(document.getElementById('im-qty').value,10);
+  if(!date||!kind||!qty){ showToast('日付・品目・数を入れてください'); return; }
+  if(type!=='adjust') qty=Math.abs(qty);
+  giInventory.push({id:'mv-'+Date.now(), rec:'move', date, type, kind, key, qty, note:document.getElementById('im-note').value.trim()});
+  saveAll(); document.getElementById('modal-invmove').classList.remove('open'); renderInventory();
+  showToast('記録しました');
+}
+function deleteInvMove(id){
+  const x=giInventory.find(v=>v.id===id); if(!x) return;
+  if(!confirm('この記録を削除しますか？')) return;
+  giInventory=giInventory.filter(v=>v.id!==id); saveAll(); renderInventory(); showToast('削除しました');
+}
+function exportInventory(){
+  if(typeof XLSX==='undefined'){ showToast('Excelの準備ができていません。少し待ってからもう一度お試しください'); return; }
+  const today=localDateStr();
+  const sheet=kind=>{ const rows=invCalc(kind);
+    return [[kind==='gi'?'サイズ':'色','仕入数','特典で渡した','販売','レンタル用','追加・調整','残り']].concat(rows.map(r=>[r.key,r.initial,r.benefit,r.sale,r.rental,r.restock+r.adjust,r.left])); };
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([[`道着・帯の在庫（${today} 時点）`],[]].concat(sheet('gi'))), '道着');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([[`道着・帯の在庫（${today} 時点）`],[]].concat(sheet('belt'))), '帯');
+  const ben=[['渡した日','会員番号','氏名','キャンペーン','継続','道着サイズ','帯の色']].concat(invBenefitRows().map(r=>[r.date,r.m.id,r.m.name,r.m.benefitCampaign||'',r.m.benefitGi+'か月',r.size,r.belt]));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ben), '特典で渡した人');
+  const tl={sale:'販売',rental:'レンタル用',restock:'仕入れ（追加）',adjust:'調整'};
+  const mv=[['日付','種類','品目','数','お名前・メモ']].concat(giInventory.filter(x=>x.rec==='move').sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(x=>[x.date,tl[x.type]||x.type,(x.kind==='gi'?'道着 ':'帯 ')+x.key,x.qty,x.note||'']));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(mv), '記録');
+  XLSX.writeFile(wb, `道着帯の在庫_${today}.xlsx`);
 }
 function closeExceptionModal(){
   document.getElementById('modal-exception').classList.remove('open');
@@ -5388,6 +5538,7 @@ const __SYNC_DEFS=[
   ['trial_visitors',    ()=>trialVisitors,      v=>{trialVisitors=v;},      'ambis_trial_visitors'],
   ['private_lessons',   ()=>privateLessons,     v=>{privateLessons=v;},     'ambis_private_lessons'],
   ['news_likes',        ()=>newsLikes,          v=>{newsLikes=v;},          'ambis_news_likes'],
+  ['gi_inventory',      ()=>giInventory,        v=>{giInventory=v;},        'ambis_gi_inventory'],
 ];
 let __liveStarted=false, __rerenderTimer=null, __pendingColls=new Set();
 function startLiveSync(){
@@ -5422,6 +5573,7 @@ function __rerenderActivePage(){
     else if(page==='attendance'){ renderAttendance(); renderMonthlyChart(); }
     else if(page==='trial') renderTrialList();
     else if(page==='private') renderPlList();
+    else if(page==='inventory' && !modalOpen) renderInventory();
     else if(page==='payment' && !modalOpen && (colls.has('members')||colls.has('payments')||colls.has('private_lessons')||colls.has('trial_visitors')||colls.has('rental_bookings'))) renderPayment();   // メールの送信状況・Stripeの決済をその場で反映
     if(colls.has('trial_visitors')||colls.has('private_lessons')) renderUpcomingVisitors();
     else if(page==='belt') renderBeltHistory();
@@ -5489,6 +5641,7 @@ function saveAll(){
   __lsSet('ambis_rental_bookings',JSON.stringify(rentalBookings));
   __lsSet('ambis_trial_visitors',JSON.stringify(trialVisitors));
   __lsSet('ambis_private_lessons',JSON.stringify(privateLessons));
+  __lsSet('ambis_gi_inventory',JSON.stringify(giInventory));
   // Firestoreにも非同期で保存
   if(window.db){
     saveToFirestore('members', members, {merge:true});
@@ -5505,6 +5658,7 @@ function saveAll(){
     saveToFirestore('rental_bookings', rentalBookings);
     saveToFirestore('trial_visitors', trialVisitors);
     if(window.__plCloudOk!==false) saveToFirestore('private_lessons', privateLessons);
+    if(window.__giCloudOk!==false) saveToFirestore('gi_inventory', giInventory);
   }
 }
 
@@ -5563,7 +5717,7 @@ window.initApp = async function(){
   const [
     fbMembers, fbAttendance, fbBeltHistory, fbPayments,
     fbTournaments, fbCoaching, fbNews, fbSchedule,
-    fbScheduleEx, fbWithdrawal, fbRental, fbTrial, fbPrivate
+    fbScheduleEx, fbWithdrawal, fbRental, fbTrial, fbPrivate, fbGiInv
   ] = await Promise.all([
     loadFromFirestore('members'),
     loadFromFirestore('attendance'),
@@ -5578,6 +5732,7 @@ window.initApp = async function(){
     loadFromFirestore('rental_bookings'),
     loadFromFirestore('trial_visitors'),
     loadFromFirestore('private_lessons'),
+    loadFromFirestore('gi_inventory'),
   ]);
 
   // 取得に成功したデータは0件でも反映する（全削除が他の端末で復活しないように）。会員(members)だけは安全のため空なら上書きしない。
@@ -5594,7 +5749,9 @@ window.initApp = async function(){
   if(Array.isArray(fbRental))       rentalBookings   = fbRental;
   if(Array.isArray(fbTrial))         trialVisitors    = fbTrial;
   if(Array.isArray(fbPrivate))       privateLessons   = fbPrivate;
-  window.__plCloudOk = Array.isArray(fbPrivate);   // 読み込めないとき（権限など）はクラウド保存を止め、手元だけに保存する
+  window.__plCloudOk = Array.isArray(fbPrivate);
+  if(Array.isArray(fbGiInv) && fbGiInv.length) giInventory = fbGiInv;
+  window.__giCloudOk = Array.isArray(fbGiInv);   // ルール未設定などで読めないときは、この端末にだけ保存   // 読み込めないとき（権限など）はクラウド保存を止め、手元だけに保存する
 
   // サンプルデータ投入判定（安全版）：
   // 以前はページ読み込み時に無条件でmembersが空ならサンプルデータを投入しsaveAll()を呼んでいたが、
@@ -5671,7 +5828,7 @@ window.showScheduleTab=showScheduleTab;
 window.sendMemberBillingLink=sendMemberBillingLink;window.sendGuestPaymentLink=sendGuestPaymentLink;
 window.sendTrialPaymentLink=sendTrialPaymentLink;window.sendRentalPaymentLink=sendRentalPaymentLink;
 window.toggleRentalPayLinkBtn=toggleRentalPayLinkBtn;window.copyPayLink=copyPayLink;window.closePayLinkModal=closePayLinkModal;
-window.updateInsNote=updateInsNote;window.openHolidayModal=openHolidayModal;window.saveHolidays=saveHolidays;window.buildExcSlots=buildExcSlots;window.onBenefitEntryChange=onBenefitEntryChange;window.updateBenefitNote=updateBenefitNote;window.addNewsPhotos=addNewsPhotos;window.removeNewsPhoto=removeNewsPhoto;window.checkNewsYoutube=checkNewsYoutube;window.openXrcv=openXrcv;window.closeXrcv=closeXrcv;window.saveXrcv=saveXrcv;window.unmarkXrcv=unmarkXrcv;window.onPlPayChange=onPlPayChange;window.updateRcvTotal=updateRcvTotal;window.showMemberLastLink=showMemberLastLink;window.accMarkDone=accMarkDone;window.exportAccountingFor=exportAccountingFor;window.onPayMethodChange=onPayMethodChange;window.movePayMonth=movePayMonth;window.setPayFilter=setPayFilter;window.openReceive=openReceive;window.closeReceive=closeReceive;window.saveReceive=saveReceive;window.unmarkPaid=unmarkPaid;window.editPayAmount=editPayAmount;window.updateJoinPay=updateJoinPay;window.exportAccounting=exportAccounting;window.resetTestRecords=resetTestRecords;window.checkMidInput=checkMidInput;window.startJoinFromTrial=startJoinFromTrial;window.exportVisitsExcel=exportVisitsExcel;window.exportVisitsPdf=exportVisitsPdf;window.openPlModal=openPlModal;window.closePlModal=closePlModal;window.savePl=savePl;window.deletePl=deletePl;window.filterPl=filterPl;window.renderPlList=renderPlList;window.togglePlKind=togglePlKind;window.togglePlGuardian=togglePlGuardian;window.onPlMemberSelect=onPlMemberSelect;window.onPlStartChange=onPlStartChange;window.sendPlPaymentLink=sendPlPaymentLink;window.addPlToCalendar=addPlToCalendar;window.togglePlPaste=togglePlPaste;window.applyPlPaste=applyPlPaste;
+window.updateInsNote=updateInsNote;window.renderInventory=renderInventory;window.setInvInitial=setInvInitial;window.openInvMoveModal=openInvMoveModal;window.saveInvMove=saveInvMove;window.deleteInvMove=deleteInvMove;window.exportInventory=exportInventory;window.openHolidayModal=openHolidayModal;window.saveHolidays=saveHolidays;window.buildExcSlots=buildExcSlots;window.onBenefitEntryChange=onBenefitEntryChange;window.updateBenefitNote=updateBenefitNote;window.addNewsPhotos=addNewsPhotos;window.removeNewsPhoto=removeNewsPhoto;window.checkNewsYoutube=checkNewsYoutube;window.openXrcv=openXrcv;window.closeXrcv=closeXrcv;window.saveXrcv=saveXrcv;window.unmarkXrcv=unmarkXrcv;window.onPlPayChange=onPlPayChange;window.updateRcvTotal=updateRcvTotal;window.showMemberLastLink=showMemberLastLink;window.accMarkDone=accMarkDone;window.exportAccountingFor=exportAccountingFor;window.onPayMethodChange=onPayMethodChange;window.movePayMonth=movePayMonth;window.setPayFilter=setPayFilter;window.openReceive=openReceive;window.closeReceive=closeReceive;window.saveReceive=saveReceive;window.unmarkPaid=unmarkPaid;window.editPayAmount=editPayAmount;window.updateJoinPay=updateJoinPay;window.exportAccounting=exportAccounting;window.resetTestRecords=resetTestRecords;window.checkMidInput=checkMidInput;window.startJoinFromTrial=startJoinFromTrial;window.exportVisitsExcel=exportVisitsExcel;window.exportVisitsPdf=exportVisitsPdf;window.openPlModal=openPlModal;window.closePlModal=closePlModal;window.savePl=savePl;window.deletePl=deletePl;window.filterPl=filterPl;window.renderPlList=renderPlList;window.togglePlKind=togglePlKind;window.togglePlGuardian=togglePlGuardian;window.onPlMemberSelect=onPlMemberSelect;window.onPlStartChange=onPlStartChange;window.sendPlPaymentLink=sendPlPaymentLink;window.addPlToCalendar=addPlToCalendar;window.togglePlPaste=togglePlPaste;window.applyPlPaste=applyPlPaste;
 window.openPrivateLessonModal=openPrivateLessonModal;window.closePrivateLessonModal=closePrivateLessonModal;window.sendPrivateLessonPaymentLink=sendPrivateLessonPaymentLink;
 
 
