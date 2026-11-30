@@ -657,10 +657,10 @@ function suggestClassKey(now){
     let sched=[]; try{ sched=JSON.parse(localStorage.getItem('ambis_schedule')||'[]'); }catch(e){}
     if(!Array.isArray(sched)||!sched.length) sched=CI_FALLBACK_SCHEDULE;
     let ex=[]; try{ ex=JSON.parse(localStorage.getItem('ambis_schedule_exceptions')||'[]').filter(e=>e.date===today); }catch(e){}
-    const hit=(e,name)=>!e.targetClass||e.targetClass===name;
+    const hit=(e,c)=>(!e.targetClass||e.targetClass===c.name)&&(!e.targetStart||e.targetStart===c.start);
     let list=sched.filter(c=>Number(c.dow)===dow).map(c=>{
-      if(ex.some(e=>e.type==='cancel'&&hit(e,c.name))) return null;
-      const chg=ex.find(e=>e.type==='change'&&hit(e,c.name));
+      if(ex.some(e=>e.type==='cancel'&&hit(e,c))) return null;
+      const chg=ex.find(e=>e.type==='change'&&hit(e,c));
       return {name:c.name, start:(chg&&chg.newStart)||c.start, end:(chg&&chg.newEnd)||c.end};
     }).filter(Boolean);
     ex.filter(e=>e.type==='extra').forEach(e=>list.push({name:e.targetClass||'', start:e.newStart, end:e.newEnd}));

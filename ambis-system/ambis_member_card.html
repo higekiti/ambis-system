@@ -1724,14 +1724,14 @@ function getClassesForDate(ds){
       if(!exc.targetClass){
         classes=[];
       } else {
-        classes=classes.filter(c=>c.name!==exc.targetClass);
+        classes=classes.filter(c=>!(c.name===exc.targetClass&&(!exc.targetStart||c.start===exc.targetStart)));
       }
     } else if(exc.type==='change'){
       // 時間変更
       if(!exc.targetClass){
         classes=classes.map(c=>({...c,start:exc.newStart,end:exc.newEnd,status:'change'}));
       } else {
-        classes=classes.map(c=>c.name===exc.targetClass
+        classes=classes.map(c=>(c.name===exc.targetClass&&(!exc.targetStart||c.start===exc.targetStart))
           ?{...c,start:exc.newStart,end:exc.newEnd,status:'change'}:c);
       }
     } else if(exc.type==='extra'){
@@ -1766,7 +1766,8 @@ function renderSchedule(){
         <div style="background:#fff8e6;border-left:3px solid #C8A769;border-radius:4px;padding:8px 12px;margin-bottom:6px;font-size:12px;">
           <span style="font-weight:500;">${e.date}</span>
           <span style="margin-left:8px;">${excTypeLabel[e.type]||e.type}</span>
-          ${e.targetClass?`<span style="color:var(--text-muted);margin-left:6px;">（${e.targetClass}）</span>`:''}
+          ${e.targetClass?`<span style="color:var(--text-muted);margin-left:6px;">（${e.targetClass}${e.targetStart?' '+e.targetStart+'〜の回':''}）</span>`:''}
+          ${e.type==='change'&&e.newStart?`<span style="margin-left:6px;font-weight:600;color:#122E53;">→ ${e.newStart}〜${e.newEnd||''}</span>`:''}
           ${e.note?`<div style="color:var(--text-secondary);margin-top:2px;">${e.note}</div>`:''}
         </div>`).join('')}
       </div>`;

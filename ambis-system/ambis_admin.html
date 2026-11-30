@@ -1373,7 +1373,7 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
       <button class="modal-close" onclick="closeExceptionModal()">×</button>
     </div>
     <div class="modal-body">
-      <div class="form-row"><label>日付 *</label><input type="date" id="exc-date"></div>
+      <div class="form-row"><label>日付 *</label><input type="date" id="exc-date" onchange="buildExcSlots()"></div>
       <div class="form-row"><label>種別 *</label>
         <select id="exc-type" onchange="toggleExcType()">
           <option value="cancel">休講</option>
@@ -1382,7 +1382,7 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
         </select>
       </div>
       <div class="form-row"><label>対象クラス（任意）</label>
-        <select id="exc-class">
+        <select id="exc-class" onchange="toggleExcClassOther();buildExcSlots()">
           <option value="">すべてのクラス</option>
           <option value="初心者クラス">初心者クラス</option>
           <option value="オールレベルクラス">オールレベルクラス</option>
@@ -1393,6 +1393,10 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
       <div class="form-row" id="exc-class-other-row" style="display:none;">
         <label>クラス名を入力</label>
         <input type="text" id="exc-class-other" placeholder="例：ノーギクラス">
+      </div>
+      <div class="form-row" id="exc-slot-row" style="display:none;"><label>対象の時間（同じ日に同じクラスが2回あるとき）</label>
+        <select id="exc-slot"></select>
+        <div style="font-size:10.5px;color:var(--text-muted);margin-top:4px;">例：12/12（土）の初心者クラスは午前（9:30）と夜（17:30）の2回あります。変えたい方を選んでください。</div>
       </div>
       <div id="exc-time-row" style="display:none;">
         <div class="form-row-2">
@@ -3327,7 +3331,7 @@ function renderExceptions(){
     const td2=document.createElement('td');
     td2.innerHTML=`<span class="status-pill ${excTypeCls[e.type]||''}">${excTypeLabel[e.type]||e.type}</span>`;
     const td3=document.createElement('td');
-    td3.style.fontSize='12px'; td3.textContent=e.targetClass||'すべてのクラス';
+    td3.style.fontSize='12px'; td3.textContent=(e.targetClass||'すべてのクラス')+(e.targetStart?`（${e.targetStart}〜の回）`:'');
     const td4=document.createElement('td');
     td4.style.fontSize='12px';
     td4.textContent=e.type==='change'&&e.newStart?`${e.newStart}〜${e.newEnd}`:'―';
@@ -3367,6 +3371,7 @@ function openExceptionModal(id){
   document.getElementById('exc-note').value='';
   document.getElementById('exc-time-row').style.display='none';
   document.getElementById('exc-class-other-row').style.display='none';
+  let __slot='';
   if(id){
     const e=scheduleExceptions.find(x=>x.id===id);
     if(!e) return;
@@ -3387,12 +3392,28 @@ function openExceptionModal(id){
       document.getElementById('exc-time-row').style.display='block';
     }
     document.getElementById('exc-note').value=e.note||'';
+    __slot=e.targetStart||'';
     if(delBtn) delBtn.style.display='inline-flex';
   } else {
     document.getElementById('modal-exception-title').textContent='臨時変更を追加';
     if(delBtn) delBtn.style.display='none';
   }
+  buildExcSlots(__slot);
   document.getElementById('modal-exception').classList.add('open');
+}
+// 対象の時間：その日の曜日の時間割から、同じクラス名の回を並べる（2回以上あるときだけ表示）
+function buildExcSlots(keep){
+  const row=document.getElementById('exc-slot-row'), sel=document.getElementById('exc-slot'); if(!row||!sel) return;
+  if(keep===undefined) keep=sel.value;
+  const date=document.getElementById('exc-date').value, cls=document.getElementById('exc-class').value;
+  if(!date || !cls || cls==='other'){ row.style.display='none'; sel.innerHTML='<option value=""></option>'; return; }
+  const p=date.split('-').map(Number); const dow=new Date(p[0],p[1]-1,p[2]).getDay();
+  const slots=classSchedule.filter(c=>c.dow===dow && c.name===cls).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
+  if(slots.length<2 && !keep){ row.style.display='none'; sel.innerHTML='<option value=""></option>'; return; }
+  sel.innerHTML='<option value="">この日のすべての回</option>'+slots.map(c=>`<option value="${c.start}">${c.start}〜${c.end}（${Number(c.start.slice(0,2))<12?'午前':Number(c.start.slice(0,2))<17?'午後':'夜'}）</option>`).join('');
+  if(keep && !slots.some(c=>c.start===keep)) sel.innerHTML+=`<option value="${keep}">${keep}〜（登録済み）</option>`;
+  sel.value=keep||(slots.length>1?slots[0].start:'');
+  row.style.display='block';
 }
 function closeExceptionModal(){
   document.getElementById('modal-exception').classList.remove('open');
@@ -3408,6 +3429,7 @@ function saveException(){
     : classVal;
   const data={
     date, type, targetClass,
+    targetStart: (document.getElementById('exc-slot-row').style.display!=='none' && targetClass) ? document.getElementById('exc-slot').value : '',
     newStart: type==='change'?document.getElementById('exc-start').value:'',
     newEnd:   type==='change'?document.getElementById('exc-end').value:'',
     note: document.getElementById('exc-note').value.trim(),
@@ -3840,10 +3862,10 @@ function trialClassesForDate(dateStr){
   if(!dateStr) return [];
   const p=dateStr.split('-').map(Number); const dow=new Date(p[0],p[1]-1,p[2]).getDay();
   const ex=scheduleExceptions.filter(e=>e.date===dateStr);
-  const hit=(e,name)=>!e.targetClass||e.targetClass===name;
+  const hit=(e,c)=>(!e.targetClass||e.targetClass===c.name)&&(!e.targetStart||e.targetStart===c.start);
   let list=classSchedule.filter(c=>c.dow===dow).map(c=>{
-    const cancel=ex.find(e=>e.type==='cancel'&&hit(e,c.name));
-    const chg=ex.find(e=>e.type==='change'&&hit(e,c.name));
+    const cancel=ex.find(e=>e.type==='cancel'&&hit(e,c));
+    const chg=ex.find(e=>e.type==='change'&&hit(e,c));
     const start=(chg&&chg.newStart)||c.start, end=(chg&&chg.newEnd)||c.end;
     return {key:c.id+'|'+start, name:c.name, start, end, cancelled:!!cancel};
   });
@@ -5602,7 +5624,7 @@ window.showScheduleTab=showScheduleTab;
 window.sendMemberBillingLink=sendMemberBillingLink;window.sendGuestPaymentLink=sendGuestPaymentLink;
 window.sendTrialPaymentLink=sendTrialPaymentLink;window.sendRentalPaymentLink=sendRentalPaymentLink;
 window.toggleRentalPayLinkBtn=toggleRentalPayLinkBtn;window.copyPayLink=copyPayLink;window.closePayLinkModal=closePayLinkModal;
-window.updateInsNote=updateInsNote;window.onBenefitEntryChange=onBenefitEntryChange;window.updateBenefitNote=updateBenefitNote;window.addNewsPhotos=addNewsPhotos;window.removeNewsPhoto=removeNewsPhoto;window.checkNewsYoutube=checkNewsYoutube;window.openXrcv=openXrcv;window.closeXrcv=closeXrcv;window.saveXrcv=saveXrcv;window.unmarkXrcv=unmarkXrcv;window.onPlPayChange=onPlPayChange;window.updateRcvTotal=updateRcvTotal;window.showMemberLastLink=showMemberLastLink;window.accMarkDone=accMarkDone;window.exportAccountingFor=exportAccountingFor;window.onPayMethodChange=onPayMethodChange;window.movePayMonth=movePayMonth;window.setPayFilter=setPayFilter;window.openReceive=openReceive;window.closeReceive=closeReceive;window.saveReceive=saveReceive;window.unmarkPaid=unmarkPaid;window.editPayAmount=editPayAmount;window.updateJoinPay=updateJoinPay;window.exportAccounting=exportAccounting;window.resetTestRecords=resetTestRecords;window.checkMidInput=checkMidInput;window.startJoinFromTrial=startJoinFromTrial;window.exportVisitsExcel=exportVisitsExcel;window.exportVisitsPdf=exportVisitsPdf;window.openPlModal=openPlModal;window.closePlModal=closePlModal;window.savePl=savePl;window.deletePl=deletePl;window.filterPl=filterPl;window.renderPlList=renderPlList;window.togglePlKind=togglePlKind;window.togglePlGuardian=togglePlGuardian;window.onPlMemberSelect=onPlMemberSelect;window.onPlStartChange=onPlStartChange;window.sendPlPaymentLink=sendPlPaymentLink;window.addPlToCalendar=addPlToCalendar;window.togglePlPaste=togglePlPaste;window.applyPlPaste=applyPlPaste;
+window.updateInsNote=updateInsNote;window.buildExcSlots=buildExcSlots;window.onBenefitEntryChange=onBenefitEntryChange;window.updateBenefitNote=updateBenefitNote;window.addNewsPhotos=addNewsPhotos;window.removeNewsPhoto=removeNewsPhoto;window.checkNewsYoutube=checkNewsYoutube;window.openXrcv=openXrcv;window.closeXrcv=closeXrcv;window.saveXrcv=saveXrcv;window.unmarkXrcv=unmarkXrcv;window.onPlPayChange=onPlPayChange;window.updateRcvTotal=updateRcvTotal;window.showMemberLastLink=showMemberLastLink;window.accMarkDone=accMarkDone;window.exportAccountingFor=exportAccountingFor;window.onPayMethodChange=onPayMethodChange;window.movePayMonth=movePayMonth;window.setPayFilter=setPayFilter;window.openReceive=openReceive;window.closeReceive=closeReceive;window.saveReceive=saveReceive;window.unmarkPaid=unmarkPaid;window.editPayAmount=editPayAmount;window.updateJoinPay=updateJoinPay;window.exportAccounting=exportAccounting;window.resetTestRecords=resetTestRecords;window.checkMidInput=checkMidInput;window.startJoinFromTrial=startJoinFromTrial;window.exportVisitsExcel=exportVisitsExcel;window.exportVisitsPdf=exportVisitsPdf;window.openPlModal=openPlModal;window.closePlModal=closePlModal;window.savePl=savePl;window.deletePl=deletePl;window.filterPl=filterPl;window.renderPlList=renderPlList;window.togglePlKind=togglePlKind;window.togglePlGuardian=togglePlGuardian;window.onPlMemberSelect=onPlMemberSelect;window.onPlStartChange=onPlStartChange;window.sendPlPaymentLink=sendPlPaymentLink;window.addPlToCalendar=addPlToCalendar;window.togglePlPaste=togglePlPaste;window.applyPlPaste=applyPlPaste;
 window.openPrivateLessonModal=openPrivateLessonModal;window.closePrivateLessonModal=closePrivateLessonModal;window.sendPrivateLessonPaymentLink=sendPrivateLessonPaymentLink;
 
 
