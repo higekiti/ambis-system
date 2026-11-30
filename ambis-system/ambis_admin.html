@@ -1021,7 +1021,7 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
         <input type="text" id="f-source-other" placeholder="きっかけを入力">
       </div>
       <div class="form-row"><label>カード登録リンクの送り方（カード払いの人）</label><select id="f-contactMethod"><option value="line">LINE（リンクを手動で送る）</option><option value="email">メール（自動で届く）</option><option value="cash">送らない（現金・口座振替の人）</option></select><div style="font-size:10px;color:var(--text-muted);margin-top:4px;">月会費の払い方（カード／口座振替／現金）は、下の「PAYMENT」の「月会費の支払い方法」で選びます。</div></div>
-      <div class="form-row"><label>入会日 *</label><input type="date" id="f-joindate" onchange="updateJoinPay(true)"></div>
+      <div class="form-row"><label>入会日 *</label><input type="date" id="f-joindate" onchange="updateJoinPay(true);updateBenefitNote()"></div>
       <div class="form-row"><label>誕生日</label><input type="date" id="f-birthday" onchange="updateInsNote()"></div>
       <div class="section-divider">BELT INFO</div>
       <div class="form-row-2">
@@ -1061,6 +1061,30 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
           <div><label>受け取り方法</label><select id="f-join-method"><option value="cash">現金</option><option value="card">カード（Square）</option><option value="qr">QR決済（Square）</option></select></div>
         </div>
       </div>
+      <div class="section-divider">CAMPAIGN（特典）</div>
+      <div class="form-row-2">
+        <div><label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="f-bn-entry" style="width:auto;" onchange="onBenefitEntryChange()"> 入会金無料（LINE登録など）</label></div>
+        <div><label>キャンペーン名</label><input type="text" id="f-bn-campaign" placeholder="例：11月オープン特典"></div>
+      </div>
+      <div class="form-row-2">
+        <div><label>道着・帯の特典</label><select id="f-bn-gi" onchange="updateBenefitNote(true)"><option value="">なし</option><option value="3">道着・帯（3か月継続）</option><option value="6">道着・帯（6か月継続）</option></select></div>
+        <div><label>道着サイズ</label><input type="text" id="f-bn-gisize" placeholder="例：A2"></div>
+      </div>
+      <div id="f-bn-gi-wrap" style="display:none;">
+        <div class="form-row-2">
+          <div><label>道着・帯を渡した日</label><input type="date" id="f-bn-gidate" onchange="updateBenefitNote()"></div>
+          <div><label>継続の満了日（自動）</label><input type="text" id="f-bn-end" readonly style="background:#f7f8fb;"></div>
+        </div>
+        <div style="background:#f7f8fb;border:1px solid var(--border);border-radius:8px;padding:9px 12px;margin-bottom:14px;">
+          <div style="font-size:11px;font-weight:600;color:var(--navy);margin-bottom:6px;">期間中の退会で、道着・帯の代金を受け取ったとき</div>
+          <div class="form-row-2" style="margin-bottom:0;">
+            <div><label>受け取った額（円）</label><input type="number" id="f-bn-quit-amount" placeholder="19000"></div>
+            <div><label>受け取った日</label><input type="date" id="f-bn-quit-date"></div>
+          </div>
+          <div class="form-row" style="margin:8px 0 0;"><label>受け取り方法</label><select id="f-bn-quit-method"><option value="cash">現金</option><option value="card">カード（Square）</option><option value="qr">QR決済（Square）</option><option value="stripe">支払いリンク（Stripe）</option></select></div>
+        </div>
+      </div>
+      <div id="f-bn-note" style="font-size:10.5px;color:var(--text-muted);margin:-6px 0 12px;"></div>
       <div class="form-row"><label>備考</label><input type="text" id="f-note" placeholder="怪我・特記事項など"></div>
       <div class="form-row"><label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="f-weekday-mat" style="width:auto;" onchange="updateJoinPay()"> 平日フリーマット通い放題オプション（月額¥2,200）</label></div>
       <div class="section-divider">SPORTS INSURANCE</div>
@@ -2030,6 +2054,8 @@ function openMemberModal(mode,id){
   document.getElementById('f-weekday-mat').checked=false;
   document.getElementById('f-entry').value=ENTRY_FEE;
   buildInsOptions(''); document.getElementById('f-ins-date').value='';
+  ['f-bn-campaign','f-bn-gisize','f-bn-gidate','f-bn-quit-amount','f-bn-quit-date'].forEach(x=>document.getElementById(x).value='');
+  document.getElementById('f-bn-entry').checked=false; document.getElementById('f-bn-gi').value=''; document.getElementById('f-bn-quit-method').value='cash';
 
   if(mode==='edit'&&id){
     const m=members.find(x=>x.id===id); if(!m)return;
@@ -2064,6 +2090,14 @@ function openMemberModal(mode,id){
     document.getElementById('f-entry').value=(m.entryFee===undefined||m.entryFee===null||m.entryFee==='')?ENTRY_FEE:m.entryFee;
   document.getElementById('f-weekday-mat').checked=!!m.hasWeekdayMatOption;
     buildInsOptions(m.insFY||''); document.getElementById('f-ins-date').value=m.insPaidDate||'';
+    document.getElementById('f-bn-entry').checked=!!m.benefitEntryFree;
+    document.getElementById('f-bn-campaign').value=m.benefitCampaign||'';
+    document.getElementById('f-bn-gi').value=m.benefitGi||'';
+    document.getElementById('f-bn-gisize').value=m.giSize||'';
+    document.getElementById('f-bn-gidate').value=m.giGivenDate||'';
+    document.getElementById('f-bn-quit-amount').value=m.giQuitFeeAmount||'';
+    document.getElementById('f-bn-quit-date').value=m.giQuitFeeDate||'';
+    document.getElementById('f-bn-quit-method').value=m.giQuitFeeMethod||'cash';
     document.getElementById('f-birthday').value=m.birthday||''; updateInsNote();
     if(m.photo){photoData=m.photo;document.getElementById('photo-preview-img').src=m.photo;document.getElementById('photo-preview-img').style.display='block';document.getElementById('photo-placeholder').style.display='none';}
   } else {
@@ -2074,6 +2108,7 @@ function openMemberModal(mode,id){
     updateJoinPay(true);
     document.getElementById('f-mid').value=firstFreeMemberId(); checkMidInput();
   }
+  updateBenefitNote();
   document.getElementById('modal-member').classList.add('open');
 }
 function closeMemberModal(){document.getElementById('modal-member').classList.remove('open');}
@@ -2238,6 +2273,31 @@ function nextMemberId(){
   members.forEach(x=>scan(x.id)); attendance.forEach(a=>scan(a.memberId)); payments.forEach(p=>scan(p.memberId)); withdrawalReasons.forEach(w=>scan(w.memberId));
   return 'AMBIs-'+String(mx+1).padStart(4,'0');
 }
+// ── キャンペーン特典 ──
+const GI_QUIT_FEE=19000;
+function benefitEndDate(joindate, months){
+  const n=parseInt(months,10); if(!n||!joindate) return '';
+  const p=String(joindate).split('-').map(Number); if(!p[0]||!p[1]) return '';
+  return localDateStr(new Date(p[0], p[1]-1+n, 0));   // 入会月を1か月目として、n か月目の末日
+}
+function onBenefitEntryChange(){
+  const on=document.getElementById('f-bn-entry').checked, ent=document.getElementById('f-entry');
+  if(on) ent.value=0; else if(String(ent.value)==='0') ent.value=ENTRY_FEE;
+  if(typeof updateJoinPay==='function') updateJoinPay();
+  updateBenefitNote();
+}
+function updateBenefitNote(giChanged){
+  const gi=document.getElementById('f-bn-gi').value, camp=document.getElementById('f-bn-campaign');
+  if(giChanged && gi && !camp.value.trim()) camp.value = gi==='3' ? '11月オープン特典' : '12月キャンペーン';
+  document.getElementById('f-bn-gi-wrap').style.display=gi?'block':'none';
+  const end=benefitEndDate(document.getElementById('f-joindate').value, gi);
+  document.getElementById('f-bn-end').value=end||'';
+  if(gi && giChanged && !document.getElementById('f-bn-quit-amount').value) document.getElementById('f-bn-quit-amount').placeholder=String(GI_QUIT_FEE);
+  const parts=[];
+  if(document.getElementById('f-bn-entry').checked) parts.push('入会金無料');
+  if(gi) parts.push(`道着・帯（${gi}か月継続${end?'・'+end+'まで休会不可・期間中の退会は19,000円':''}）`);
+  document.getElementById('f-bn-note').textContent = parts.length ? '特典：'+parts.join('／')+'。会計用Excelの「特典一覧」に出ます。' : '';
+}
 function saveMember(){
   const name=document.getElementById('f-name').value.trim();
   if(!name){alert('氏名を入力してください');return;}
@@ -2264,7 +2324,20 @@ function saveMember(){
     insFY:document.getElementById('f-ins-fy').value,
     payMethod:document.getElementById('f-paymethod').value,
     insPaidDate:document.getElementById('f-ins-date').value,
+    benefitEntryFree:document.getElementById('f-bn-entry').checked,
+    benefitCampaign:document.getElementById('f-bn-campaign').value.trim(),
+    benefitGi:document.getElementById('f-bn-gi').value,
+    giSize:document.getElementById('f-bn-gisize').value.trim(),
+    giGivenDate:document.getElementById('f-bn-gidate').value,
+    giQuitFeeAmount:Math.max(0,parseInt(document.getElementById('f-bn-quit-amount').value,10)||0),
+    giQuitFeeDate:document.getElementById('f-bn-quit-date').value,
+    giQuitFeeMethod:document.getElementById('f-bn-quit-method').value,
   };
+  // 道着・帯の特典の継続期間中に「退会」にするときは、道着代の受け取りを確認
+  if(data.status==='left' && data.benefitGi && !data.giQuitFeeAmount){
+    const end=benefitEndDate(data.joindate, data.benefitGi);
+    if(end && localDateStr()<=end && !confirm(`道着・帯の特典の継続期間中（${end}まで）の退会です。\n期間中の退会は、道着・帯の代金（19,000円）をいただく決まりです。\n受け取ったら、特典の欄の「期間中の退会で、道着・帯の代金を受け取ったとき」に記録してください。\n\nこのまま保存しますか？`)) return;
+  }
   let __stopTarget=null, __stopKind='';
   if(editingMemberId){
     const idx=members.findIndex(m=>m.id===editingMemberId);
@@ -2888,6 +2961,12 @@ function collectAccounting(ym){
     const kindLabel = p.kind==='join' ? '月会費（入会月）' : (p.kind==='pause' ? '休会在籍料' : '月会費');
     add(date, methodKey, methodLabel, kindLabel, p.month, p.memberId, name, amt, p.note||'', '会員', 'APP-'+p.id);
   });
+  // 特典の道着・帯：期間中の退会で受け取った代金（区分「特典道着代」）
+  members.forEach(m=>{
+    if(!(m.giQuitFeeAmount>0) || !m.giQuitFeeDate) return;
+    const mk=m.giQuitFeeMethod||'cash';
+    add(accParseDate(m.giQuitFeeDate), mk, RCV_METHOD_LABEL[mk]||'', '特典道着代', '', m.id, m.name, m.giQuitFeeAmount, `${m.benefitCampaign||'特典'}・期間中の退会`, '会員', 'APP-giq-'+m.id);
+  });
   // ビジター（支払いリンク＝Stripe）
   trialVisitors.filter(t=>t.type==='visitor'&&t.paymentStatus==='paid').forEach(t=>{
     const mk=t.rcvMethod||'stripe';
@@ -2906,10 +2985,22 @@ function collectAccounting(ym){
   rows.sort((x,y)=>x.date-y.date || String(x.ref).localeCompare(String(y.ref)));
   return rows;
 }
+function collectBenefits(ym){
+  const out=[];
+  members.filter(m=>!isDemoMemberId(m.id)).forEach(m=>{
+    const sur=accSurname(m.name)+'様';
+    if(m.benefitEntryFree && ymOf(m.joindate)===ym)
+      out.push([m.id, sur, accParseDate(m.joindate), '入会金無料', m.benefitCampaign||'', '', null, '', '']);
+    if(m.benefitGi && ymOf(m.giGivenDate||m.joindate)===ym)
+      out.push([m.id, sur, accParseDate(m.joindate), `道着・帯（${m.benefitGi}か月）`, m.benefitCampaign||'', m.giSize||'', accParseDate(m.giGivenDate), accParseDate(benefitEndDate(m.joindate,m.benefitGi)), m.giGivenDate?'':'渡した日が未入力（入会日の月で出力）']);
+  });
+  return out.sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+}
 function exportAccounting(){
   const ym=payMonth||localDateStr().slice(0,7);
   const rows=collectAccounting(ym);
-  if(!rows.length){ showToast('この月に受け取った記録はありません'); return; }
+  const bens=collectBenefits(ym);
+  if(!rows.length && !bens.length){ showToast('この月に受け取った記録と、特典を使った会員はありません'); return; }
   if(typeof XLSX==='undefined'){ showToast('Excelの準備ができていません。少し待ってからもう一度お試しください'); return; }
   const p=ym.split('-').map(Number);
   // 明細（仕訳帳のB〜I列にそのまま貼れる。見出し1行＋明細。合計行は入れない）
@@ -2925,9 +3016,14 @@ function exportAccounting(){
     .concat(Object.keys(by).map(k=>[k, by[k], rows.filter(r=>r.debit===k).length]))
     .concat([['合計', total, rows.length],[],['※金額は税込。Stripe・Square・月額パンダの手数料は含みません（入金明細で記帳）。'],['※「明細」シートの2行目以降を、仕訳帳のB列に貼り付けてください。']]);
   const ws2=XLSX.utils.aoa_to_sheet(sum); ws2['!cols']=[{wch:18},{wch:14},{wch:8}];
-  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '明細'); XLSX.utils.book_append_sheet(wb, ws2, '集計');
+  // 特典一覧（その月に特典を使った会員。1人で2つ使ったら2行）
+  const bh=['会員番号','姓＋様','入会日','特典の種類','キャンペーン名','道着サイズ','渡した日','継続の満了日','メモ'];
+  const ws3=XLSX.utils.aoa_to_sheet([bh].concat(bens),{cellDates:true});
+  for(let i=1;i<=bens.length;i++) [2,6,7].forEach(c=>{ const cell=ws3[XLSX.utils.encode_cell({r:i,c})]; if(cell&&cell.v instanceof Date){ cell.t='d'; cell.z='yyyy-mm-dd'; } });
+  ws3['!cols']=[13,12,12,18,18,10,12,14,30].map(w=>({wch:w}));
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '明細'); XLSX.utils.book_append_sheet(wb, ws3, '特典一覧'); XLSX.utils.book_append_sheet(wb, ws2, '集計');
   XLSX.writeFile(wb, `会計用_${ym}.xlsx`, {cellDates:true});
-  showToast(`会計用Excelを保存しました（${rows.length}件・¥${total.toLocaleString()}）`);
+  showToast(`会計用Excelを保存しました（売上${rows.length}件・¥${total.toLocaleString()}／特典${bens.length}件）`);
 }
 
 let _paylinkUnsub=null;
@@ -5506,7 +5602,7 @@ window.showScheduleTab=showScheduleTab;
 window.sendMemberBillingLink=sendMemberBillingLink;window.sendGuestPaymentLink=sendGuestPaymentLink;
 window.sendTrialPaymentLink=sendTrialPaymentLink;window.sendRentalPaymentLink=sendRentalPaymentLink;
 window.toggleRentalPayLinkBtn=toggleRentalPayLinkBtn;window.copyPayLink=copyPayLink;window.closePayLinkModal=closePayLinkModal;
-window.updateInsNote=updateInsNote;window.addNewsPhotos=addNewsPhotos;window.removeNewsPhoto=removeNewsPhoto;window.checkNewsYoutube=checkNewsYoutube;window.openXrcv=openXrcv;window.closeXrcv=closeXrcv;window.saveXrcv=saveXrcv;window.unmarkXrcv=unmarkXrcv;window.onPlPayChange=onPlPayChange;window.updateRcvTotal=updateRcvTotal;window.showMemberLastLink=showMemberLastLink;window.accMarkDone=accMarkDone;window.exportAccountingFor=exportAccountingFor;window.onPayMethodChange=onPayMethodChange;window.movePayMonth=movePayMonth;window.setPayFilter=setPayFilter;window.openReceive=openReceive;window.closeReceive=closeReceive;window.saveReceive=saveReceive;window.unmarkPaid=unmarkPaid;window.editPayAmount=editPayAmount;window.updateJoinPay=updateJoinPay;window.exportAccounting=exportAccounting;window.resetTestRecords=resetTestRecords;window.checkMidInput=checkMidInput;window.startJoinFromTrial=startJoinFromTrial;window.exportVisitsExcel=exportVisitsExcel;window.exportVisitsPdf=exportVisitsPdf;window.openPlModal=openPlModal;window.closePlModal=closePlModal;window.savePl=savePl;window.deletePl=deletePl;window.filterPl=filterPl;window.renderPlList=renderPlList;window.togglePlKind=togglePlKind;window.togglePlGuardian=togglePlGuardian;window.onPlMemberSelect=onPlMemberSelect;window.onPlStartChange=onPlStartChange;window.sendPlPaymentLink=sendPlPaymentLink;window.addPlToCalendar=addPlToCalendar;window.togglePlPaste=togglePlPaste;window.applyPlPaste=applyPlPaste;
+window.updateInsNote=updateInsNote;window.onBenefitEntryChange=onBenefitEntryChange;window.updateBenefitNote=updateBenefitNote;window.addNewsPhotos=addNewsPhotos;window.removeNewsPhoto=removeNewsPhoto;window.checkNewsYoutube=checkNewsYoutube;window.openXrcv=openXrcv;window.closeXrcv=closeXrcv;window.saveXrcv=saveXrcv;window.unmarkXrcv=unmarkXrcv;window.onPlPayChange=onPlPayChange;window.updateRcvTotal=updateRcvTotal;window.showMemberLastLink=showMemberLastLink;window.accMarkDone=accMarkDone;window.exportAccountingFor=exportAccountingFor;window.onPayMethodChange=onPayMethodChange;window.movePayMonth=movePayMonth;window.setPayFilter=setPayFilter;window.openReceive=openReceive;window.closeReceive=closeReceive;window.saveReceive=saveReceive;window.unmarkPaid=unmarkPaid;window.editPayAmount=editPayAmount;window.updateJoinPay=updateJoinPay;window.exportAccounting=exportAccounting;window.resetTestRecords=resetTestRecords;window.checkMidInput=checkMidInput;window.startJoinFromTrial=startJoinFromTrial;window.exportVisitsExcel=exportVisitsExcel;window.exportVisitsPdf=exportVisitsPdf;window.openPlModal=openPlModal;window.closePlModal=closePlModal;window.savePl=savePl;window.deletePl=deletePl;window.filterPl=filterPl;window.renderPlList=renderPlList;window.togglePlKind=togglePlKind;window.togglePlGuardian=togglePlGuardian;window.onPlMemberSelect=onPlMemberSelect;window.onPlStartChange=onPlStartChange;window.sendPlPaymentLink=sendPlPaymentLink;window.addPlToCalendar=addPlToCalendar;window.togglePlPaste=togglePlPaste;window.applyPlPaste=applyPlPaste;
 window.openPrivateLessonModal=openPrivateLessonModal;window.closePrivateLessonModal=closePrivateLessonModal;window.sendPrivateLessonPaymentLink=sendPrivateLessonPaymentLink;
 
 
