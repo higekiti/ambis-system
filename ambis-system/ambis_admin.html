@@ -711,9 +711,9 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
       <div class="table-wrap"><table id="inv-gi-table"></table></div>
       <div class="section-header" style="margin-top:22px;"><div class="section-title">帯（BJJ BELT）</div></div>
       <div class="table-wrap"><table id="inv-belt-table"></table></div>
-      <div style="font-size:11px;color:var(--text-muted);margin:6px 0 0;">※レンタル用の道着・帯（販売しないもの）は「レンタル用」として記録すると、販売用の在庫から引かれます。仕入数の数字は、そのまま書き換えられます（仕入れが増えたとき）。</div>
+      <div style="font-size:11px;color:var(--text-muted);margin:6px 0 0;">※帯の表は、色×サイズごとに上の欄が仕入数、下が残りです。<br>※レンタル用の道着・帯（販売しないもの）は「レンタル用」として記録すると、販売用の在庫から引かれます。仕入数の数字は、そのまま書き換えられます（仕入れが増えたとき）。</div>
       <div class="section-header" style="margin-top:22px;"><div class="section-title">特典で渡した人</div></div>
-      <div class="table-wrap"><table><thead><tr><th>渡した日</th><th>会員</th><th>特典</th><th>道着サイズ</th><th>帯の色</th><th></th></tr></thead><tbody id="inv-benefit-tbody"></tbody></table>
+      <div class="table-wrap"><table><thead><tr><th>渡した日</th><th>会員</th><th>特典</th><th>道着サイズ</th><th>帯（色・サイズ）</th><th></th></tr></thead><tbody id="inv-benefit-tbody"></tbody></table>
         <div class="empty-state" id="empty-inv-benefit" style="display:none;"><p>特典で道着・帯を渡した会員はまだいません</p></div></div>
       <div class="section-header" style="margin-top:22px;"><div class="section-title">販売・レンタル用・調整の記録</div></div>
       <div class="table-wrap"><table><thead><tr><th>日付</th><th>種類</th><th>品目</th><th>数</th><th>お名前・メモ</th><th></th></tr></thead><tbody id="inv-move-tbody"></tbody></table>
@@ -1091,7 +1091,10 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
         <div><label>道着・帯の特典</label><select id="f-bn-gi" onchange="updateBenefitNote(true)"><option value="">なし</option><option value="3">道着・帯（3か月継続）</option><option value="6">道着・帯（6か月継続）</option></select></div>
         <div><label>道着サイズ</label><select id="f-bn-gisize"><option value="">未定</option><option>A0</option><option>A1</option><option>A2</option><option>A3</option><option>A4</option></select></div>
       </div>
-      <div class="form-row" id="f-bn-belt-row" style="display:none;"><label>特典の帯の色</label><select id="f-bn-beltcolor"><option value="白">白</option><option value="青">青</option><option value="紫">紫</option><option value="茶">茶</option><option value="黒">黒</option><option value="">渡していない</option></select></div>
+      <div class="form-row-2" id="f-bn-belt-row" style="display:none;">
+        <div><label>特典の帯の色</label><select id="f-bn-beltcolor"><option value="白">白</option><option value="青">青</option><option value="紫">紫</option><option value="茶">茶</option><option value="黒">黒</option><option value="">渡していない</option></select></div>
+        <div><label>帯のサイズ</label><select id="f-bn-beltsize"><option value="">道着と同じ</option><option>A0</option><option>A1</option><option>A2</option><option>A3</option><option>A4</option></select></div>
+      </div>
       <div id="f-bn-gi-wrap" style="display:none;">
         <div class="form-row-2">
           <div><label>道着・帯を渡した日</label><input type="date" id="f-bn-gidate" onchange="updateBenefitNote()"></div>
@@ -2122,7 +2125,7 @@ function openMemberModal(mode,id){
   document.getElementById('f-entry').value=ENTRY_FEE;
   buildInsOptions(''); document.getElementById('f-ins-date').value='';
   ['f-bn-campaign','f-bn-gisize','f-bn-gidate','f-bn-quit-amount','f-bn-quit-date'].forEach(x=>document.getElementById(x).value='');
-  document.getElementById('f-bn-beltcolor').value='白';
+  document.getElementById('f-bn-beltcolor').value='白'; document.getElementById('f-bn-beltsize').value='';
   document.getElementById('f-bn-entry').checked=false; document.getElementById('f-bn-gi').value=''; document.getElementById('f-bn-quit-method').value='cash';
 
   if(mode==='edit'&&id){
@@ -2163,6 +2166,7 @@ function openMemberModal(mode,id){
     document.getElementById('f-bn-gi').value=m.benefitGi||'';
     { const gs=document.getElementById('f-bn-gisize'), v=String(m.giSize||'').toUpperCase().trim(); if(v && ![...gs.options].some(o=>o.value===v)) gs.insertAdjacentHTML('beforeend',`<option>${escapeHtml(v)}</option>`); gs.value=v; }
     document.getElementById('f-bn-beltcolor').value=(m.giBeltColor===undefined?'白':m.giBeltColor);
+    document.getElementById('f-bn-beltsize').value=m.giBeltSize||'';
     document.getElementById('f-bn-gidate').value=m.giGivenDate||'';
     document.getElementById('f-bn-quit-amount').value=m.giQuitFeeAmount||'';
     document.getElementById('f-bn-quit-date').value=m.giQuitFeeDate||'';
@@ -2359,7 +2363,7 @@ function updateBenefitNote(giChanged){
   const gi=document.getElementById('f-bn-gi').value, camp=document.getElementById('f-bn-campaign');
   if(giChanged && gi && !camp.value.trim()) camp.value = gi==='3' ? '11月オープン特典' : '12月キャンペーン';
   document.getElementById('f-bn-gi-wrap').style.display=gi?'block':'none';
-  document.getElementById('f-bn-belt-row').style.display=gi?'block':'none';
+  document.getElementById('f-bn-belt-row').style.display=gi?'grid':'none';
   const end=benefitEndDate(document.getElementById('f-joindate').value, gi);
   document.getElementById('f-bn-end').value=end||'';
   if(gi && giChanged && !document.getElementById('f-bn-quit-amount').value) document.getElementById('f-bn-quit-amount').placeholder=String(GI_QUIT_FEE);
@@ -2399,6 +2403,7 @@ function saveMember(){
     benefitGi:document.getElementById('f-bn-gi').value,
     giSize:document.getElementById('f-bn-gisize').value.trim(),
     giBeltColor:document.getElementById('f-bn-gi').value ? document.getElementById('f-bn-beltcolor').value : '',
+    giBeltSize:document.getElementById('f-bn-gi').value ? document.getElementById('f-bn-beltsize').value : '',
     giGivenDate:document.getElementById('f-bn-gidate').value,
     giQuitFeeAmount:Math.max(0,parseInt(document.getElementById('f-bn-quit-amount').value,10)||0),
     giQuitFeeDate:document.getElementById('f-bn-quit-date').value,
@@ -3514,19 +3519,22 @@ function saveHolidays(){
 // ══ 道着・帯の在庫 ══
 // giInventory：{id:'item-gi-A0', rec:'item', kind:'gi'|'belt', key:'A0'|'白', initial:10} と
 //              {id:'mv-…', rec:'move', date, type:'sale'|'rental'|'restock'|'adjust', kind, key, qty, note}
-const INV_DEFAULT={gi:[['A0',10],['A1',10],['A2',10],['A3',5],['A4',5]], belt:[['白',38],['青',8],['紫',8],['茶',8],['黒',8]]};
+const INV_SIZES=['A0','A1','A2','A3','A4'], INV_COLORS=['白','青','紫','茶','黒'];
+const INV_BELT_REF={白:38,青:8,紫:8,茶:8,黒:8};   // 商品マスタの色別の本数（サイズ別の内訳は画面で入力）
+const INV_DEFAULT={gi:[['A0',10],['A1',10],['A2',10],['A3',5],['A4',5]], belt:[].concat(...INV_COLORS.map(c=>INV_SIZES.map(z=>[c+'|'+z,0])))};
 const INV_LOW=2;
 function invItems(kind){
   return INV_DEFAULT[kind].map(([k,n])=>{ const it=giInventory.find(x=>x.rec==='item'&&x.kind===kind&&x.key===k); return {key:k, initial: it?(+it.initial||0):n, saved:!!it}; });
 }
 function invBenefitRows(){
-  return members.filter(m=>!isDemoMemberId(m.id) && m.benefitGi).map(m=>({m, size:String(m.giSize||'').toUpperCase().trim(), belt:(m.giBeltColor===undefined?'白':m.giBeltColor), date:m.giGivenDate||m.joindate||''}))
+  return members.filter(m=>!isDemoMemberId(m.id) && m.benefitGi).map(m=>{ const size=String(m.giSize||'').toUpperCase().trim();
+    return {m, size, belt:(m.giBeltColor===undefined?'白':m.giBeltColor), beltSize:String(m.giBeltSize||size||'').toUpperCase().trim(), date:m.giGivenDate||m.joindate||''}; })
     .sort((a,b)=>String(a.date).localeCompare(String(b.date)));
 }
 function invCalc(kind){
   const ben=invBenefitRows(), mv=giInventory.filter(x=>x.rec==='move'&&x.kind===kind);
   return invItems(kind).map(it=>{
-    const benefit = ben.filter(r=> kind==='gi' ? r.size===it.key : r.belt===it.key).length;
+    const benefit = ben.filter(r=> kind==='gi' ? r.size===it.key : (r.belt+'|'+r.beltSize)===it.key).length;
     const sum=t=>mv.filter(x=>x.key===it.key&&x.type===t).reduce((a,x)=>a+(+x.qty||0),0);
     const sale=sum('sale'), rental=sum('rental'), restock=sum('restock'), adjust=sum('adjust');
     return {...it, benefit, sale, rental, restock, adjust, left: it.initial+restock-benefit-sale-rental+adjust};
@@ -3547,26 +3555,44 @@ function invTableHTML(kind){
   const foot=`<tr style="background:#f7f8fb;font-weight:600;"><td>合計</td>${td(tot.i)}${td(tot.b)}${td(tot.s)}${td(tot.r)}${td(tot.x)}${td(tot.l+' '+unit)}</tr>`;
   return head+'<tbody>'+body+foot+'</tbody>';
 }
+function invBeltTableHTML(){
+  const rows=invCalc('belt'), get=(c,z)=>rows.find(r=>r.key===c+'|'+z);
+  const head=`<thead><tr><th>色＼サイズ</th>${INV_SIZES.map(z=>`<th style="text-align:center;">${z}</th>`).join('')}<th style="text-align:center;">色の合計</th></tr></thead>`;
+  const body=INV_COLORS.map(c=>{
+    let tIni=0,tLeft=0,tOut=0;
+    const cells=INV_SIZES.map(z=>{ const r=get(c,z); tIni+=r.initial; tLeft+=r.left; tOut+=r.benefit+r.sale+r.rental;
+      const low=r.initial>0&&r.left<=INV_LOW, neg=r.left<0;
+      return `<td style="text-align:center;${(low||neg)?'background:#fdecec;':''}">
+        <input type="number" min="0" value="${r.initial}" title="仕入数" style="width:52px;text-align:center;padding:3px;font-size:12px;" onchange="setInvInitial('belt','${c}|${z}',this.value)">
+        <div style="font-size:11px;margin-top:2px;${(low||neg)?'color:#c0392b;font-weight:700;':'color:var(--text-secondary);'}">残り ${r.left}</div>
+        ${(r.benefit+r.sale+r.rental)?`<div style="font-size:9.5px;color:var(--text-muted);">特典${r.benefit}・販売${r.sale}${r.rental?'・レ'+r.rental:''}</div>`:''}</td>`; }).join('');
+    const ref=INV_BELT_REF[c], diff=ref!==undefined&&tIni!==ref;
+    return `<tr><td style="font-weight:600;">${c}帯</td>${cells}<td style="text-align:center;"><b>残り ${tLeft}</b><div style="font-size:10px;color:${diff?'#c0392b':'var(--text-muted)'};">仕入 ${tIni}本${ref!==undefined?`（商品マスタ ${ref}本）`:''}</div></td></tr>`;
+  }).join('');
+  return head+'<tbody>'+body+'</tbody>';
+}
 function renderInventory(){
   if(!document.getElementById('inv-gi-table')) return;
   document.getElementById('inv-gi-table').innerHTML=invTableHTML('gi');
-  document.getElementById('inv-belt-table').innerHTML=invTableHTML('belt');
+  document.getElementById('inv-belt-table').innerHTML=invBeltTableHTML();
   const ben=invBenefitRows();
   const warn=[];
   if(window.__giCloudOk===false) warn.push('在庫のデータをクラウドから読み込めませんでした（Firestoreのルールに「gi_inventory」がまだない可能性があります）。この端末にだけ保存されます。');
   const noSize=ben.filter(r=>!r.size).length; if(noSize) warn.push(`特典で道着を渡した会員のうち${noSize}名は、道着サイズが未入力です。会員の編集画面で入れてください。`);
+  const beltUnset=INV_COLORS.every(c=>INV_SIZES.every(z=>!giInventory.some(x=>x.rec==='item'&&x.kind==='belt'&&x.key===c+'|'+z)));
+  if(beltUnset) warn.push('帯の仕入数（色×サイズ）がまだ入っていません。帯の表の数字の欄に、色ごと・サイズごとの本数を入れてください（商品マスタの合計：白38／青・紫・茶・黒 各8）。');
   const w=document.getElementById('inv-warn'); w.innerHTML=warn.join('<br>'); w.style.display=warn.length?'block':'none';
   document.getElementById('empty-inv-benefit').style.display=ben.length?'none':'block';
   document.getElementById('inv-benefit-tbody').innerHTML=ben.map(r=>`<tr>
     <td style="font-size:12px;">${escapeHtml(r.date||'未入力')}</td><td>${escapeHtml(r.m.name)}<div style="font-size:10px;color:var(--text-muted);">${escapeHtml(r.m.id)}</div></td>
     <td style="font-size:12px;">${escapeHtml(r.m.benefitCampaign||'')}（${r.m.benefitGi}か月）</td>
-    <td>${r.size?escapeHtml(r.size):'<span style="color:#c0392b;font-size:12px;">未入力</span>'}</td><td>${r.belt?escapeHtml(r.belt):'―'}</td>
+    <td>${r.size?escapeHtml(r.size):'<span style="color:#c0392b;font-size:12px;">未入力</span>'}</td><td>${r.belt?escapeHtml(r.belt)+'帯 '+escapeHtml(r.beltSize||''):'―'}</td>
     <td><button class="btn btn-ghost btn-sm" onclick="openMemberModal('edit','${r.m.id}')">編集</button></td></tr>`).join('');
   const mv=giInventory.filter(x=>x.rec==='move').sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   const tl={sale:'販売',rental:'レンタル用',restock:'仕入れ（追加）',adjust:'調整'};
   document.getElementById('empty-inv-move').style.display=mv.length?'none':'block';
   document.getElementById('inv-move-tbody').innerHTML=mv.map(x=>`<tr><td style="font-size:12px;">${escapeHtml(x.date||'')}</td><td style="font-size:12px;">${tl[x.type]||x.type}</td>
-    <td>${x.kind==='gi'?'道着 '+escapeHtml(x.key):'帯 '+escapeHtml(x.key)}</td><td>${(+x.qty>0&&x.type==='adjust')?'+':''}${escapeHtml(String(x.qty))}</td>
+    <td>${x.kind==='gi'?'道着 '+escapeHtml(x.key):escapeHtml(String(x.key).replace('|','帯 '))}</td><td>${(+x.qty>0&&x.type==='adjust')?'+':''}${escapeHtml(String(x.qty))}</td>
     <td style="font-size:12px;color:var(--text-secondary);">${escapeHtml(x.note||'')}</td><td><button class="btn btn-ghost btn-sm" onclick="deleteInvMove('${x.id}')">削除</button></td></tr>`).join('');
 }
 function setInvInitial(kind,key,val){
@@ -3578,13 +3604,13 @@ function setInvInitial(kind,key,val){
 function openInvMoveModal(){
   document.getElementById('im-date').value=localDateStr();
   document.getElementById('im-type').value='sale';
-  document.getElementById('im-item').innerHTML='<optgroup label="道着">'+INV_DEFAULT.gi.map(([k])=>`<option value="gi|${k}">道着 ${k}</option>`).join('')+'</optgroup><optgroup label="帯">'+INV_DEFAULT.belt.map(([k])=>`<option value="belt|${k}">帯 ${k}</option>`).join('')+'</optgroup>';
+  document.getElementById('im-item').innerHTML='<optgroup label="道着">'+INV_DEFAULT.gi.map(([k])=>`<option value="gi|${k}">道着 ${k}</option>`).join('')+'</optgroup>'+INV_COLORS.map(c=>`<optgroup label="${c}帯">`+INV_SIZES.map(z=>`<option value="belt|${c}|${z}">${c}帯 ${z}</option>`).join('')+'</optgroup>').join('');
   document.getElementById('im-qty').value=1; document.getElementById('im-note').value='';
   document.getElementById('modal-invmove').classList.add('open');
 }
 function saveInvMove(){
   const date=document.getElementById('im-date').value, type=document.getElementById('im-type').value;
-  const [kind,key]=document.getElementById('im-item').value.split('|');
+  const _v=document.getElementById('im-item').value.split('|'); const kind=_v[0], key=_v.slice(1).join('|');
   let qty=parseInt(document.getElementById('im-qty').value,10);
   if(!date||!kind||!qty){ showToast('日付・品目・数を入れてください'); return; }
   if(type!=='adjust') qty=Math.abs(qty);
@@ -3601,14 +3627,14 @@ function exportInventory(){
   if(typeof XLSX==='undefined'){ showToast('Excelの準備ができていません。少し待ってからもう一度お試しください'); return; }
   const today=localDateStr();
   const sheet=kind=>{ const rows=invCalc(kind);
-    return [[kind==='gi'?'サイズ':'色','仕入数','特典で渡した','販売','レンタル用','追加・調整','残り']].concat(rows.map(r=>[r.key,r.initial,r.benefit,r.sale,r.rental,r.restock+r.adjust,r.left])); };
+    return [[kind==='gi'?'サイズ':'色','サイズ','仕入数','特典で渡した','販売','レンタル用','追加・調整','残り']].concat(rows.map(r=>{ const k=String(r.key).split('|'); return kind==='gi'?['道着',k[0],r.initial,r.benefit,r.sale,r.rental,r.restock+r.adjust,r.left]:[k[0]+'帯',k[1],r.initial,r.benefit,r.sale,r.rental,r.restock+r.adjust,r.left]; })); };
   const wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([[`道着・帯の在庫（${today} 時点）`],[]].concat(sheet('gi'))), '道着');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([[`道着・帯の在庫（${today} 時点）`],[]].concat(sheet('belt'))), '帯');
-  const ben=[['渡した日','会員番号','氏名','キャンペーン','継続','道着サイズ','帯の色']].concat(invBenefitRows().map(r=>[r.date,r.m.id,r.m.name,r.m.benefitCampaign||'',r.m.benefitGi+'か月',r.size,r.belt]));
+  const ben=[['渡した日','会員番号','氏名','キャンペーン','継続','道着サイズ','帯の色','帯のサイズ']].concat(invBenefitRows().map(r=>[r.date,r.m.id,r.m.name,r.m.benefitCampaign||'',r.m.benefitGi+'か月',r.size,r.belt,r.beltSize]));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ben), '特典で渡した人');
   const tl={sale:'販売',rental:'レンタル用',restock:'仕入れ（追加）',adjust:'調整'};
-  const mv=[['日付','種類','品目','数','お名前・メモ']].concat(giInventory.filter(x=>x.rec==='move').sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(x=>[x.date,tl[x.type]||x.type,(x.kind==='gi'?'道着 ':'帯 ')+x.key,x.qty,x.note||'']));
+  const mv=[['日付','種類','品目','数','お名前・メモ']].concat(giInventory.filter(x=>x.rec==='move').sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(x=>[x.date,tl[x.type]||x.type,(x.kind==='gi'?'道着 '+x.key:String(x.key).replace('|','帯 ')),x.qty,x.note||'']));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(mv), '記録');
   XLSX.writeFile(wb, `道着帯の在庫_${today}.xlsx`);
 }
