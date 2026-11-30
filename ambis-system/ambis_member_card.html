@@ -351,6 +351,19 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);min-height:100vh
 .cday.att{background:var(--navy);color:#fff;border:none;}
 .cday.att.has-class{background:var(--navy);color:#fff;border:none;}
 .cday.tod{border:1.5px solid var(--gold);}
+.cday.chg{border:1.5px dashed #C8A769;color:var(--navy);font-weight:600;}
+.cday.att.chg{border:none;}
+.cday.off{background:#eceef2;color:#a0aec0;text-decoration:line-through;}
+.mchg{margin:4px 16px 10px;padding:8px 10px;background:#fbf6ec;border-radius:8px;}
+.mchg-h{font-size:10px;font-weight:600;color:#a8894f;letter-spacing:.04em;margin-bottom:4px;}
+.mchg-r{display:flex;gap:8px;align-items:baseline;font-size:11px;line-height:1.6;padding:2px 0;}
+.mchg-d{min-width:64px;font-weight:600;color:var(--navy);}
+.mchg-t{font-size:9.5px;padding:0 6px;border-radius:8px;white-space:nowrap;}
+.mchg-t.t-change{background:#fff1d6;color:#a8894f;}
+.mchg-t.t-cancel{background:#eceef2;color:#6b7686;}
+.mchg-t.t-extra{background:#e7f4ec;color:#2e7d4f;}
+.mchg-w{flex:1;color:var(--text-secondary);}
+.mchg-n{display:block;font-size:10px;color:var(--text-muted);}
 .cday.sun{color:#e74c3c;}
 .cday.sat{color:#3a5fc8;}
 .cday.att.sun,.cday.att.sat{color:#fff;}
@@ -1268,13 +1281,17 @@ function buildCalendar(memberId,myAtt){
     for(let d=1;d<=days;d++){
       const ds=`${mo.y}-${String(mo.m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
       const dow=new Date(mo.y,mo.m,d).getDay();
-      const hasClass=getClassesForDate(ds).length>0;   // 臨時の休講・時間変更・臨時開催も反映
+      const dcs=getClassesForDate(ds);   // 臨時の休講・時間変更・臨時開催も反映
+      const hasClass=dcs.length>0;
+      const changed=dcs.some(c=>c.status==='change'||c.status==='extra');
+      const off=!hasClass && getExceptions().some(e=>e.date===ds&&e.type==='cancel');
       const weekCls=dow===0?' sun':dow===6?' sat':'';
-      cells+=`<div class="cday${attDates.has(ds)?' att':''}${hasClass?' has-class':''}${ds===todayStr?' tod':''}${weekCls}">${d}</div>`;
+      cells+=`<div class="cday${attDates.has(ds)?' att':''}${hasClass?' has-class':''}${changed?' chg':''}${off?' off':''}${ds===todayStr?' tod':''}${weekCls}">${d}</div>`;
     }
     return `<div class="cal-wrap${mo.key===curKey?' show':''}" id="cal-${mo.key}">
       <div class="day-labels"><div class="day-lbl" style="color:#e74c3c;">日</div><div class="day-lbl">月</div><div class="day-lbl">火</div><div class="day-lbl">水</div><div class="day-lbl">木</div><div class="day-lbl">金</div><div class="day-lbl" style="color:#3a5fc8;">土</div></div>
       <div class="cal-grid">${cells}</div>
+      ${monthChangesHTML(mo.key)}
       <div class="cal-summary">
         <div class="csitem"><div class="csv2">${mCount}</div><div class="csl">${mo.m+1}月の出席</div></div>
         <div class="csitem"><div class="csv2">${total}</div><div class="csl">累計出席</div></div>
@@ -1286,10 +1303,29 @@ function buildCalendar(memberId,myAtt){
         <div style="display:flex;align-items:center;gap:5px;font-size:9px;color:var(--text-muted);">
           <div style="width:14px;height:14px;border-radius:50%;border:1.5px solid #c8d4f0;"></div>クラスがある日
         </div>
+        <div style="display:flex;align-items:center;gap:5px;font-size:9px;color:var(--text-muted);">
+          <div style="width:14px;height:14px;border-radius:50%;border:1.5px dashed #C8A769;"></div>時間変更・臨時開催
+        </div>
+        <div style="display:flex;align-items:center;gap:5px;font-size:9px;color:var(--text-muted);">
+          <div style="width:14px;height:14px;border-radius:50%;background:#eceef2;position:relative;overflow:hidden;"><div style="position:absolute;left:-2px;right:-2px;top:6px;height:1.5px;background:#a0aec0;transform:rotate(-45deg);"></div></div>休講
+        </div>
       </div>
     </div>`;
   }).join('');
   return `<div class="sec-card"><div class="sec-head">ATTENDANCE</div><div class="month-tabs">${tabs}</div>${cals}</div>`;
+}
+// その月の臨時変更・休講（トップのカレンダーの下に出す）
+function monthChangesHTML(ym){
+  const dn=['日','月','火','水','木','金','土'], lbl={cancel:'休講',change:'時間変更',extra:'臨時開催'};
+  const list=getExceptions().filter(e=>e&&String(e.date||'').startsWith(ym)).sort((a,b)=>(a.date+(a.targetStart||'')).localeCompare(b.date+(b.targetStart||'')));
+  if(!list.length) return '';
+  return `<div class="mchg"><div class="mchg-h">この月の臨時変更</div>${list.map(e=>{
+    const p=e.date.split('-').map(Number), w=dn[new Date(p[0],p[1]-1,p[2]).getDay()];
+    const what = e.type==='change' ? `${escapeHtml(e.targetClass||'全クラス')}${e.targetStart?'（'+e.targetStart+'〜の回）':''} → <b>${escapeHtml(e.newStart||'')}〜${escapeHtml(e.newEnd||'')}</b>`
+               : e.type==='extra' ? `${escapeHtml(e.targetClass||'臨時開催')} <b>${escapeHtml(e.newStart||'')}〜${escapeHtml(e.newEnd||'')}</b>`
+               : `${escapeHtml(e.targetClass||'すべてのクラス')}${e.targetStart?'（'+e.targetStart+'〜の回）':''}`;
+    return `<div class="mchg-r"><span class="mchg-d">${p[1]}/${p[2]}（${w}）</span><span class="mchg-t t-${e.type}">${lbl[e.type]||''}</span><span class="mchg-w">${what}${e.note?`<span class="mchg-n">${escapeHtml(e.note)}</span>`:''}</span></div>`;
+  }).join('')}</div>`;
 }
 
 function switchMonth(key,el){
@@ -1790,12 +1826,12 @@ function renderSchedule(){
 
   const now=new Date();
   const months=[];
-  for(let i=0;i<3;i++){
+  for(let i=-1;i<=1;i++){
     const d=new Date(now.getFullYear(),now.getMonth()+i,1);
     months.push({key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`,label:`${d.getMonth()+1}月`,y:d.getFullYear(),m:d.getMonth()});
   }
 
-  tabsEl.innerHTML=months.map((mo,i)=>`<div class="smtab${i===0?' active':''}" onclick="switchSchMonth('${mo.key}',this)">${mo.label}</div>`).join('');
+  tabsEl.innerHTML=months.map((mo,i)=>`<div class="smtab${i===1?' active':''}" onclick="switchSchMonth('${mo.key}',this)">${mo.label}</div>`).join('');
 
   calsEl.innerHTML=months.map((mo,i)=>{
     const firstDay=new Date(mo.y,mo.m,1).getDay();
@@ -1821,7 +1857,7 @@ function renderSchedule(){
       const cancelDot=allCancelled?`<div class="sch-dots"><div class="sch-dot" style="background:#a0aec0;opacity:0.5;"></div></div>`:'';
       cells+=`<div class="sch-day${(hasClass||allCancelled)?' has-class':''}">${d}${hasClass?`<div class="sch-dots">${dayDots}</div>`:cancelDot}</div>`;
     }
-    return `<div class="schedule-cal-wrap${i===0?' show':''}" id="sch-${mo.key}">
+    return `<div class="schedule-cal-wrap${i===1?' show':''}" id="sch-${mo.key}">
       <div class="sch-day-labels">${['日','月','火','水','木','金','土'].map(l=>`<div class="sch-day-lbl">${l}</div>`).join('')}</div>
       <div class="sch-grid">${cells}</div>
     </div>`;

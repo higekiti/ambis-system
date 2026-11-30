@@ -834,7 +834,10 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
       <div id="schedule-view-exception" style="display:none;">
         <div class="section-header">
           <div class="section-title">臨時変更・休講</div>
-          <button class="btn btn-primary" onclick="openExceptionModal()">＋ 臨時変更を追加</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-ghost" onclick="openHolidayModal()">祝日を休講にまとめて登録</button>
+            <button class="btn btn-primary" onclick="openExceptionModal()">＋ 臨時変更を追加</button>
+          </div>
         </div>
         <p style="font-size:12px;color:var(--text-secondary);margin-bottom:16px;line-height:1.7;">特定の日だけ休講・時間変更・臨時開催がある場合に登録してください。会員アプリのカレンダーに反映されます。</p>
         <div class="table-wrap">
@@ -1661,6 +1664,21 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeXrcv()">キャンセル</button>
       <button class="btn btn-primary" onclick="saveXrcv()">受け取り済みにする</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-holiday">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-header"><div class="modal-title">祝日を休講にまとめて登録</div><button class="modal-close" onclick="document.getElementById('modal-holiday').classList.remove('open')">×</button></div>
+    <div class="modal-body">
+      <div style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;line-height:1.7;">クラスがある日と重なる祝日です。チェックした日を「休講・すべてのクラス」で登録します。臨時で開催する日は、チェックを外すか、あとで一覧から削除してください。</div>
+      <div id="holiday-list"></div>
+      <div style="font-size:10.5px;color:var(--text-muted);margin-top:8px;">※春分の日・秋分の日は、国の発表（前年2月）で確認してください。</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('modal-holiday').classList.remove('open')">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveHolidays()">チェックした日を休講にする</button>
     </div>
   </div>
 </div>
@@ -3414,6 +3432,35 @@ function buildExcSlots(keep){
   if(keep && !slots.some(c=>c.start===keep)) sel.innerHTML+=`<option value="${keep}">${keep}〜（登録済み）</option>`;
   sel.value=keep||(slots.length>1?slots[0].start:'');
   row.style.display='block';
+}
+// ── 祝日（クラスがある日と重なる日を休講にまとめて登録）──
+const JP_HOLIDAYS={
+  '2026-12-23':null,
+  '2027-01-01':'元日','2027-01-11':'成人の日','2027-02-11':'建国記念の日','2027-02-23':'天皇誕生日','2027-03-21':'春分の日','2027-03-22':'振替休日',
+  '2027-04-29':'昭和の日','2027-05-03':'憲法記念日','2027-05-04':'みどりの日','2027-05-05':'こどもの日','2027-07-19':'海の日','2027-08-11':'山の日',
+  '2027-09-20':'敬老の日','2027-09-23':'秋分の日','2027-10-11':'スポーツの日','2027-11-03':'文化の日','2027-11-23':'勤労感謝の日',
+};
+function openHolidayModal(){
+  const today=localDateStr(), dn=['日','月','火','水','木','金','土'];
+  const rows=Object.entries(JP_HOLIDAYS).filter(([d,n])=>n && d>=today).map(([d,n])=>{
+    const p=d.split('-').map(Number), dow=new Date(p[0],p[1]-1,p[2]).getDay();
+    const cls=classSchedule.filter(c=>c.dow===dow).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
+    if(!cls.length) return '';
+    const done=scheduleExceptions.some(e=>e.date===d&&e.type==='cancel'&&!e.targetClass);
+    return `<label style="display:flex;gap:10px;align-items:flex-start;padding:7px 4px;border-bottom:1px solid var(--border);font-size:12.5px;${done?'opacity:.55;':''}">
+      <input type="checkbox" class="hol-cb" value="${d}" data-name="${n}" style="width:auto;margin-top:3px;" ${done?'disabled':'checked'}>
+      <span><b>${p[1]}/${p[2]}（${dn[dow]}）${n}</b>${done?'　<span style="color:#2e7d4f;">登録済み</span>':''}<br><span style="font-size:11px;color:var(--text-muted);">${cls.map(c=>c.start+' '+c.name).join('／')}</span></span></label>`;
+  }).join('');
+  document.getElementById('holiday-list').innerHTML=rows||'<div style="font-size:12px;color:var(--text-muted);">クラスと重なる祝日はありません。</div>';
+  document.getElementById('modal-holiday').classList.add('open');
+}
+function saveHolidays(){
+  const cbs=[...document.querySelectorAll('.hol-cb')].filter(x=>x.checked&&!x.disabled);
+  if(!cbs.length){ showToast('休講にする日をチェックしてください'); return; }
+  cbs.forEach((cb,i)=>scheduleExceptions.push({id:'exc-'+Date.now()+'-'+i, date:cb.value, type:'cancel', targetClass:'', targetStart:'', newStart:'', newEnd:'', note:`祝日（${cb.dataset.name}）のため休み`}));
+  saveAll(); renderExceptions();
+  document.getElementById('modal-holiday').classList.remove('open');
+  showToast(`${cbs.length}日分の祝日を休講にしました。会員アプリ・タイマーにも反映されます`);
 }
 function closeExceptionModal(){
   document.getElementById('modal-exception').classList.remove('open');
@@ -5624,7 +5671,7 @@ window.showScheduleTab=showScheduleTab;
 window.sendMemberBillingLink=sendMemberBillingLink;window.sendGuestPaymentLink=sendGuestPaymentLink;
 window.sendTrialPaymentLink=sendTrialPaymentLink;window.sendRentalPaymentLink=sendRentalPaymentLink;
 window.toggleRentalPayLinkBtn=toggleRentalPayLinkBtn;window.copyPayLink=copyPayLink;window.closePayLinkModal=closePayLinkModal;
-window.updateInsNote=updateInsNote;window.buildExcSlots=buildExcSlots;window.onBenefitEntryChange=onBenefitEntryChange;window.updateBenefitNote=updateBenefitNote;window.addNewsPhotos=addNewsPhotos;window.removeNewsPhoto=removeNewsPhoto;window.checkNewsYoutube=checkNewsYoutube;window.openXrcv=openXrcv;window.closeXrcv=closeXrcv;window.saveXrcv=saveXrcv;window.unmarkXrcv=unmarkXrcv;window.onPlPayChange=onPlPayChange;window.updateRcvTotal=updateRcvTotal;window.showMemberLastLink=showMemberLastLink;window.accMarkDone=accMarkDone;window.exportAccountingFor=exportAccountingFor;window.onPayMethodChange=onPayMethodChange;window.movePayMonth=movePayMonth;window.setPayFilter=setPayFilter;window.openReceive=openReceive;window.closeReceive=closeReceive;window.saveReceive=saveReceive;window.unmarkPaid=unmarkPaid;window.editPayAmount=editPayAmount;window.updateJoinPay=updateJoinPay;window.exportAccounting=exportAccounting;window.resetTestRecords=resetTestRecords;window.checkMidInput=checkMidInput;window.startJoinFromTrial=startJoinFromTrial;window.exportVisitsExcel=exportVisitsExcel;window.exportVisitsPdf=exportVisitsPdf;window.openPlModal=openPlModal;window.closePlModal=closePlModal;window.savePl=savePl;window.deletePl=deletePl;window.filterPl=filterPl;window.renderPlList=renderPlList;window.togglePlKind=togglePlKind;window.togglePlGuardian=togglePlGuardian;window.onPlMemberSelect=onPlMemberSelect;window.onPlStartChange=onPlStartChange;window.sendPlPaymentLink=sendPlPaymentLink;window.addPlToCalendar=addPlToCalendar;window.togglePlPaste=togglePlPaste;window.applyPlPaste=applyPlPaste;
+window.updateInsNote=updateInsNote;window.openHolidayModal=openHolidayModal;window.saveHolidays=saveHolidays;window.buildExcSlots=buildExcSlots;window.onBenefitEntryChange=onBenefitEntryChange;window.updateBenefitNote=updateBenefitNote;window.addNewsPhotos=addNewsPhotos;window.removeNewsPhoto=removeNewsPhoto;window.checkNewsYoutube=checkNewsYoutube;window.openXrcv=openXrcv;window.closeXrcv=closeXrcv;window.saveXrcv=saveXrcv;window.unmarkXrcv=unmarkXrcv;window.onPlPayChange=onPlPayChange;window.updateRcvTotal=updateRcvTotal;window.showMemberLastLink=showMemberLastLink;window.accMarkDone=accMarkDone;window.exportAccountingFor=exportAccountingFor;window.onPayMethodChange=onPayMethodChange;window.movePayMonth=movePayMonth;window.setPayFilter=setPayFilter;window.openReceive=openReceive;window.closeReceive=closeReceive;window.saveReceive=saveReceive;window.unmarkPaid=unmarkPaid;window.editPayAmount=editPayAmount;window.updateJoinPay=updateJoinPay;window.exportAccounting=exportAccounting;window.resetTestRecords=resetTestRecords;window.checkMidInput=checkMidInput;window.startJoinFromTrial=startJoinFromTrial;window.exportVisitsExcel=exportVisitsExcel;window.exportVisitsPdf=exportVisitsPdf;window.openPlModal=openPlModal;window.closePlModal=closePlModal;window.savePl=savePl;window.deletePl=deletePl;window.filterPl=filterPl;window.renderPlList=renderPlList;window.togglePlKind=togglePlKind;window.togglePlGuardian=togglePlGuardian;window.onPlMemberSelect=onPlMemberSelect;window.onPlStartChange=onPlStartChange;window.sendPlPaymentLink=sendPlPaymentLink;window.addPlToCalendar=addPlToCalendar;window.togglePlPaste=togglePlPaste;window.applyPlPaste=applyPlPaste;
 window.openPrivateLessonModal=openPrivateLessonModal;window.closePrivateLessonModal=closePrivateLessonModal;window.sendPrivateLessonPaymentLink=sendPrivateLessonPaymentLink;
 
 
