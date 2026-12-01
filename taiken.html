@@ -760,6 +760,14 @@
         0: [ ['09:30','10:30','初心者クラス'], ['11:00','12:00','オールレベルクラス'], ['15:00','16:00','初心者クラス'] ],
     };
     const OPEN_DATE = '2026-11-22';
+    // お休みの日（年末年始・祝日）：この日はクラスを選べない
+    const CLOSED_DATES = ['2026-12-31','2027-01-01','2027-01-02','2027-01-03',
+        '2027-01-11','2027-02-11','2027-03-21','2027-03-22','2027-04-29','2027-05-03','2027-05-04','2027-05-05',
+        '2027-07-19','2027-09-20','2027-09-23','2027-10-11','2027-11-03','2027-11-23'];
+    // 時間が変わる日（日付ごとにクラスを上書き）
+    const SPECIAL_SCHEDULE = {
+        '2026-12-12': [ ['13:00','14:00','初心者クラス'], ['14:30','15:30','オールレベルクラス'], ['17:30','18:30','初心者クラス'], ['19:00','20:00','オールレベルクラス'] ],
+    };
     const DOW = ['日','月','火','水','木','金','土'];
     function localDateStr(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
     function parseDate(v){ const p=String(v||'').split('-').map(Number); return (p.length===3&&p[0])?new Date(p[0],p[1]-1,p[2]):null; }
@@ -773,7 +781,9 @@
             opts.push('<option value="">- 先に希望日を選んでください -</option>');
             none.classList.add('is-hidden');
         } else {
-            const list=CLASS_SCHEDULE[d.getDay()]||[];
+            const ds=localDateStr(d); const closed=CLOSED_DATES.includes(ds);
+            const list=closed?[]:(SPECIAL_SCHEDULE[ds]||CLASS_SCHEDULE[d.getDay()]||[]);
+            none.textContent = closed ? 'この日はお休みです（年末年始・祝日）。別の日を選ぶか、「日程を相談したい」を選んでください。' : 'この日はクラスがありません。土曜・日曜の日付を選ぶか、「日程を相談したい」を選んでください。';
             opts.push('<option value="">- 選択してください -</option>');
             list.forEach(c=>{ const v=`${c[0]}〜${c[1]} ${c[2]}`; opts.push(`<option value="${v}">${DOW[d.getDay()]} ${v}</option>`); });
             opts.push('<option value="日程を相談したい">日程を相談したい</option>');
