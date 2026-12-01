@@ -1021,6 +1021,8 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
         <div><label>連絡先（電話 / LINE）</label><input type="tel" id="f-contact" placeholder="090-0000-0000"></div>
         <div><label>Gmailアドレス（会員アプリログイン用）</label><input type="email" id="f-email" placeholder="example@gmail.com"></div>
       </div>
+      <div class="form-row"><label>支払い・連絡用のメール（任意：保護者など）</label><input type="email" id="f-billing-email" placeholder="未入力なら、上のGmailアドレスに送ります">
+        <div style="font-size:10.5px;color:var(--text-muted);margin-top:4px;">カード登録リンク・カード変更リンクのメールと、Stripeの領収メールは、ここに送ります（中学生の会員の保護者など）。会員アプリのログインは、上のGmailのままです。</div></div>
       <div class="form-row-2">
         <div><label>入会経路・きっかけ</label>
           <select id="f-source-type" onchange="toggleMemberReferrerRow()">
@@ -2110,7 +2112,7 @@ function openMemberModal(mode,id){
   document.getElementById('photo-preview-img').style.display='none';
   document.getElementById('photo-placeholder').style.display='block';
   document.getElementById('photo-input').value='';
-  ['f-name','f-kana','f-contact','f-email','f-note','f-referrer','f-source-other'].forEach(x=>document.getElementById(x).value='');
+  ['f-name','f-kana','f-contact','f-email','f-billing-email','f-note','f-referrer','f-source-other'].forEach(x=>document.getElementById(x).value='');
   document.getElementById('f-source-type').value='SNS';
   toggleMemberReferrerRow();
   document.getElementById('f-belt').value='white';
@@ -2157,6 +2159,7 @@ function openMemberModal(mode,id){
     document.getElementById('f-beltdate').value=m.beltdate||'';
     document.getElementById('f-status').value=m.status||'active';
     document.getElementById('f-note').value=m.note||'';
+    document.getElementById('f-billing-email').value=m.billingEmail||'';
     document.getElementById('f-monthly').value=m.monthlyFee||MONTHLY_FEE;
     document.getElementById('f-entry').value=(m.entryFee===undefined||m.entryFee===null||m.entryFee==='')?ENTRY_FEE:m.entryFee;
   document.getElementById('f-weekday-mat').checked=!!m.hasWeekdayMatOption;
@@ -2379,6 +2382,7 @@ function saveMember(){
     name,kana:document.getElementById('f-kana').value.trim(),
     contact:document.getElementById('f-contact').value.trim(),
     email:document.getElementById('f-email').value.trim().toLowerCase(),
+    billingEmail:document.getElementById('f-billing-email').value.trim().toLowerCase(),
     sourceType:document.getElementById('f-source-type').value,
     source:sourceLabelMap[document.getElementById('f-source-type').value]||document.getElementById('f-source-type').value,
     referrer:(document.getElementById('f-source-type').value==='friend'||document.getElementById('f-source-type').value==='member')?document.getElementById('f-referrer').value.trim():'',
