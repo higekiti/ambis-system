@@ -5703,7 +5703,7 @@ function __rerenderActivePage(){
     else if(page==='trial') renderTrialList();
     else if(page==='private') renderPlList();
     else if(page==='inventory' && !modalOpen) renderInventory();
-    else if(page==='messages') renderAdminMessages(true);
+    else if(page==='messages'){ renderAdminMessages(true); if(msgThreadId && colls.has('member_messages') && document.visibilityState==='visible') markThreadRead(msgThreadId); }
     if(colls.has('member_messages')) updateAdminMsgBadge();
     else if(page==='payment' && !modalOpen && (colls.has('members')||colls.has('payments')||colls.has('private_lessons')||colls.has('trial_visitors')||colls.has('rental_bookings'))) renderPayment();   // メールの送信状況・Stripeの決済をその場で反映
     if(colls.has('trial_visitors')||colls.has('private_lessons')) renderUpcomingVisitors();

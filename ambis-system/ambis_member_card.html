@@ -18,7 +18,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check.js";
-import { getFirestore, collection, getDocs, doc, setDoc, updateDoc, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFirestore, collection, getDocs, doc, setDoc, updateDoc, deleteDoc, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { getAuth, signInWithCredential, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, GoogleAuthProvider, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 const firebaseConfig = {
@@ -66,6 +66,11 @@ window.fbDeleteDoc = async (collName, id) => {
   catch(e) { console.error('Firestore delete error:', collName, e); return false; }
 };
 window.fbLoadColl = loadFromFirestore;   // ニュースの「いいね」読み込み用
+// 道場長とのメッセージ：開いている間はリアルタイムで受け取る
+window.fbWatchMyMessages = (email, cb) => {
+  try { return onSnapshot(query(collection(db,'member_messages'), where('memberEmail','==', String(email||'').toLowerCase())), snap => cb(snap.docs.map(d=>d.data())), e => console.warn('messages watch error', e)); }
+  catch(e){ console.warn('messages watch error', e); return null; }
+};
 // 道場長とのメッセージ（自分の分だけ取得）
 window.fbLoadMyMessages = async (email) => {
   try { const snap = await getDocs(query(collection(db,'member_messages'), where('memberEmail','==', String(email||'').toLowerCase()))); return snap.docs.map(d=>d.data()); }
@@ -141,6 +146,7 @@ async function loadAndInit(user){
     if(typeof renderNewsMember === 'function') renderNewsMember();
     if(typeof renderSchedule === 'function') renderSchedule();
     if(typeof refreshMessages === 'function') refreshMessages();
+    if(typeof startMessageWatch === 'function') startMessageWatch();
   } else {
     await signOut(auth);
     showMemberLogin('このGoogleアカウントは登録されていません。道場スタッフにお問い合わせください。');
@@ -1642,6 +1648,18 @@ async function refreshMessages(markRead){
   if(act&&act.id==='page-msg'){ renderMessages(); if(markRead) markRepliesRead(); }
   else if(act&&act.id==='page-card'){ const c=document.getElementById('card-content'); const old=c&&c.querySelector('.msg-alert'); const h=msgAlertHTML(); if(c && !old && h) c.insertAdjacentHTML('afterbegin',h); }
 }
+// リアルタイムで受け取る（届いたら、開いている画面をそのまま更新）
+let __msgUnsub=null;
+function startMessageWatch(){
+  if(__msgUnsub || !window.fbWatchMyMessages || !window.__myEmail) return;
+  __msgUnsub=window.fbWatchMyMessages(window.__myEmail, list=>{
+    window.__msgs=list; updateMsgBadge();
+    const act=document.querySelector('.page.active');
+    if(act&&act.id==='page-msg'){ renderMessages(); if(document.visibilityState==='visible') markRepliesRead(); }
+    else if(act&&act.id==='page-card'){ const c=document.getElementById('card-content'); if(c){ c.querySelectorAll('.msg-alert').forEach(x=>x.remove()); const h=msgAlertHTML(); if(h) c.insertAdjacentHTML('afterbegin',h); } }
+  });
+}
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ const act=document.querySelector('.page.active'); if(act&&act.id==='page-msg') markRepliesRead(); } });
 function updateMsgBadge(){
   const n=unreadReplies().length, b=document.getElementById('msg-badge');
   if(b){ b.textContent=n?String(n):''; b.style.display=n?'inline-flex':'none'; }
