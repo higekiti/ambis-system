@@ -66,6 +66,11 @@ window.fbDeleteDoc = async (collName, id) => {
   catch(e) { console.error('Firestore delete error:', collName, e); return false; }
 };
 window.fbLoadColl = loadFromFirestore;   // ニュースの「いいね」読み込み用
+// 道場長とのメッセージ（自分の分だけ取得）
+window.fbLoadMyMessages = async (email) => {
+  try { const snap = await getDocs(query(collection(db,'member_messages'), where('memberEmail','==', String(email||'').toLowerCase()))); return snap.docs.map(d=>d.data()); }
+  catch(e){ console.warn('messages load error', e); return null; }
+};
 
 // ── 状態管理 ──
 let appReady = false; // アプリ表示済みフラグ
@@ -130,10 +135,12 @@ async function loadAndInit(user){
     const i = members.findIndex(m=>m.id===myDoc.id);
     if(i!==-1) members[i] = myDoc; else members.push(myDoc);
     window.loggedInMemberId = myDoc.id;
+    window.__myEmail = email;
     showMemberApp();
     if(typeof initCard === 'function') initCard();
     if(typeof renderNewsMember === 'function') renderNewsMember();
     if(typeof renderSchedule === 'function') renderSchedule();
+    if(typeof refreshMessages === 'function') refreshMessages();
   } else {
     await signOut(auth);
     showMemberLogin('このGoogleアカウントは登録されていません。道場スタッフにお問い合わせください。');
@@ -550,6 +557,18 @@ input:focus,select:focus{border-color:var(--navy-light);}
 .news-like.on{border-color:#C8A769;background:#fbf6ec;color:#122E53;font-weight:600;}
 .news-like.on .nl-ic{filter:none;opacity:1;}
 .news-like .nl-n:empty{display:none;}
+.msg-list{max-height:55vh;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px;}
+.msg-row{display:flex;flex-direction:column;max-width:82%;}
+.msg-row.from-me{align-self:flex-end;align-items:flex-end;}
+.msg-row.from-staff{align-self:flex-start;align-items:flex-start;}
+.msg-bubble{padding:9px 12px;border-radius:14px;font-size:13px;line-height:1.6;word-break:break-word;}
+.from-me .msg-bubble{background:#122E53;color:#fff;border-bottom-right-radius:4px;}
+.from-staff .msg-bubble{background:#f4f1e9;color:#1f2a3a;border:1px solid #e9dfc8;border-bottom-left-radius:4px;}
+.msg-meta{font-size:9.5px;color:var(--text-muted);margin-top:3px;}
+.msg-form{display:flex;gap:8px;padding:10px 16px 14px;border-top:1px solid #f0f0f0;}
+.msg-form textarea{flex:1;min-height:44px;max-height:120px;border:1px solid #dde2ea;border-radius:10px;padding:9px 10px;font-size:13px;font-family:inherit;resize:vertical;}
+.msg-form button{background:#122E53;color:#fff;border:none;border-radius:10px;padding:0 16px;font-size:13px;font-weight:600;cursor:pointer;}
+.msg-form button:disabled{opacity:.6;}
 .sched-alert{background:#fbf6ec;border:1px solid #e9d9b8;border-radius:12px;padding:10px 14px;margin-bottom:12px;cursor:pointer;}
 .sched-alert .sa-h{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;color:#a8894f;margin-bottom:4px;}
 .sched-alert .sa-go{font-size:20px;line-height:1;}
@@ -730,6 +749,7 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
   <div class="nav-section-label">MENU</div>
   <div class="nav-item active" id="nav-card" onclick="showPage('card',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="14" x2="10" y2="14"/></svg></span>会員証</div>
   <div class="nav-item" id="nav-news" onclick="showPage('news',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span>道場ニュース<span class="news-badge" id="news-badge"></span></div>
+  <div class="nav-item" id="nav-msg" onclick="showPage('msg',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>道場長へメッセージ<span class="news-badge" id="msg-badge"></span></div>
   <div class="nav-item" id="nav-milestone" onclick="showPage('milestone',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg></span>マイルストーン</div>
   <div class="nav-item" id="nav-schedule" onclick="showPage('schedule',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>クラススケジュール</div>
   <div class="nav-item" id="nav-members" onclick="showPage('members',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>メンバー一覧</div>
@@ -762,6 +782,19 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
     <div class="sec-card">
       <div class="sec-head">道場ニュース</div>
       <div id="news-body-member"><div class="start-state"><div class="ss-line"></div><div class="ss-title">道場からのお知らせは、ここに届きます。</div><div class="ss-sub">クラスの変更やイベントの情報を、いちばん早くお届けします。</div></div></div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE: MESSAGE ══ -->
+  <div class="page" id="page-msg">
+    <div class="sec-card">
+      <div class="sec-head">道場長へメッセージ</div>
+      <div style="padding:10px 16px 0;font-size:11.5px;color:var(--text-secondary);line-height:1.7;">質問やリクエスト、ちょっとした感想まで、なんでも気軽に送ってください。ひとことでも大歓迎です。<br>（例：「この技をもう一回教えてほしい」「次のクラスはどんな内容？」）<br>道場長・スタッフだけが見られます。返事が来たら、アプリとメールでお知らせします。</div>
+      <div id="msg-list" class="msg-list"></div>
+      <div class="msg-form">
+        <textarea id="msg-input" maxlength="1500" placeholder="例：今日の技、もう一回教えてほしいです！"></textarea>
+        <button type="button" id="msg-send" onclick="sendMessage()">送信</button>
+      </div>
     </div>
   </div>
 
@@ -1248,6 +1281,7 @@ function showPage(page,el){
   if(page==='members') renderMemberList();
   if(page==='tournament') renderTournaments();
   if(page==='news'){ renderNewsMember(); refreshNewsLikes(); markNewsSeen(); }
+  if(page==='msg'){ renderMessages(); refreshMessages(true); }
   if(page==='milestone') renderMilestone();
   if(page==='schedule') renderSchedule();
   if(page==='record') renderRecord();
@@ -1458,7 +1492,7 @@ function initCard(){
   }
 
   const startStrip=myAtt.length?streakStripHTML(myAtt):myAtt.length===0?`<div class="start-strip"><div class="sst-mark">✦</div><div><div class="sst-title">最初の一歩は、ここから。</div><div class="sst-sub">はじめての練習から、あなたの記録が始まります。</div></div></div>`:'';
-  content.innerHTML=newsAlertHTML()+schedAlertHTML()+nextClassBannerHTML()+cardHTML+startStrip+beltHTML+buildCalendar(member.id,myAtt);
+  content.innerHTML=msgAlertHTML()+newsAlertHTML()+schedAlertHTML()+nextClassBannerHTML()+cardHTML+startStrip+beltHTML+buildCalendar(member.id,myAtt);
   updateNewsBadge();
   setTimeout(maybeShowOnboarding,400);
   setTimeout(()=>{
@@ -1584,6 +1618,55 @@ function switchGiShop(tab,el){
 function newsAll(){ return window.__newsCache || JSON.parse(localStorage.getItem('ambis_news')||'[]'); }
 function newsSeenIds(){ try{ return new Set(JSON.parse(localStorage.getItem('ambis_news_seen')||'[]')); }catch(e){ return new Set(); } }
 function unreadNews(){ const seen=newsSeenIds(); return newsAll().filter(n=>n&&n.id&&!seen.has(n.id)).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))); }
+// ── 道場長へメッセージ（1対1のメッセージ）──
+// member_messages/{id} = {id, memberId, memberEmail, memberName, from:'member'|'staff', text, at, readByStaff, readByMember}
+window.__msgs = window.__msgs || [];
+function myMsgs(){ return (window.__msgs||[]).filter(m=>m&&m.memberId===window.loggedInMemberId).sort((a,b)=>String(a.at).localeCompare(String(b.at))); }
+function unreadReplies(){ return myMsgs().filter(m=>m.from==='staff'&&!m.readByMember); }
+async function refreshMessages(markRead){
+  if(!window.fbLoadMyMessages || !window.__myEmail) return;
+  const r=await window.fbLoadMyMessages(window.__myEmail);
+  if(Array.isArray(r)) window.__msgs=r;
+  updateMsgBadge();
+  const act=document.querySelector('.page.active');
+  if(act&&act.id==='page-msg'){ renderMessages(); if(markRead) markRepliesRead(); }
+  else if(act&&act.id==='page-card'){ const c=document.getElementById('card-content'); const old=c&&c.querySelector('.msg-alert'); const h=msgAlertHTML(); if(c && !old && h) c.insertAdjacentHTML('afterbegin',h); }
+}
+function updateMsgBadge(){
+  const n=unreadReplies().length, b=document.getElementById('msg-badge');
+  if(b){ b.textContent=n?String(n):''; b.style.display=n?'inline-flex':'none'; }
+  const d=document.getElementById('menu-dot'); if(d && n) d.style.display='block';
+}
+function msgAlertHTML(){
+  const u=unreadReplies(); if(!u.length) return '';
+  return `<div class="news-alert msg-alert" onclick="showPage('msg',document.getElementById('nav-msg'))"><span class="na-ic">💬</span><div class="na-txt"><div class="na-lb">道場長から返事が来ています${u.length>1?`（${u.length}件）`:''}</div><div class="na-tt">${escapeHtml(String(u[u.length-1].text||'').slice(0,40))}</div></div><span class="na-go">›</span></div>`;
+}
+function fmtMsgTime(iso){ const d=new Date(iso); if(isNaN(d)) return ''; return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
+function renderMessages(){
+  const el=document.getElementById('msg-list'); if(!el) return;
+  const list=myMsgs();
+  el.innerHTML = list.length ? list.map(m=>`<div class="msg-row ${m.from==='staff'?'from-staff':'from-me'}"><div class="msg-bubble">${escapeHtml(m.text||'').replace(/\n/g,'<br>')}</div><div class="msg-meta">${m.from==='staff'?'道場長':'自分'}・${fmtMsgTime(m.at)}</div></div>`).join('')
+    : '<div class="start-state"><div class="ss-line"></div><div class="ss-title">まだメッセージはありません。</div><div class="ss-sub">ひとことから、気軽にどうぞ。</div></div>';
+  el.scrollTop=el.scrollHeight;
+}
+async function markRepliesRead(){
+  const u=unreadReplies(); if(!u.length||!window.fbUpdateDoc) return;
+  for(const m of u){ m.readByMember=true; await window.fbUpdateDoc('member_messages', m.id, {readByMember:true}); }
+  updateMsgBadge(); document.querySelectorAll('.msg-alert').forEach(x=>x.remove());
+}
+let __msgSending=false;
+async function sendMessage(){
+  const ta=document.getElementById('msg-input'), text=(ta.value||'').trim();
+  if(!text || __msgSending) return;
+  const me=myMember(); if(!me || !window.__myEmail || !window.fbSetDoc){ alert('送信できませんでした。いったんログインし直してください。'); return; }
+  __msgSending=true; const btn=document.getElementById('msg-send'); btn.disabled=true; btn.textContent='送信中…';
+  const id='msg-'+Date.now()+'-'+Math.random().toString(36).slice(2,6);
+  const data={id, memberId:me.id, memberEmail:String(window.__myEmail).toLowerCase(), memberName:me.name||'', from:'member', text:text.slice(0,1500), at:new Date().toISOString(), readByStaff:false, readByMember:true};
+  const ok=await window.fbSetDoc('member_messages', id, data);
+  __msgSending=false; btn.disabled=false; btn.textContent='送信';
+  if(!ok){ alert('送信できませんでした。通信状況を確認して、もう一度お試しください。'); return; }
+  ta.value=''; window.__msgs.push(data); renderMessages();
+}
 // 1週間以内の時間変更・休講・臨時開催（トップに出す）
 function schedAlertHTML(){
   const now=new Date(), today=localDateStr(now), lim=localDateStr(new Date(now.getFullYear(),now.getMonth(),now.getDate()+7));

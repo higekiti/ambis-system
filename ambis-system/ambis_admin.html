@@ -500,6 +500,7 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
     <div class="nav-item" onclick="showPage('coaching',this);closeSidebar()"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>コーチングノート</div>
     <div class="nav-item" onclick="showPage('birthday',this);closeSidebar()"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/><path d="M7 4h.01"/><path d="M12 4h.01"/><path d="M17 4h.01"/></svg></span>誕生日管理</div>
     <div class="nav-item" onclick="showPage('news',this);closeSidebar()"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span>道場ニュース</div>
+    <div class="nav-item" id="nav-msg-admin" onclick="showPage('messages',this);closeSidebar()"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>会員からのメッセージ<span id="msg-admin-badge" style="display:none;margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e0464b;color:#fff;font-size:10.5px;font-weight:700;align-items:center;justify-content:center;"></span></div>
     <div class="nav-item" onclick="showPage('schedule',this);closeSidebar()"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>練習カレンダー管理</div>
     <div class="nav-label">EXTERNAL</div>
     <div class="nav-item" onclick="showPage('rental',this);closeSidebar()"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M5 21l3-7 2-2 2 2 3 7"/><path d="M8 13l-2-5"/><path d="M16 13l2-5"/></svg></span>レンタル管理</div>
@@ -701,6 +702,23 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
         <tbody id="pay-other-tbody"></tbody></table>
         <div class="empty-state" id="empty-pay-other" style="display:none;"><p>この月のプライベートレッスン・ビジター・レンタルはありません</p></div>
       </div>
+    </div>
+
+    <!-- ══ PAGE: MESSAGES ══ -->
+    <div class="page" id="page-messages">
+      <div id="msgadm-warn" style="display:none;background:#fff4e5;border:1px solid #f1c27d;border-radius:8px;padding:10px 14px;font-size:12px;color:#8a5a00;margin-bottom:14px;"></div>
+      <div style="display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:14px;align-items:start;" class="msgadm-grid">
+        <div class="table-wrap" style="padding:0;"><div id="msgadm-threads"></div></div>
+        <div class="table-wrap" style="padding:0;display:flex;flex-direction:column;min-height:420px;">
+          <div id="msgadm-head" style="padding:12px 16px;border-bottom:1px solid var(--border);font-weight:600;color:var(--navy);">会員を選んでください</div>
+          <div id="msgadm-list" style="flex:1;overflow-y:auto;max-height:60vh;padding:14px 16px;display:flex;flex-direction:column;gap:10px;"></div>
+          <div id="msgadm-form" style="display:none;gap:8px;padding:10px 16px 14px;border-top:1px solid var(--border);">
+            <textarea id="msgadm-input" maxlength="1500" placeholder="返事を入力（会員さんのアプリとメールに届きます）" style="flex:1;min-height:56px;"></textarea>
+            <button class="btn btn-primary" onclick="sendAdminMessage()">送信</button>
+          </div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:8px;">会員さんからメッセージが届くと、道場アカウント（ambis.bjj@gmail.com）にメールでもお知らせします。お金・ケガなどの大事な内容は、必要に応じて公式LINEや直接の会話でも確認してください。</div>
     </div>
 
     <!-- ══ PAGE: INVENTORY ══ -->
@@ -1845,6 +1863,7 @@ let tournaments = JSON.parse(localStorage.getItem('ambis_tournaments') || '[]');
 let coachingNotes = JSON.parse(localStorage.getItem('ambis_coaching')  || '[]');
 let news          = JSON.parse(localStorage.getItem('ambis_news')      || '[]');
 let newsLikes     = [];
+let memberMessages = [];   // 会員からの相談（member_messages）。保存は1件ずつ直接書き込む
 let giInventory   = JSON.parse(localStorage.getItem('ambis_gi_inventory') || '[]');   // 道着・帯の在庫（仕入数と、販売・レンタル用・調整の記録）   // 会員アプリの「いいね」（読み取りのみ・保存はしない）
 let classSchedule = JSON.parse(localStorage.getItem('ambis_schedule')  || 'null') || [
   {id:'sch-1',dow:1,name:'初心者クラス',start:'19:00',end:'20:00',type:'beginner'},
@@ -1910,7 +1929,7 @@ function showPage(page, el) {
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById('page-'+page).classList.add('active');
   if(el) el.classList.add('active');
-  const titles={inventory:'道着・帯の在庫',members:'会員管理',attendance:'出席記録',belt:'昇格履歴',dormant:'休眠アラート',coaching:'コーチングノート',birthday:'誕生日管理',news:'道場ニュース',schedule:'練習カレンダー管理',rental:'レンタル管理',trial:'体験・ビジター管理',private:'プライベートレッスン',tournament:'注目大会管理',payment:'支払い管理',analytics:'出席分析'};
+  const titles={messages:'会員からのメッセージ',inventory:'道着・帯の在庫',members:'会員管理',attendance:'出席記録',belt:'昇格履歴',dormant:'休眠アラート',coaching:'コーチングノート',birthday:'誕生日管理',news:'道場ニュース',schedule:'練習カレンダー管理',rental:'レンタル管理',trial:'体験・ビジター管理',private:'プライベートレッスン',tournament:'注目大会管理',payment:'支払い管理',analytics:'出席分析'};
   document.getElementById('page-title').textContent = titles[page]||'';
 
   const actionsEl = document.getElementById('topbar-actions');
@@ -1948,6 +1967,9 @@ function showPage(page, el) {
   } else if(page==='private'){
     actionsEl.innerHTML='';
     renderPlList();
+  } else if(page==='messages'){
+    actionsEl.innerHTML='';
+    renderAdminMessages();
   } else if(page==='inventory'){
     actionsEl.innerHTML=`<button class="btn btn-ghost btn-sm" onclick="exportInventory()">Excelで保存</button><button class="btn btn-primary" onclick="openInvMoveModal()">＋ 販売・レンタル・調整を記録</button>`;
     renderInventory();
@@ -3521,6 +3543,57 @@ function saveHolidays(){
   saveAll(); renderExceptions();
   document.getElementById('modal-holiday').classList.remove('open');
   showToast(`${cbs.length}日分の祝日を休講にしました。会員アプリ・タイマーにも反映されます`);
+}
+// ══ 会員からの相談（1対1のメッセージ）══
+let msgThreadId=null;
+function updateAdminMsgBadge(){
+  const n=memberMessages.filter(m=>m&&m.from==='member'&&!m.readByStaff).length, b=document.getElementById('msg-admin-badge');
+  if(b){ b.textContent=n?String(n):''; b.style.display=n?'inline-flex':'none'; }
+}
+function msgTimeLabel(iso){ const d=new Date(iso); if(isNaN(d)) return ''; return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
+function renderAdminMessages(keepScroll){
+  if(!document.getElementById('msgadm-threads')) return;
+  const w=document.getElementById('msgadm-warn');
+  if(!(__live&&__live['member_messages']) && !memberMessages.length){ w.style.display='block'; w.textContent='メッセージを読み込めない場合は、Firestoreのルールに「member_messages」が入っているか確認してください。'; } else w.style.display='none';
+  const by={}; memberMessages.forEach(m=>{ if(!m||!m.memberId) return; (by[m.memberId]=by[m.memberId]||[]).push(m); });
+  const threads=Object.keys(by).map(id=>{ const l=by[id].sort((a,b)=>String(a.at).localeCompare(String(b.at))); return {id, last:l[l.length-1], unread:l.filter(m=>m.from==='member'&&!m.readByStaff).length, name:(members.find(x=>x.id===id)||{}).name||l[l.length-1].memberName||id}; })
+    .sort((a,b)=>String(b.last.at).localeCompare(String(a.last.at)));
+  document.getElementById('msgadm-threads').innerHTML = threads.length ? threads.map(t=>`<div onclick="openMsgThread('${t.id}')" style="padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer;${t.id===msgThreadId?'background:#f3f6fb;':''}">
+      <div style="display:flex;justify-content:space-between;gap:8px;"><b style="font-size:13px;">${escapeHtml(t.name)}</b><span style="font-size:10px;color:var(--text-muted);">${msgTimeLabel(t.last.at)}</span></div>
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><span style="font-size:11.5px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.last.from==='staff'?'あなた：':''}${escapeHtml(String(t.last.text||'').slice(0,40))}</span>${t.unread?`<span style="background:#e0464b;color:#fff;border-radius:9px;font-size:10px;padding:0 6px;font-weight:700;">${t.unread}</span>`:''}</div></div>`).join('')
+    : '<div style="padding:16px;font-size:12px;color:var(--text-muted);">まだメッセージは届いていません。</div>';
+  if(msgThreadId) drawMsgThread(); 
+  updateAdminMsgBadge();
+}
+function openMsgThread(id){ msgThreadId=id; renderAdminMessages(); markThreadRead(id); }
+function drawMsgThread(){
+  const id=msgThreadId, m=members.find(x=>x.id===id);
+  const list=memberMessages.filter(x=>x&&x.memberId===id).sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+  document.getElementById('msgadm-head').innerHTML=`${escapeHtml(m?m.name:(list[0]&&list[0].memberName)||id)} <span style="font-size:11px;color:var(--text-muted);font-weight:400;">${escapeHtml(id)}</span>`;
+  const el=document.getElementById('msgadm-list');
+  el.innerHTML=list.map(x=>`<div style="display:flex;flex-direction:column;max-width:78%;${x.from==='staff'?'align-self:flex-end;align-items:flex-end;':'align-self:flex-start;'}">
+     <div style="padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.6;word-break:break-word;${x.from==='staff'?'background:var(--navy);color:#fff;':'background:#f4f1e9;border:1px solid #e9dfc8;'}">${escapeHtml(x.text||'').replace(/\n/g,'<br>')}</div>
+     <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">${x.from==='staff'?(escapeHtml(x.staffName||'スタッフ'))+'・'+(x.readByMember?'既読':'未読'):'会員'}・${msgTimeLabel(x.at)}</div></div>`).join('');
+  el.scrollTop=el.scrollHeight;
+  document.getElementById('msgadm-form').style.display='flex';
+}
+async function markThreadRead(id){
+  const un=memberMessages.filter(m=>m&&m.memberId===id&&m.from==='member'&&!m.readByStaff);
+  for(const m of un){ m.readByStaff=true; try{ await window.fbSetDoc(window.fbDoc(window.db,'member_messages',m.id),{readByStaff:true},{merge:true}); }catch(e){ console.warn(e); } }
+  updateAdminMsgBadge(); renderAdminMessages();
+}
+async function sendAdminMessage(){
+  const ta=document.getElementById('msgadm-input'), text=(ta.value||'').trim(), id=msgThreadId;
+  if(!text||!id) return;
+  const m=members.find(x=>x.id===id); const last=memberMessages.filter(x=>x.memberId===id).slice(-1)[0];
+  const email=String((m&&m.email)||(last&&last.memberEmail)||'').toLowerCase();
+  if(!email){ showToast('この会員はメールアドレス（会員アプリのログイン用）が登録されていません'); return; }
+  const me=(window.auth&&window.auth.currentUser&&window.auth.currentUser.email)||'';
+  const data={id:'msg-'+Date.now()+'-'+Math.random().toString(36).slice(2,6), memberId:id, memberEmail:email, memberName:(m&&m.name)||'', from:'staff', staffName: me==='ayanashimizu0@gmail.com'?'スタッフ':'道場長', text:text.slice(0,1500), at:new Date().toISOString(), readByStaff:true, readByMember:false};
+  try{ await window.fbSetDoc(window.fbDoc(window.db,'member_messages',data.id), data); }
+  catch(e){ showToast('送信できませんでした（Firestoreのルールを確認してください）'); return; }
+  if(!memberMessages.some(x=>x.id===data.id)) memberMessages.push(data);
+  ta.value=''; renderAdminMessages(); showToast('送信しました（会員さんにメールでもお知らせします）');
 }
 // ══ 道着・帯の在庫 ══
 // giInventory：{id:'item-gi-A0', rec:'item', kind:'gi'|'belt', key:'A0'|'白', initial:10} と
@@ -5571,6 +5644,7 @@ const __SYNC_DEFS=[
   ['private_lessons',   ()=>privateLessons,     v=>{privateLessons=v;},     'ambis_private_lessons'],
   ['news_likes',        ()=>newsLikes,          v=>{newsLikes=v;},          'ambis_news_likes'],
   ['gi_inventory',      ()=>giInventory,        v=>{giInventory=v;},        'ambis_gi_inventory'],
+  ['member_messages',   ()=>memberMessages,     v=>{memberMessages=v;},     'ambis_member_messages'],
 ];
 let __liveStarted=false, __rerenderTimer=null, __pendingColls=new Set();
 function startLiveSync(){
@@ -5606,6 +5680,8 @@ function __rerenderActivePage(){
     else if(page==='trial') renderTrialList();
     else if(page==='private') renderPlList();
     else if(page==='inventory' && !modalOpen) renderInventory();
+    else if(page==='messages') renderAdminMessages(true);
+    if(colls.has('member_messages')) updateAdminMsgBadge();
     else if(page==='payment' && !modalOpen && (colls.has('members')||colls.has('payments')||colls.has('private_lessons')||colls.has('trial_visitors')||colls.has('rental_bookings'))) renderPayment();   // メールの送信状況・Stripeの決済をその場で反映
     if(colls.has('trial_visitors')||colls.has('private_lessons')) renderUpcomingVisitors();
     else if(page==='belt') renderBeltHistory();
@@ -5860,7 +5936,7 @@ window.showScheduleTab=showScheduleTab;
 window.sendMemberBillingLink=sendMemberBillingLink;window.sendGuestPaymentLink=sendGuestPaymentLink;
 window.sendTrialPaymentLink=sendTrialPaymentLink;window.sendRentalPaymentLink=sendRentalPaymentLink;
 window.toggleRentalPayLinkBtn=toggleRentalPayLinkBtn;window.copyPayLink=copyPayLink;window.closePayLinkModal=closePayLinkModal;
-window.updateInsNote=updateInsNote;window.renderInventory=renderInventory;window.setInvInitial=setInvInitial;window.openInvMoveModal=openInvMoveModal;window.saveInvMove=saveInvMove;window.deleteInvMove=deleteInvMove;window.exportInventory=exportInventory;window.openHolidayModal=openHolidayModal;window.saveHolidays=saveHolidays;window.buildExcSlots=buildExcSlots;window.onBenefitEntryChange=onBenefitEntryChange;window.updateBenefitNote=updateBenefitNote;window.addNewsPhotos=addNewsPhotos;window.removeNewsPhoto=removeNewsPhoto;window.checkNewsYoutube=checkNewsYoutube;window.openXrcv=openXrcv;window.closeXrcv=closeXrcv;window.saveXrcv=saveXrcv;window.unmarkXrcv=unmarkXrcv;window.onPlPayChange=onPlPayChange;window.updateRcvTotal=updateRcvTotal;window.showMemberLastLink=showMemberLastLink;window.accMarkDone=accMarkDone;window.exportAccountingFor=exportAccountingFor;window.onPayMethodChange=onPayMethodChange;window.movePayMonth=movePayMonth;window.setPayFilter=setPayFilter;window.openReceive=openReceive;window.closeReceive=closeReceive;window.saveReceive=saveReceive;window.unmarkPaid=unmarkPaid;window.editPayAmount=editPayAmount;window.updateJoinPay=updateJoinPay;window.exportAccounting=exportAccounting;window.resetTestRecords=resetTestRecords;window.checkMidInput=checkMidInput;window.startJoinFromTrial=startJoinFromTrial;window.exportVisitsExcel=exportVisitsExcel;window.exportVisitsPdf=exportVisitsPdf;window.openPlModal=openPlModal;window.closePlModal=closePlModal;window.savePl=savePl;window.deletePl=deletePl;window.filterPl=filterPl;window.renderPlList=renderPlList;window.togglePlKind=togglePlKind;window.togglePlGuardian=togglePlGuardian;window.onPlMemberSelect=onPlMemberSelect;window.onPlStartChange=onPlStartChange;window.sendPlPaymentLink=sendPlPaymentLink;window.addPlToCalendar=addPlToCalendar;window.togglePlPaste=togglePlPaste;window.applyPlPaste=applyPlPaste;
+window.updateInsNote=updateInsNote;window.renderAdminMessages=renderAdminMessages;window.openMsgThread=openMsgThread;window.sendAdminMessage=sendAdminMessage;window.renderInventory=renderInventory;window.setInvInitial=setInvInitial;window.openInvMoveModal=openInvMoveModal;window.saveInvMove=saveInvMove;window.deleteInvMove=deleteInvMove;window.exportInventory=exportInventory;window.openHolidayModal=openHolidayModal;window.saveHolidays=saveHolidays;window.buildExcSlots=buildExcSlots;window.onBenefitEntryChange=onBenefitEntryChange;window.updateBenefitNote=updateBenefitNote;window.addNewsPhotos=addNewsPhotos;window.removeNewsPhoto=removeNewsPhoto;window.checkNewsYoutube=checkNewsYoutube;window.openXrcv=openXrcv;window.closeXrcv=closeXrcv;window.saveXrcv=saveXrcv;window.unmarkXrcv=unmarkXrcv;window.onPlPayChange=onPlPayChange;window.updateRcvTotal=updateRcvTotal;window.showMemberLastLink=showMemberLastLink;window.accMarkDone=accMarkDone;window.exportAccountingFor=exportAccountingFor;window.onPayMethodChange=onPayMethodChange;window.movePayMonth=movePayMonth;window.setPayFilter=setPayFilter;window.openReceive=openReceive;window.closeReceive=closeReceive;window.saveReceive=saveReceive;window.unmarkPaid=unmarkPaid;window.editPayAmount=editPayAmount;window.updateJoinPay=updateJoinPay;window.exportAccounting=exportAccounting;window.resetTestRecords=resetTestRecords;window.checkMidInput=checkMidInput;window.startJoinFromTrial=startJoinFromTrial;window.exportVisitsExcel=exportVisitsExcel;window.exportVisitsPdf=exportVisitsPdf;window.openPlModal=openPlModal;window.closePlModal=closePlModal;window.savePl=savePl;window.deletePl=deletePl;window.filterPl=filterPl;window.renderPlList=renderPlList;window.togglePlKind=togglePlKind;window.togglePlGuardian=togglePlGuardian;window.onPlMemberSelect=onPlMemberSelect;window.onPlStartChange=onPlStartChange;window.sendPlPaymentLink=sendPlPaymentLink;window.addPlToCalendar=addPlToCalendar;window.togglePlPaste=togglePlPaste;window.applyPlPaste=applyPlPaste;
 window.openPrivateLessonModal=openPrivateLessonModal;window.closePrivateLessonModal=closePrivateLessonModal;window.sendPrivateLessonPaymentLink=sendPrivateLessonPaymentLink;
 
 
