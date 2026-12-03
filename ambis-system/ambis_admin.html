@@ -2453,6 +2453,8 @@ function saveMember(){
     }
   }
   saveAll(); closeMemberModal(); renderMembers(members);
+  // 他の画面（道着・帯の在庫など）から会員を編集したときは、その画面も描き直す
+  try{ const act=document.querySelector('.page.active'); if(act&&act.id==='page-inventory') renderInventory(); else if(act&&act.id==='page-payment') renderPayment(); }catch(e){}
   rebuildSelects();
   if(__stopTarget) showStripeStopReminder(__stopTarget, __stopKind);
 }
