@@ -1642,7 +1642,11 @@ function unreadReplies(){ return myMsgs().filter(m=>m.from==='staff'&&!m.readByM
 async function refreshMessages(markRead){
   if(!window.fbLoadMyMessages || !window.__myEmail) return;
   const r=await window.fbLoadMyMessages(window.__myEmail);
+  const sig=l=>(l||[]).map(m=>m.id+':'+(m.readByMember?1:0)).sort().join('|');
+  const changed = Array.isArray(r) && sig(r)!==sig(window.__msgs);
   if(Array.isArray(r)) window.__msgs=r;
+  if(!changed && markRead===true && document.querySelector('.page.active')?.id==='page-msg' && window.__msgsRendered){ updateMsgBadge(); return; }
+  window.__msgsRendered=true;
   updateMsgBadge();
   const act=document.querySelector('.page.active');
   if(act&&act.id==='page-msg'){ renderMessages(); if(markRead) markRepliesRead(); }
@@ -1659,7 +1663,9 @@ function startMessageWatch(){
     else if(act&&act.id==='page-card'){ const c=document.getElementById('card-content'); if(c){ c.querySelectorAll('.msg-alert').forEach(x=>x.remove()); const h=msgAlertHTML(); if(h) c.insertAdjacentHTML('afterbegin',h); } }
   });
 }
-document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ const act=document.querySelector('.page.active'); if(act&&act.id==='page-msg') markRepliesRead(); } });
+// 念のため：メッセージ画面を開いている間は15秒ごとにも確認する（リアルタイム受信が止まっていても届くように）
+setInterval(()=>{ const act=document.querySelector('.page.active'); if(act&&act.id==='page-msg'&&document.visibilityState==='visible') refreshMessages(true); },15000);
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ const act=document.querySelector('.page.active'); if(act&&act.id==='page-msg') refreshMessages(true); else refreshMessages(); } });
 function updateMsgBadge(){
   const n=unreadReplies().length, b=document.getElementById('msg-badge');
   if(b){ b.textContent=n?String(n):''; b.style.display=n?'inline-flex':'none'; }
