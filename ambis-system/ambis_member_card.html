@@ -571,6 +571,11 @@ input:focus,select:focus{border-color:var(--navy-light);}
 .msg-form textarea{flex:1;min-height:44px;max-height:120px;border:1px solid #dde2ea;border-radius:10px;padding:9px 10px;font-size:13px;font-family:inherit;resize:vertical;}
 .msg-form button{background:#122E53;color:#fff;border:none;border-radius:10px;padding:0 16px;font-size:13px;font-weight:600;cursor:pointer;}
 .msg-form button:disabled{opacity:.6;}
+.msg-form .msg-cam{background:#f4f1e9;color:#122E53;border:1px solid #e9dfc8;padding:0 10px;font-size:18px;}
+.msg-img{max-width:220px;max-height:220px;border-radius:12px;display:block;margin-bottom:4px;cursor:pointer;object-fit:cover;}
+.msg-img-preview{align-items:center;gap:10px;padding:8px 16px 0;}
+.msg-img-preview img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #e3e6ee;}
+.msg-img-preview button{background:none;border:1px solid #dde2ea;border-radius:8px;padding:4px 10px;font-size:11px;color:#5a6275;cursor:pointer;}
 .sched-alert{background:#fbf6ec;border:1px solid #e9d9b8;border-radius:12px;padding:10px 14px;margin-bottom:12px;cursor:pointer;}
 .sched-alert .sa-h{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;color:#a8894f;margin-bottom:4px;}
 .sched-alert .sa-go{font-size:20px;line-height:1;}
@@ -793,7 +798,10 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
       <div class="sec-head">道場長へメッセージ</div>
       <div style="padding:10px 16px 0;font-size:11.5px;color:var(--text-secondary);line-height:1.7;">質問やリクエスト、ちょっとした感想まで、なんでも気軽に送ってください。ひとことでも大歓迎です。<br>（例：「この技をもう一回教えてほしい」「次のクラスはどんな内容？」）<br>道場長・スタッフだけが見られます。返事が来たら、アプリとメールでお知らせします。</div>
       <div id="msg-list" class="msg-list"></div>
+      <div id="msg-img-preview" class="msg-img-preview" style="display:none;"></div>
       <div class="msg-form">
+        <input type="file" id="msg-img-input" accept="image/*" style="display:none;" onchange="pickMsgImage(this.files)">
+        <button type="button" class="msg-cam" title="写真を添付" onclick="document.getElementById('msg-img-input').click()">📷</button>
         <textarea id="msg-input" maxlength="1500" placeholder="例：今日の技、もう一回教えてほしいです！"></textarea>
         <button type="button" id="msg-send" onclick="sendMessage()">送信</button>
       </div>
@@ -1641,13 +1649,13 @@ function updateMsgBadge(){
 }
 function msgAlertHTML(){
   const u=unreadReplies(); if(!u.length) return '';
-  return `<div class="news-alert msg-alert" onclick="showPage('msg',document.getElementById('nav-msg'))"><span class="na-ic">💬</span><div class="na-txt"><div class="na-lb">道場長から返事が来ています${u.length>1?`（${u.length}件）`:''}</div><div class="na-tt">${escapeHtml(String(u[u.length-1].text||'').slice(0,40))}</div></div><span class="na-go">›</span></div>`;
+  return `<div class="news-alert msg-alert" onclick="showPage('msg',document.getElementById('nav-msg'))"><span class="na-ic">💬</span><div class="na-txt"><div class="na-lb">道場長から返事が来ています${u.length>1?`（${u.length}件）`:''}</div><div class="na-tt">${escapeHtml(String(u[u.length-1].text||'').slice(0,40)||'📷 写真')}</div></div><span class="na-go">›</span></div>`;
 }
 function fmtMsgTime(iso){ const d=new Date(iso); if(isNaN(d)) return ''; return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
 function renderMessages(){
   const el=document.getElementById('msg-list'); if(!el) return;
   const list=myMsgs();
-  el.innerHTML = list.length ? list.map(m=>`<div class="msg-row ${m.from==='staff'?'from-staff':'from-me'}"><div class="msg-bubble">${escapeHtml(m.text||'').replace(/\n/g,'<br>')}</div><div class="msg-meta">${m.from==='staff'?'道場長':'自分'}・${fmtMsgTime(m.at)}</div></div>`).join('')
+  el.innerHTML = list.length ? list.map(m=>`<div class="msg-row ${m.from==='staff'?'from-staff':'from-me'}">${(m.image&&/^data:image\//.test(m.image))?`<img class="msg-img" src="${m.image}" alt="" onclick="openNewsPhoto(this.src)">`:''}${m.text?`<div class="msg-bubble">${escapeHtml(m.text).replace(/\n/g,'<br>')}</div>`:''}<div class="msg-meta">${m.from==='staff'?'道場長':'自分'}・${fmtMsgTime(m.at)}</div></div>`).join('')
     : '<div class="start-state"><div class="ss-line"></div><div class="ss-title">まだメッセージはありません。</div><div class="ss-sub">ひとことから、気軽にどうぞ。</div></div>';
   el.scrollTop=el.scrollHeight;
 }
@@ -1662,18 +1670,40 @@ function askAboutNews(newsId){
   const ta=document.getElementById('msg-input');
   if(ta && n){ ta.value=`「${n.title||''}」について：\n`; setTimeout(()=>{ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); },150); }
 }
+// 写真の添付（1枚・送る前に小さくする）
+let __msgImg='';
+function msgShrink(file, maxEdge, q){
+  return new Promise((res,rej)=>{ const url=URL.createObjectURL(file), im=new Image();
+    im.onload=()=>{ const r=Math.min(1,maxEdge/Math.max(im.naturalWidth,im.naturalHeight)); const c=document.createElement('canvas');
+      c.width=Math.round(im.naturalWidth*r); c.height=Math.round(im.naturalHeight*r); const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg',q)); };
+    im.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error('img')); }; im.src=url; });
+}
+async function pickMsgImage(files){
+  const f=files&&files[0]; document.getElementById('msg-img-input').value=''; if(!f) return;
+  try{ let d=await msgShrink(f,1280,0.78); if(d.length>380000) d=await msgShrink(f,1000,0.7); if(d.length>380000) d=await msgShrink(f,800,0.6);
+    if(d.length>420000){ alert('写真が大きすぎて送れませんでした。別の写真か、スクリーンショットで試してください。'); return; }
+    __msgImg=d; showMsgImgPreview();
+  }catch(e){ alert('写真を読み込めませんでした（HEICの場合は、スクリーンショットで試してください）'); }
+}
+function showMsgImgPreview(){
+  const p=document.getElementById('msg-img-preview'); if(!p) return;
+  if(!__msgImg){ p.style.display='none'; p.innerHTML=''; return; }
+  p.style.display='flex'; p.innerHTML=`<img src="${__msgImg}" alt=""><button type="button" onclick="__msgImg='';showMsgImgPreview()">× 写真を外す</button>`;
+}
 let __msgSending=false;
 async function sendMessage(){
   const ta=document.getElementById('msg-input'), text=(ta.value||'').trim();
-  if(!text || __msgSending) return;
+  if((!text && !__msgImg) || __msgSending) return;
   const me=myMember(); if(!me || !window.__myEmail || !window.fbSetDoc){ alert('送信できませんでした。いったんログインし直してください。'); return; }
   __msgSending=true; const btn=document.getElementById('msg-send'); btn.disabled=true; btn.textContent='送信中…';
   const id='msg-'+Date.now()+'-'+Math.random().toString(36).slice(2,6);
   const data={id, memberId:me.id, memberEmail:String(window.__myEmail).toLowerCase(), memberName:me.name||'', from:'member', text:text.slice(0,1500), at:new Date().toISOString(), readByStaff:false, readByMember:true};
+  if(__msgImg) data.image=__msgImg;
   const ok=await window.fbSetDoc('member_messages', id, data);
   __msgSending=false; btn.disabled=false; btn.textContent='送信';
   if(!ok){ alert('送信できませんでした。通信状況を確認して、もう一度お試しください。'); return; }
-  ta.value=''; window.__msgs.push(data); renderMessages();
+  ta.value=''; __msgImg=''; showMsgImgPreview(); window.__msgs.push(data); renderMessages();
 }
 // 1週間以内の時間変更・休講・臨時開催（トップに出す）
 function schedAlertHTML(){

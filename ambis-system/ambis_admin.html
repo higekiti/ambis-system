@@ -712,7 +712,10 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
         <div class="table-wrap" style="padding:0;display:flex;flex-direction:column;min-height:420px;">
           <div id="msgadm-head" style="padding:12px 16px;border-bottom:1px solid var(--border);font-weight:600;color:var(--navy);">会員を選んでください</div>
           <div id="msgadm-list" style="flex:1;overflow-y:auto;max-height:60vh;padding:14px 16px;display:flex;flex-direction:column;gap:10px;"></div>
+          <div id="msgadm-img-preview" style="display:none;align-items:center;gap:10px;padding:8px 16px 0;"></div>
           <div id="msgadm-form" style="display:none;gap:8px;padding:10px 16px 14px;border-top:1px solid var(--border);">
+            <input type="file" id="msgadm-img-input" accept="image/*" style="display:none;" onchange="pickAdminMsgImage(this.files)">
+            <button class="btn btn-ghost" title="写真を添付" onclick="document.getElementById('msgadm-img-input').click()" style="font-size:16px;">📷</button>
             <textarea id="msgadm-input" maxlength="1500" placeholder="返事を入力（会員さんのアプリとメールに届きます）" style="flex:1;min-height:56px;"></textarea>
             <button class="btn btn-primary" onclick="sendAdminMessage()">送信</button>
           </div>
@@ -3560,7 +3563,7 @@ function renderAdminMessages(keepScroll){
     .sort((a,b)=>String(b.last.at).localeCompare(String(a.last.at)));
   document.getElementById('msgadm-threads').innerHTML = threads.length ? threads.map(t=>`<div onclick="openMsgThread('${t.id}')" style="padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer;${t.id===msgThreadId?'background:#f3f6fb;':''}">
       <div style="display:flex;justify-content:space-between;gap:8px;"><b style="font-size:13px;">${escapeHtml(t.name)}</b><span style="font-size:10px;color:var(--text-muted);">${msgTimeLabel(t.last.at)}</span></div>
-      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><span style="font-size:11.5px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.last.from==='staff'?'あなた：':''}${escapeHtml(String(t.last.text||'').slice(0,40))}</span>${t.unread?`<span style="background:#e0464b;color:#fff;border-radius:9px;font-size:10px;padding:0 6px;font-weight:700;">${t.unread}</span>`:''}</div></div>`).join('')
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><span style="font-size:11.5px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.last.from==='staff'?'あなた：':''}${escapeHtml(String(t.last.text||'').slice(0,40)||(t.last.image?'📷 写真':''))}</span>${t.unread?`<span style="background:#e0464b;color:#fff;border-radius:9px;font-size:10px;padding:0 6px;font-weight:700;">${t.unread}</span>`:''}</div></div>`).join('')
     : '<div style="padding:16px;font-size:12px;color:var(--text-muted);">まだメッセージは届いていません。</div>';
   if(msgThreadId) drawMsgThread(); 
   updateAdminMsgBadge();
@@ -3572,7 +3575,8 @@ function drawMsgThread(){
   document.getElementById('msgadm-head').innerHTML=`${escapeHtml(m?m.name:(list[0]&&list[0].memberName)||id)} <span style="font-size:11px;color:var(--text-muted);font-weight:400;">${escapeHtml(id)}</span>`;
   const el=document.getElementById('msgadm-list');
   el.innerHTML=list.map(x=>`<div style="display:flex;flex-direction:column;max-width:78%;${x.from==='staff'?'align-self:flex-end;align-items:flex-end;':'align-self:flex-start;'}">
-     <div style="padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.6;word-break:break-word;${x.from==='staff'?'background:var(--navy);color:#fff;':'background:#f4f1e9;border:1px solid #e9dfc8;'}">${escapeHtml(x.text||'').replace(/\n/g,'<br>')}</div>
+     ${(x.image&&/^data:image\//.test(x.image))?`<img src="${x.image}" alt="" onclick="openAdminMsgImage(this.src)" style="max-width:240px;max-height:240px;border-radius:10px;cursor:pointer;margin-bottom:3px;object-fit:cover;">`:''}
+     ${x.text?`<div style="padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.6;word-break:break-word;${x.from==='staff'?'background:var(--navy);color:#fff;':'background:#f4f1e9;border:1px solid #e9dfc8;'}">${escapeHtml(x.text).replace(/\n/g,'<br>')}</div>`:''}
      <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">${x.from==='staff'?(escapeHtml(x.staffName||'スタッフ'))+'・'+(x.readByMember?'既読':'未読'):'会員'}・${msgTimeLabel(x.at)}</div></div>`).join('');
   el.scrollTop=el.scrollHeight;
   document.getElementById('msgadm-form').style.display='flex';
@@ -3582,18 +3586,37 @@ async function markThreadRead(id){
   for(const m of un){ m.readByStaff=true; try{ await window.fbSetDoc(window.fbDoc(window.db,'member_messages',m.id),{readByStaff:true},{merge:true}); }catch(e){ console.warn(e); } }
   updateAdminMsgBadge(); renderAdminMessages();
 }
+let __admMsgImg='';
+async function pickAdminMsgImage(files){
+  const f=files&&files[0]; document.getElementById('msgadm-img-input').value=''; if(!f) return;
+  try{ let d=await shrinkImage(f,1280,0.78); if(d.length>380000) d=await shrinkImage(f,1000,0.7); if(d.length>380000) d=await shrinkImage(f,800,0.6);
+    if(d.length>420000){ showToast('写真が大きすぎて送れませんでした'); return; }
+    __admMsgImg=d; showAdminMsgImgPreview();
+  }catch(e){ showToast('写真を読み込めませんでした（HEICの場合は、JPEGかスクリーンショットで試してください）'); }
+}
+function showAdminMsgImgPreview(){
+  const p=document.getElementById('msgadm-img-preview'); if(!p) return;
+  if(!__admMsgImg){ p.style.display='none'; p.innerHTML=''; return; }
+  p.style.display='flex'; p.innerHTML=`<img src="${__admMsgImg}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--border);"><button class="btn btn-ghost btn-sm" onclick="__admMsgImg='';showAdminMsgImgPreview()">× 写真を外す</button>`;
+}
+function openAdminMsgImage(src){
+  let ov=document.getElementById('admmsg-photo-view');
+  if(!ov){ ov=document.createElement('div'); ov.id='admmsg-photo-view'; ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9999;display:flex;align-items:center;justify-content:center;cursor:zoom-out;'; ov.onclick=()=>ov.remove(); document.body.appendChild(ov); }
+  ov.innerHTML=`<img src="${src}" style="max-width:94%;max-height:94%;object-fit:contain;">`;
+}
 async function sendAdminMessage(){
   const ta=document.getElementById('msgadm-input'), text=(ta.value||'').trim(), id=msgThreadId;
-  if(!text||!id) return;
+  if((!text&&!__admMsgImg)||!id) return;
   const m=members.find(x=>x.id===id); const last=memberMessages.filter(x=>x.memberId===id).slice(-1)[0];
   const email=String((m&&m.email)||(last&&last.memberEmail)||'').toLowerCase();
   if(!email){ showToast('この会員はメールアドレス（会員アプリのログイン用）が登録されていません'); return; }
   const me=(window.auth&&window.auth.currentUser&&window.auth.currentUser.email)||'';
   const data={id:'msg-'+Date.now()+'-'+Math.random().toString(36).slice(2,6), memberId:id, memberEmail:email, memberName:(m&&m.name)||'', from:'staff', staffName: me==='ayanashimizu0@gmail.com'?'スタッフ':'道場長', text:text.slice(0,1500), at:new Date().toISOString(), readByStaff:true, readByMember:false};
+  if(__admMsgImg) data.image=__admMsgImg;
   try{ await window.fbSetDoc(window.fbDoc(window.db,'member_messages',data.id), data); }
   catch(e){ showToast('送信できませんでした（Firestoreのルールを確認してください）'); return; }
   if(!memberMessages.some(x=>x.id===data.id)) memberMessages.push(data);
-  ta.value=''; renderAdminMessages(); showToast('送信しました（会員さんにメールでもお知らせします）');
+  ta.value=''; __admMsgImg=''; showAdminMsgImgPreview(); renderAdminMessages(); showToast('送信しました（会員さんにメールでもお知らせします）');
 }
 // ══ 道着・帯の在庫 ══
 // giInventory：{id:'item-gi-A0', rec:'item', kind:'gi'|'belt', key:'A0'|'白', initial:10} と
@@ -5936,7 +5959,7 @@ window.showScheduleTab=showScheduleTab;
 window.sendMemberBillingLink=sendMemberBillingLink;window.sendGuestPaymentLink=sendGuestPaymentLink;
 window.sendTrialPaymentLink=sendTrialPaymentLink;window.sendRentalPaymentLink=sendRentalPaymentLink;
 window.toggleRentalPayLinkBtn=toggleRentalPayLinkBtn;window.copyPayLink=copyPayLink;window.closePayLinkModal=closePayLinkModal;
-window.updateInsNote=updateInsNote;window.renderAdminMessages=renderAdminMessages;window.openMsgThread=openMsgThread;window.sendAdminMessage=sendAdminMessage;window.renderInventory=renderInventory;window.setInvInitial=setInvInitial;window.openInvMoveModal=openInvMoveModal;window.saveInvMove=saveInvMove;window.deleteInvMove=deleteInvMove;window.exportInventory=exportInventory;window.openHolidayModal=openHolidayModal;window.saveHolidays=saveHolidays;window.buildExcSlots=buildExcSlots;window.onBenefitEntryChange=onBenefitEntryChange;window.updateBenefitNote=updateBenefitNote;window.addNewsPhotos=addNewsPhotos;window.removeNewsPhoto=removeNewsPhoto;window.checkNewsYoutube=checkNewsYoutube;window.openXrcv=openXrcv;window.closeXrcv=closeXrcv;window.saveXrcv=saveXrcv;window.unmarkXrcv=unmarkXrcv;window.onPlPayChange=onPlPayChange;window.updateRcvTotal=updateRcvTotal;window.showMemberLastLink=showMemberLastLink;window.accMarkDone=accMarkDone;window.exportAccountingFor=exportAccountingFor;window.onPayMethodChange=onPayMethodChange;window.movePayMonth=movePayMonth;window.setPayFilter=setPayFilter;window.openReceive=openReceive;window.closeReceive=closeReceive;window.saveReceive=saveReceive;window.unmarkPaid=unmarkPaid;window.editPayAmount=editPayAmount;window.updateJoinPay=updateJoinPay;window.exportAccounting=exportAccounting;window.resetTestRecords=resetTestRecords;window.checkMidInput=checkMidInput;window.startJoinFromTrial=startJoinFromTrial;window.exportVisitsExcel=exportVisitsExcel;window.exportVisitsPdf=exportVisitsPdf;window.openPlModal=openPlModal;window.closePlModal=closePlModal;window.savePl=savePl;window.deletePl=deletePl;window.filterPl=filterPl;window.renderPlList=renderPlList;window.togglePlKind=togglePlKind;window.togglePlGuardian=togglePlGuardian;window.onPlMemberSelect=onPlMemberSelect;window.onPlStartChange=onPlStartChange;window.sendPlPaymentLink=sendPlPaymentLink;window.addPlToCalendar=addPlToCalendar;window.togglePlPaste=togglePlPaste;window.applyPlPaste=applyPlPaste;
+window.updateInsNote=updateInsNote;window.pickAdminMsgImage=pickAdminMsgImage;window.showAdminMsgImgPreview=showAdminMsgImgPreview;window.openAdminMsgImage=openAdminMsgImage;window.renderAdminMessages=renderAdminMessages;window.openMsgThread=openMsgThread;window.sendAdminMessage=sendAdminMessage;window.renderInventory=renderInventory;window.setInvInitial=setInvInitial;window.openInvMoveModal=openInvMoveModal;window.saveInvMove=saveInvMove;window.deleteInvMove=deleteInvMove;window.exportInventory=exportInventory;window.openHolidayModal=openHolidayModal;window.saveHolidays=saveHolidays;window.buildExcSlots=buildExcSlots;window.onBenefitEntryChange=onBenefitEntryChange;window.updateBenefitNote=updateBenefitNote;window.addNewsPhotos=addNewsPhotos;window.removeNewsPhoto=removeNewsPhoto;window.checkNewsYoutube=checkNewsYoutube;window.openXrcv=openXrcv;window.closeXrcv=closeXrcv;window.saveXrcv=saveXrcv;window.unmarkXrcv=unmarkXrcv;window.onPlPayChange=onPlPayChange;window.updateRcvTotal=updateRcvTotal;window.showMemberLastLink=showMemberLastLink;window.accMarkDone=accMarkDone;window.exportAccountingFor=exportAccountingFor;window.onPayMethodChange=onPayMethodChange;window.movePayMonth=movePayMonth;window.setPayFilter=setPayFilter;window.openReceive=openReceive;window.closeReceive=closeReceive;window.saveReceive=saveReceive;window.unmarkPaid=unmarkPaid;window.editPayAmount=editPayAmount;window.updateJoinPay=updateJoinPay;window.exportAccounting=exportAccounting;window.resetTestRecords=resetTestRecords;window.checkMidInput=checkMidInput;window.startJoinFromTrial=startJoinFromTrial;window.exportVisitsExcel=exportVisitsExcel;window.exportVisitsPdf=exportVisitsPdf;window.openPlModal=openPlModal;window.closePlModal=closePlModal;window.savePl=savePl;window.deletePl=deletePl;window.filterPl=filterPl;window.renderPlList=renderPlList;window.togglePlKind=togglePlKind;window.togglePlGuardian=togglePlGuardian;window.onPlMemberSelect=onPlMemberSelect;window.onPlStartChange=onPlStartChange;window.sendPlPaymentLink=sendPlPaymentLink;window.addPlToCalendar=addPlToCalendar;window.togglePlPaste=togglePlPaste;window.applyPlPaste=applyPlPaste;
 window.openPrivateLessonModal=openPrivateLessonModal;window.closePrivateLessonModal=closePrivateLessonModal;window.sendPrivateLessonPaymentLink=sendPrivateLessonPaymentLink;
 
 
