@@ -30,6 +30,18 @@
   launch.onclick = function () { open(); };
   root.appendChild(launch);
 
+  /* LINEのバー（スマホ）が出ているときだけ、ボタンをその上に上げる */
+  function syncOffset() {
+    var bar = document.getElementById('line-sticky-bar'), off = 0;
+    if (bar && bar.classList.contains('show') && !bar.classList.contains('closed') && getComputedStyle(bar).display !== 'none') off = bar.offsetHeight;
+    root.style.setProperty('--ac-offset', off + 'px');
+  }
+  syncOffset();
+  window.addEventListener('scroll', syncOffset, { passive: true });
+  window.addEventListener('resize', syncOffset);
+  (function () { var bar = document.getElementById('line-sticky-bar');
+    if (bar && 'MutationObserver' in window) new MutationObserver(syncOffset).observe(bar, { attributes: true }); })();
+
   var bubble = null, panel = null, dim = null, log = null, topicNow = '';
 
   /* ---- 声かけ ---- */

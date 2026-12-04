@@ -39,8 +39,8 @@
 .ac-ft-sub a{display:block;text-align:center;font-size:12px;color:var(--ac-navy);border:1px solid var(--ac-navy);border-radius:8px;padding:8px 4px;text-decoration:none;background:#fff}
 .ac-ft-note{font-size:10.5px;color:var(--ac-gray);text-align:center;margin-top:6px}
 @media (max-width:768px){
-  .ac-launch{bottom:84px;right:12px}
-  .ac-bubble{bottom:142px;right:12px}
+  .ac-launch{bottom:calc(var(--ac-offset,0px) + 14px);right:12px;transition:bottom .35s ease}
+  .ac-bubble{bottom:calc(var(--ac-offset,0px) + 74px);right:12px;transition:bottom .35s ease}
 }
 @media (max-width:600px){
   .ac-panel{left:0;right:0;bottom:0;width:100%;height:78vh;border-radius:18px 18px 0 0;animation:acSheet .3s ease}

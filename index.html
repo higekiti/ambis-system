@@ -2694,8 +2694,10 @@
         bottom: 0; left: 0; right: 0;
         z-index: 950;
         background: #06C755;
-        height: 54px;
+        height: 44px;
         align-items: center;
+        transform: translateY(110%);
+        transition: transform .35s ease;
         justify-content: center;
         gap: 0;
         box-shadow: 0 -2px 12px rgba(0,0,0,0.18);
@@ -2726,18 +2728,33 @@
         padding: 0 14px;
         cursor: pointer;
         flex-shrink: 0;
-        line-height: 54px;
+        line-height: 44px;
     }
+    #line-sticky-bar.show { transform: none; }
+    #line-sticky-bar.closed { display: none !important; }
     @media (max-width: 768px) {
         #line-sticky-bar { display: flex; }
-        body { padding-bottom: 54px; }
+        #back-to-top, #line-float { display: none !important; }
     }
 </style>
 <script>
-    document.getElementById('line-sticky-close').addEventListener('click', function() {
-        document.getElementById('line-sticky-bar').style.display = 'none';
-        document.body.style.paddingBottom = '0';
-    });
+    (function(){
+        var bar = document.getElementById('line-sticky-bar');
+        var cta = document.querySelector('.nh-cta');
+        function update(){
+            if (bar.classList.contains('closed')) { document.body.style.paddingBottom = '0'; return; }
+            var past = !cta || cta.getBoundingClientRect().bottom < 0;
+            bar.classList.toggle('show', past);
+            document.body.style.paddingBottom = (past && window.innerWidth <= 768) ? '44px' : '0';
+        }
+        document.getElementById('line-sticky-close').addEventListener('click', function() {
+            bar.classList.add('closed'); bar.classList.remove('show');
+            document.body.style.paddingBottom = '0';
+        });
+        window.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+        update();
+    })();
 </script>
 
 <!-- ===== LINE FLOATING ===== -->
