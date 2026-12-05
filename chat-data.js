@@ -18,8 +18,8 @@ window.AMBIS_CHAT = {
   telNote: '練習中は出られないことがあります。そのときは折り返しご連絡します。',
 
   /* キャンペーンの残り数（トップページ以外で使う予備の数字。HPの残り数を直したら、ここも直す） */
-  feeLeft: 10,
-  giLeft: 8,
+  feeLeft: 9,
+  giLeft: 7,
 
   /* 季節のアイコン（期間中だけ、チャットのアイコンを差し替える。start〜end は月-日。期間外はいつものアイコン）
      新しい季節を足すときは、画像を作ってここに1行追加する */
@@ -135,7 +135,7 @@ window.AMBIS_CHAT = {
      page: ファイル名（空ならトップ）／section: 見えたら出す場所のid／wait: 秒 */
   prompts: [
     { page: 'index', section: 'membership', wait: 5, text: '入会金が無料になる方法、ご案内します', topic: 'price', q: '入会金が無料になる方法は？' },
-    { page: 'index', section: 'class',      wait: 5, text: 'はじめての方は、どのクラスから？',     topic: 'class', q: 'はじめてはどのクラス？' },
+    // クラスの欄の声かけは外した（2026-12-04）。トップでは料金・入会の声かけを優先するため
     { page: 'index', section: 'access',     wait: 5, text: '駅からの道順、動画で見られます',       topic: 'access', q: '駅・バス停からの道順' },
     { page: 'index', idle: 40,                        text: '体験の前に、気になることはありますか？' },
     { page: 'bjj',        scroll: 0.5,                text: 'はじめてでも大丈夫？の答えを見る',    topic: 'first' },
