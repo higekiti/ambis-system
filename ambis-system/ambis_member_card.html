@@ -71,6 +71,16 @@ window.fbWatchMyMessages = (email, cb) => {
   try { return onSnapshot(query(collection(db,'member_messages'), where('memberEmail','==', String(email||'').toLowerCase())), snap => cb(snap.docs.map(d=>d.data())), e => console.warn('messages watch error', e)); }
   catch(e){ console.warn('messages watch error', e); return null; }
 };
+// 練習ノート（自分の分だけ。本人しか読めない）
+window.fbLoadMyNotes = async (email) => {
+  try { const snap = await getDocs(query(collection(db,'practice_notes'), where('memberEmail','==', String(email||'').toLowerCase()))); return snap.docs.map(d=>d.data()); }
+  catch(e){ console.warn('notes load error', e); return null; }
+};
+// 自分の出席（チェックインしたら、ホームに「ノートを書く」をすぐ出すため）
+window.fbWatchMyAttendance = (memberId, cb) => {
+  try { return onSnapshot(query(collection(db,'attendance'), where('memberId','==', String(memberId||''))), snap => cb(snap.docs.map(d=>d.data())), e => console.warn('attendance watch error', e)); }
+  catch(e){ console.warn('attendance watch error', e); return null; }
+};
 // 道場長とのメッセージ（自分の分だけ取得）
 window.fbLoadMyMessages = async (email) => {
   try { const snap = await getDocs(query(collection(db,'member_messages'), where('memberEmail','==', String(email||'').toLowerCase()))); return snap.docs.map(d=>d.data()); }
@@ -133,6 +143,7 @@ async function loadAndInit(user){
   if(Array.isArray(fbNews))                { window.__newsCache=fbNews; try{ localStorage.setItem('ambis_news', JSON.stringify(fbNews)); }catch(e){ try{ localStorage.setItem('ambis_news', JSON.stringify(fbNews.map(n=>{ const c={...n}; delete c.images; return c; }))); }catch(e2){} } }
   if(Array.isArray(fbSchedule))        { localStorage.setItem('ambis_schedule',           JSON.stringify(fbSchedule)); }
   if(Array.isArray(fbScheduleEx))    { localStorage.setItem('ambis_schedule_exceptions',JSON.stringify(fbScheduleEx)); }
+  let __localRecs=[]; try{ __localRecs=JSON.parse(localStorage.getItem('ambis_match_records')||'[]'); }catch(e){}
   if(Array.isArray(fbMatchRecords)){ localStorage.setItem('ambis_match_records',      JSON.stringify(fbMatchRecords)); }
 
   // 自分の完全なレコード（PII含む）を members 配列の自分の要素に反映（自分の会員証で使用）
@@ -147,6 +158,17 @@ async function loadAndInit(user){
     if(typeof renderSchedule === 'function') renderSchedule();
     if(typeof refreshMessages === 'function') refreshMessages();
     if(typeof startMessageWatch === 'function') startMessageWatch();
+    if(typeof refreshNotes === 'function') refreshNotes();
+    // 戦歴：以前はクラウドに保存できず端末にだけ残っていた記録を、クラウドへ移す
+    if(Array.isArray(fbMatchRecords)){
+      const cloudIds=new Set(fbMatchRecords.map(r=>r&&r.id));
+      const orphans=__localRecs.filter(r=>r&&r.id&&r.memberId===myDoc.id&&!cloudIds.has(r.id));
+      if(orphans.length){
+        const merged=fbMatchRecords.concat(orphans); localStorage.setItem('ambis_match_records', JSON.stringify(merged));
+        orphans.forEach(r=>window.fbSetDoc('match_records', r.id, {id:r.id,memberId:r.memberId,name:String(r.name||''),date:String(r.date||''),league:String(r.league||''),weight:String(r.weight||''),format:String(r.format||'gi'),result:String(r.result||'join'),comment:String(r.comment||'')}));
+      }
+    }
+    if(typeof startAttendanceWatch === 'function') startAttendanceWatch();
   } else {
     await signOut(auth);
     showMemberLogin('このGoogleアカウントは登録されていません。道場スタッフにお問い合わせください。');
@@ -512,6 +534,38 @@ input:focus,select:focus{border-color:var(--navy-light);}
 .start-strip .sst-sub{font-size:11px;color:rgba(244,241,233,.65);margin-top:2px;line-height:1.6;}
 
 /* ── MILESTONE ── */
+.note-intro{padding:12px 16px 0;font-size:11.5px;color:var(--text-secondary);line-height:1.7;}
+.note-tools{padding:4px 16px 6px;}
+.note-tools input[type=search]{width:100%;border:1px solid #dde2ea;border-radius:10px;padding:9px 12px;font-size:13px;font-family:inherit;margin-bottom:8px;-webkit-appearance:none;appearance:none;}
+.note-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.note-chip{font-size:11px;padding:5px 11px;border-radius:999px;border:1px solid #e3dccb;background:#fff;color:var(--text-secondary);cursor:pointer;font-family:inherit;}
+.note-chip.on{background:var(--navy);border-color:var(--navy);color:#fff;}
+.note-item{padding:14px 16px;border-bottom:1px solid #f4f4f4;cursor:pointer;}
+.note-item:active{background:#faf8f3;}
+.note-top{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.note-date{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;color:var(--navy);}
+.note-dow{font-size:10px;color:var(--text-muted);}
+.note-cls{font-size:10px;padding:2px 8px;border-radius:3px;color:#fff;margin-left:auto;}
+.note-body{font-size:12.5px;color:#2b3445;line-height:1.7;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;}
+.note-next{font-size:11.5px;color:#7a5a1e;background:#faf5ea;border-radius:6px;padding:6px 9px;margin-top:6px;line-height:1.6;}
+.note-next b{font-weight:600;margin-right:4px;}
+.note-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;align-items:center;}
+.note-thumbs{display:flex;gap:6px;margin-top:8px;}
+.note-thumbs img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #eee;}
+.note-photos{display:flex;gap:8px;flex-wrap:wrap;}
+.note-photo{position:relative;width:84px;height:84px;}
+.note-photo img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid #e3e6ee;}
+.note-photo button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:none;background:#122E53;color:#fff;font-size:12px;line-height:22px;cursor:pointer;}
+.note-photo-add{width:84px;height:84px;border-radius:10px;border:1.5px dashed #d8cfb9;background:#faf8f3;color:var(--text-secondary);font-size:11px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+.note-photo-add span{font-size:20px;line-height:1;color:#C8A769;}
+.note-nudge{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #e9dfc8;border-left:4px solid #C8A769;border-radius:12px;padding:12px 14px;margin-bottom:12px;}
+.note-nudge .nn-txt{flex:1;min-width:0;}
+.note-nudge .nn-t{font-size:13px;font-weight:600;color:var(--navy);}
+.note-nudge .nn-s{font-size:11px;color:var(--text-secondary);margin-top:2px;}
+.note-nudge .nn-btn{flex-shrink:0;background:var(--navy);color:var(--gold);border:none;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;}
+.note-nudge .nn-x{flex-shrink:0;background:none;border:none;color:var(--text-muted);font-size:16px;cursor:pointer;padding:0 2px;}
+.cday.has-note::after{content:'';position:absolute;bottom:1px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#C8A769;}
+.cday.has-note{cursor:pointer;}
 .milestone-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 16px;}
 .badge-item{
   background:#fff;border-radius:12px;border:1.5px solid var(--border);
@@ -635,7 +689,7 @@ input:focus,select:focus{border-color:var(--navy-light);}
 /* ── MATCH RECORD ── */
 .record-add-btn{
   display:flex;align-items:center;justify-content:center;gap:6px;
-  width:100%;padding:12px;margin:14px 16px 0;
+  width:calc(100% - 32px);padding:12px;margin:14px 16px 0;
   background:var(--navy);color:var(--gold);
   border:none;border-radius:10px;font-size:13px;font-weight:500;
   cursor:pointer;font-family:'Noto Sans JP',sans-serif;
@@ -763,6 +817,7 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
   <div class="nav-item active" id="nav-card" onclick="showPage('card',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="14" x2="10" y2="14"/></svg></span>会員証</div>
   <div class="nav-item" id="nav-news" onclick="showPage('news',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span>道場ニュース<span class="news-badge" id="news-badge"></span></div>
   <div class="nav-item" id="nav-msg" onclick="showPage('msg',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>道場長へメッセージ<span class="news-badge" id="msg-badge"></span></div>
+  <div class="nav-item" id="nav-notes" onclick="showPage('notes',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg></span>練習ノート</div>
   <div class="nav-item" id="nav-milestone" onclick="showPage('milestone',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg></span>マイルストーン</div>
   <div class="nav-item" id="nav-schedule" onclick="showPage('schedule',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>クラススケジュール</div>
   <div class="nav-item" id="nav-members" onclick="showPage('members',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>メンバー一覧</div>
@@ -811,6 +866,22 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
         <textarea id="msg-input" maxlength="1500" placeholder="例：今日の技、もう一回教えてほしいです！"></textarea>
         <button type="button" id="msg-send" onclick="sendMessage()">送信</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE: PRACTICE NOTES ══ -->
+  <div class="page" id="page-notes">
+    <div class="sec-card">
+      <div class="sec-head">PRACTICE NOTES</div>
+      <div class="note-intro">習ったこと、うまくいったこと、次の課題。書いておくと、あとで見返せます。<br>ノートはあなただけが見られます。</div>
+      <div class="record-stats" id="note-stats"></div>
+      <div class="note-tools">
+        <input type="search" id="note-search" placeholder="キーワードでさがす（例：スイープ）" oninput="renderNotes()">
+        <div class="note-chips" id="note-filter"></div>
+      </div>
+      <div id="note-list"></div>
+      <button class="record-add-btn" onclick="openNoteModal()">＋ ノートを書く</button>
+      <div style="height:14px;"></div>
     </div>
   </div>
 
@@ -1205,6 +1276,36 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
 </div>
 
 <!-- MATCH RECORD MODAL -->
+<div class="rm-overlay" id="note-overlay">
+  <div class="rm-modal">
+    <div class="rm-head">
+      <div class="rm-title" id="note-title">練習ノート</div>
+      <button class="rm-close" onclick="closeNoteModal()">×</button>
+    </div>
+    <div class="rm-body">
+      <div class="rm-row-2">
+        <div><label>日付</label><input type="date" id="n-date" onchange="onNoteDateChange()"></div>
+        <div><label>クラス</label><select id="n-class"></select></div>
+      </div>
+      <div class="rm-row"><label>やったこと・習ったこと</label><textarea id="n-did" maxlength="2000" placeholder="例：クローズドガードからのシザースイープ。足を相手の腰に当てる位置がポイント"></textarea></div>
+      <div class="rm-row"><label>うまくいったこと</label><textarea id="n-good" maxlength="1000" placeholder="例：スパーで1回スイープできた"></textarea></div>
+      <div class="rm-row"><label>次の課題・反省点</label><textarea id="n-next" maxlength="1000" placeholder="例：グリップを切られたあと、どうするか"></textarea></div>
+      <div class="rm-row"><label>技のタグ（タップで選ぶ）</label><div class="note-chips" id="n-tags"></div></div>
+      <div class="rm-row"><label>写真（2枚まで）</label>
+        <div class="note-photos" id="n-photos"></div>
+        <input type="file" id="n-photo-input" accept="image/*" style="display:none;" onchange="pickNotePhoto(this.files)">
+      </div>
+    </div>
+    <div class="rm-foot" style="flex-wrap:wrap;row-gap:10px;">
+      <button class="rm-btn rm-btn-danger" id="n-delete-btn" onclick="deleteNote()" style="display:none;">削除</button>
+      <button class="rm-btn rm-btn-ghost" id="n-ask-btn" onclick="askAboutNote()" style="display:none;" title="このノートの内容を道場長へのメッセージに入れます">💬 道場長に聞く</button>
+      <div style="display:flex;gap:8px;margin-left:auto;">
+        <button class="rm-btn rm-btn-ghost" onclick="closeNoteModal()">閉じる</button>
+        <button class="rm-btn rm-btn-primary" id="n-save-btn" onclick="saveNote()">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="rm-overlay" id="rm-overlay">
   <div class="rm-modal">
     <div class="rm-head">
@@ -1299,6 +1400,7 @@ function showPage(page,el){
   if(page==='news'){ renderNewsMember(); refreshNewsLikes(); markNewsSeen(); }
   if(page==='msg'){ renderMessages(); refreshMessages(true); }
   if(page==='milestone') renderMilestone();
+  if(page==='notes'){ renderNotes(); refreshNotes(); }
   if(page==='schedule') renderSchedule();
   if(page==='record') renderRecord();
 }
@@ -1328,6 +1430,7 @@ function buildCalendar(memberId,myAtt){
     months.push({key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`,label:`${d.getMonth()+1}月`,y:d.getFullYear(),m:d.getMonth()});
   }
   const curKey=months[1].key;
+  const noteDates=new Set(myNotes().map(n=>n.date));
   const tabs=months.map(mo=>`<div class="mtab${mo.key===curKey?' active':''}" onclick="switchMonth('${mo.key}',this)">${mo.label}</div>`).join('');
   const cals=months.map(mo=>{
     const attDates=new Set(myAtt.filter(a=>a.date&&a.date.startsWith(mo.key)).map(a=>a.date));
@@ -1345,7 +1448,8 @@ function buildCalendar(memberId,myAtt){
       const changed=dcs.some(c=>c.status==='change'||c.status==='extra');
       const off=!hasClass && getExceptions().some(e=>e.date===ds&&e.type==='cancel');
       const weekCls=dow===0?' sun':dow===6?' sat':'';
-      cells+=`<div class="cday${attDates.has(ds)?' att':''}${hasClass?' has-class':''}${changed?' chg':''}${off?' off':''}${ds===todayStr?' tod':''}${weekCls}">${d}</div>`;
+      const hasNote=noteDates.has(ds);
+      cells+=`<div class="cday${attDates.has(ds)?' att':''}${hasClass?' has-class':''}${changed?' chg':''}${off?' off':''}${ds===todayStr?' tod':''}${weekCls}${hasNote?' has-note':''}"${hasNote?` onclick="openNoteByDate('${ds}')"`:''}>${d}</div>`;
     }
     return `<div class="cal-wrap${mo.key===curKey?' show':''}" id="cal-${mo.key}">
       <div class="day-labels"><div class="day-lbl" style="color:#e74c3c;">日</div><div class="day-lbl">月</div><div class="day-lbl">火</div><div class="day-lbl">水</div><div class="day-lbl">木</div><div class="day-lbl">金</div><div class="day-lbl" style="color:#3a5fc8;">土</div></div>
@@ -1361,6 +1465,9 @@ function buildCalendar(memberId,myAtt){
         </div>
         <div style="display:flex;align-items:center;gap:5px;font-size:9px;color:var(--text-muted);">
           <div style="width:14px;height:14px;border-radius:50%;border:1.5px solid #c8d4f0;"></div>クラスがある日
+        </div>
+        <div style="display:flex;align-items:center;gap:5px;font-size:9px;color:var(--text-muted);">
+          <div style="width:14px;height:14px;display:flex;align-items:flex-end;justify-content:center;"><div style="width:5px;height:5px;border-radius:50%;background:#C8A769;"></div></div>ノートあり（タップで開く）
         </div>
         <div style="display:flex;align-items:center;gap:5px;font-size:9px;color:var(--text-muted);">
           <div style="width:14px;height:14px;border-radius:50%;border:1.5px dashed #C8A769;"></div>時間変更・臨時開催
@@ -1508,7 +1615,7 @@ function initCard(){
   }
 
   const startStrip=myAtt.length?streakStripHTML(myAtt):myAtt.length===0?`<div class="start-strip"><div class="sst-mark">✦</div><div><div class="sst-title">最初の一歩は、ここから。</div><div class="sst-sub">はじめての練習から、あなたの記録が始まります。</div></div></div>`:'';
-  content.innerHTML=msgAlertHTML()+newsAlertHTML()+schedAlertHTML()+nextClassBannerHTML()+cardHTML+startStrip+beltHTML+buildCalendar(member.id,myAtt);
+  content.innerHTML=msgAlertHTML()+newsAlertHTML()+schedAlertHTML()+noteNudgeHTML()+nextClassBannerHTML()+cardHTML+startStrip+beltHTML+buildCalendar(member.id,myAtt);
   updateNewsBadge();
   setTimeout(maybeShowOnboarding,400);
   setTimeout(()=>{
@@ -1841,6 +1948,162 @@ function openNewsPhoto(src){
 }
 
 // ── MILESTONE ──
+
+// ── 練習ノート（本人だけが見られる） ──
+const NOTE_TAGS=['ガード','パスガード','スイープ','エスケープ','サブミッション','テイクダウン','マウント・バック','スパー','ドリル'];
+const NOTE_CLASSES=[{k:'beginner',l:'初心者クラス'},{k:'all',l:'オールレベル'},{k:'free',l:'フリーマット'},{k:'private',l:'プライベートレッスン'},{k:'other',l:'その他・自主練'}];
+const NOTE_CLS_COLOR={beginner:'#3a5fc8',all:'#27ae60',free:'#C8A769',private:'#8e5bb5',other:'#6a7a9a'};
+let __noteEditId=null, __noteTags=[], __notePhotos=[], __noteFilter='', __noteSaving=false;
+function noteClsLabel(k){ const c=NOTE_CLASSES.find(x=>x.k===k); return c?c.l:''; }
+function myNotes(){ const id=window.loggedInMemberId||''; return (window.__notes||[]).filter(n=>n&&n.memberId===id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))); }
+function noteDateLabel(ds){ const p=String(ds||'').split('-').map(Number); if(p.length<3) return {d:ds,w:''}; const w=['日','月','火','水','木','金','土'][new Date(p[0],p[1]-1,p[2]).getDay()]; return {d:`${p[0]}.${p[1]}.${p[2]}`,w:`（${w}）`}; }
+async function refreshNotes(){
+  if(!window.fbLoadMyNotes || !window.__myEmail) return;
+  const list=await window.fbLoadMyNotes(window.__myEmail);
+  if(!Array.isArray(list)) return;
+  window.__notes=list;
+  const act=document.querySelector('.page.active');
+  if(act&&act.id==='page-notes') renderNotes();
+  else if(act&&act.id==='page-card') initCard();
+}
+// 自分の出席を見張る（道場でチェックインしたら、ホームに「ノートを書く」をすぐ出す）
+let __attWatchStarted=false;
+function startAttendanceWatch(){
+  if(__attWatchStarted || !window.fbWatchMyAttendance || !window.loggedInMemberId) return;
+  __attWatchStarted=true;
+  window.fbWatchMyAttendance(window.loggedInMemberId, list=>{
+    if(!Array.isArray(list)) return;
+    const id=window.loggedInMemberId;
+    const before=attendance.filter(a=>a.memberId===id).map(a=>a.id).sort().join(',');
+    const after=list.map(a=>a.id).sort().join(',');
+    if(before===after) return;
+    attendance=attendance.filter(a=>a.memberId!==id).concat(list);
+    try{ localStorage.setItem('ambis_attendance',JSON.stringify(attendance)); }catch(e){}
+    const act=document.querySelector('.page.active');
+    if(act&&act.id==='page-card') initCard();
+    if(act&&act.id==='page-milestone') renderMilestone();
+  });
+}
+// ホーム：最近の練習（3日以内）でノートがまだない日 →「ノートに残しませんか？」
+function noteNudgeHTML(){
+  const id=window.loggedInMemberId; if(!id) return '';
+  const today=new Date(); const lim=localDateStr(new Date(today.getFullYear(),today.getMonth(),today.getDate()-2));
+  const tds=localDateStr(today);
+  const att=attendance.filter(a=>a.memberId===id&&a.date&&a.date>=lim&&a.date<=tds).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));
+  if(!att.length) return '';
+  const a=att[0]; const noted=new Set(myNotes().map(n=>n.date));
+  if(noted.has(a.date)) return '';
+  let dis=''; try{ dis=localStorage.getItem('ambis_note_nudge_off')||''; }catch(e){}
+  if(dis===a.date) return '';
+  const when=a.date===tds?'今日':(()=>{const p=a.date.split('-').map(Number);return `${p[1]}/${p[2]}`;})();
+  return `<div class="note-nudge" id="note-nudge"><div class="nn-txt"><div class="nn-t">${when}の練習、ノートに残しませんか？</div><div class="nn-s">忘れないうちに、ひとことだけでも。</div></div><button class="nn-btn" onclick="openNoteModal(null,'${a.date}','${escapeHtml(a.class||'')}')">ノートを書く</button><button class="nn-x" title="今回は書かない" onclick="dismissNoteNudge('${a.date}')">×</button></div>`;
+}
+function dismissNoteNudge(ds){ try{ localStorage.setItem('ambis_note_nudge_off',ds); }catch(e){} const el=document.getElementById('note-nudge'); if(el) el.remove(); }
+function renderNotes(){
+  const listEl=document.getElementById('note-list'), statsEl=document.getElementById('note-stats'), fEl=document.getElementById('note-filter');
+  if(!listEl) return;
+  const all=myNotes();
+  const ym=localDateStr().slice(0,7);
+  if(statsEl) statsEl.innerHTML=`<div class="rs-item"><div class="rs-val">${all.length}</div><div class="rs-lbl">これまでのノート</div></div><div class="rs-item"><div class="rs-val">${all.filter(n=>String(n.date||'').startsWith(ym)).length}</div><div class="rs-lbl">今月</div></div><div class="rs-item"><div class="rs-val">${new Set(all.flatMap(n=>n.tags||[])).size}</div><div class="rs-lbl">書いた技のタグ</div></div>`;
+  if(fEl) fEl.innerHTML=[`<button class="note-chip${__noteFilter===''?' on':''}" onclick="setNoteFilter('')">すべて</button>`].concat(NOTE_TAGS.map(t=>`<button class="note-chip${__noteFilter===t?' on':''}" onclick="setNoteFilter('${t}')">${t}</button>`)).join('');
+  const q=((document.getElementById('note-search')||{}).value||'').trim().toLowerCase();
+  const list=all.filter(n=>(!__noteFilter||(n.tags||[]).includes(__noteFilter)) && (!q || [n.did,n.good,n.next,(n.tags||[]).join(' '),noteClsLabel(n.classKey)].join(' ').toLowerCase().includes(q)));
+  if(!all.length){ listEl.innerHTML=startStateHTML('練習のあとに、ひとことだけ。','習ったこと、うまくいったこと、次にやりたいこと。<br>書いておくと、次の練習の前に見返せます。'); return; }
+  if(!list.length){ listEl.innerHTML='<div class="empty-msg">あてはまるノートがありません</div>'; return; }
+  listEl.innerHTML=list.map(n=>{
+    const dl=noteDateLabel(n.date); const imgs=(n.images||[]).filter(x=>typeof x==='string'&&/^data:image\//.test(x));
+    const body=n.did||n.good||'';
+    return `<div class="note-item" onclick="openNoteModal('${escapeHtml(n.id)}')">
+      <div class="note-top"><span class="note-date">${dl.d}</span><span class="note-dow">${dl.w}</span>${n.classKey?`<span class="note-cls" style="background:${NOTE_CLS_COLOR[n.classKey]||'#6a7a9a'}">${noteClsLabel(n.classKey)}</span>`:''}</div>
+      ${body?`<div class="note-body">${escapeHtml(body)}</div>`:''}
+      ${n.next?`<div class="note-next"><b>次の課題</b>${escapeHtml(n.next)}</div>`:''}
+      ${(n.tags||[]).length?`<div class="note-meta">${n.tags.map(t=>`<span class="record-tag">${escapeHtml(t)}</span>`).join('')}</div>`:''}
+      ${imgs.length?`<div class="note-thumbs">${imgs.map(x=>`<img src="${x}" alt="">`).join('')}</div>`:''}
+    </div>`;
+  }).join('');
+}
+function setNoteFilter(t){ __noteFilter=t; renderNotes(); }
+function noteClassFromAttendance(ds){ const id=window.loggedInMemberId; const a=attendance.filter(x=>x.memberId===id&&x.date===ds).sort((x,y)=>String(y.time||'').localeCompare(String(x.time||''))); return a.length?a[0].class:''; }
+function fillNoteClassOptions(sel){ const el=document.getElementById('n-class'); el.innerHTML='<option value="">選んでください</option>'+NOTE_CLASSES.map(c=>`<option value="${c.k}">${c.l}</option>`).join(''); el.value=sel||''; }
+function openNoteModal(id,ds,cls){
+  const n=id?myNotes().find(x=>x.id===id):null;
+  if(!n && id){ return; }
+  __noteEditId=n?n.id:null;
+  const date=n?n.date:(ds||localDateStr());
+  document.getElementById('note-title').textContent=n?'練習ノート':'練習ノートを書く';
+  document.getElementById('n-date').value=date;
+  fillNoteClassOptions(n?n.classKey:(cls||noteClassFromAttendance(date)));
+  document.getElementById('n-did').value=n?(n.did||''):'';
+  document.getElementById('n-good').value=n?(n.good||''):'';
+  document.getElementById('n-next').value=n?(n.next||''):'';
+  __noteTags=n?[...(n.tags||[])]:[]; __notePhotos=n?[...(n.images||[])]:[];
+  drawNoteTags(); drawNotePhotos();
+  document.getElementById('n-delete-btn').style.display=n?'inline-flex':'none';
+  document.getElementById('n-ask-btn').style.display=n?'inline-flex':'none';
+  document.getElementById('note-overlay').classList.add('open');
+}
+// ノートの内容を「道場長へメッセージ」に入れる（送るかどうかは会員さんが決める。写真は1枚目を添える）
+function askAboutNote(){
+  const n=__noteEditId?myNotes().find(x=>x.id===__noteEditId):null; if(!n) return;
+  closeNoteModal();
+  const p=String(n.date||'').split('-').map(Number);
+  const lines=[`【練習ノート ${p[1]}/${p[2]}${n.classKey?' '+noteClsLabel(n.classKey):''}】`];
+  if(n.did) lines.push('やったこと：'+n.did);
+  if(n.next) lines.push('次の課題：'+n.next);
+  showPage('msg',document.getElementById('nav-msg'));
+  const ta=document.getElementById('msg-input');
+  if(ta){ ta.value=lines.join('\n').slice(0,1200)+'\n\n質問：'; setTimeout(()=>{ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); },150); }
+  const img=(n.images||[]).find(x=>typeof x==='string'&&/^data:image\//.test(x)&&x.length<=420000);
+  if(img){ __msgImg=img; showMsgImgPreview(); }
+}
+function openNoteByDate(ds){ const n=myNotes().find(x=>x.date===ds); if(n) openNoteModal(n.id); }
+function closeNoteModal(){ document.getElementById('note-overlay').classList.remove('open'); }
+function onNoteDateChange(){ if(__noteEditId) return; const c=noteClassFromAttendance(document.getElementById('n-date').value); if(c) document.getElementById('n-class').value=c; }
+function drawNoteTags(){ const el=document.getElementById('n-tags'); el.innerHTML=NOTE_TAGS.map(t=>`<button type="button" class="note-chip${__noteTags.includes(t)?' on':''}" onclick="toggleNoteTag('${t}')">${t}</button>`).join(''); }
+function toggleNoteTag(t){ __noteTags=__noteTags.includes(t)?__noteTags.filter(x=>x!==t):__noteTags.concat(t); drawNoteTags(); }
+function drawNotePhotos(){
+  const el=document.getElementById('n-photos');
+  el.innerHTML=__notePhotos.map((x,i)=>`<div class="note-photo"><img src="${x}" alt="" onclick="openNewsPhoto(this.src)"><button type="button" title="外す" onclick="removeNotePhoto(${i})">×</button></div>`).join('')
+    +(__notePhotos.length<2?`<button type="button" class="note-photo-add" onclick="document.getElementById('n-photo-input').click()"><span>＋</span>写真を追加</button>`:'');
+}
+function removeNotePhoto(i){ __notePhotos.splice(i,1); drawNotePhotos(); }
+async function pickNotePhoto(files){
+  const f=files&&files[0]; document.getElementById('n-photo-input').value=''; if(!f) return;
+  if(__notePhotos.length>=2){ alert('写真は2枚までです'); return; }
+  try{ let d=await msgShrink(f,1280,0.75); if(d.length>360000) d=await msgShrink(f,1000,0.68); if(d.length>360000) d=await msgShrink(f,800,0.6);
+    if(d.length>400000){ alert('写真が大きすぎて追加できませんでした。別の写真か、スクリーンショットで試してください。'); return; }
+    __notePhotos.push(d); drawNotePhotos();
+  }catch(e){ alert('写真を読み込めませんでした（HEICの場合は、スクリーンショットで試してください）'); }
+}
+async function saveNote(){
+  if(__noteSaving) return;
+  const m=myMember(); if(!m||!window.__myEmail){ alert('ログインし直してから、もう一度お試しください'); return; }
+  const date=document.getElementById('n-date').value;
+  const did=document.getElementById('n-did').value.trim(), good=document.getElementById('n-good').value.trim(), next=document.getElementById('n-next').value.trim();
+  if(!date){ alert('日付を入れてください'); return; }
+  if(!did&&!good&&!next&&!__notePhotos.length){ alert('どこか1か所だけでも書いてください'); return; }
+  const nowIso=new Date().toISOString();
+  const old=__noteEditId?myNotes().find(x=>x.id===__noteEditId):null;
+  const id=__noteEditId||('note-'+Date.now()+'-'+Math.random().toString(36).slice(2,6));
+  const data={id, memberId:m.id, memberEmail:String(window.__myEmail).toLowerCase(), date, classKey:document.getElementById('n-class').value||'',
+    did, good, next, tags:__noteTags.slice(0,10), images:__notePhotos.slice(0,2), createdAt:old?(old.createdAt||nowIso):nowIso, updatedAt:nowIso};
+  __noteSaving=true; const btn=document.getElementById('n-save-btn'); btn.disabled=true; btn.textContent='保存中…';
+  const ok=window.fbSetDoc?await window.fbSetDoc('practice_notes',id,data):false;
+  __noteSaving=false; btn.disabled=false; btn.textContent='保存';
+  if(!ok){ alert('保存できませんでした。通信の状態を確認して、もう一度お試しください。'); return; }
+  window.__notes=(window.__notes||[]).filter(x=>x.id!==id).concat(data);
+  closeNoteModal(); renderNotes();
+  const act=document.querySelector('.page.active'); if(act&&act.id==='page-card') initCard();
+}
+async function deleteNote(){
+  if(!__noteEditId) return;
+  if(!confirm('このノートを削除しますか？（元に戻せません）')) return;
+  const ok=window.fbDeleteDoc?await window.fbDeleteDoc('practice_notes',__noteEditId):false;
+  if(!ok){ alert('削除できませんでした。通信の状態を確認して、もう一度お試しください。'); return; }
+  window.__notes=(window.__notes||[]).filter(x=>x.id!==__noteEditId);
+  closeNoteModal(); renderNotes();
+  const act=document.querySelector('.page.active'); if(act&&act.id==='page-card') initCard();
+}
 function startStateHTML(title,sub){return `<div class="start-state"><div class="ss-line"></div><div class="ss-title">${title}</div><div class="ss-sub">${sub}</div></div>`;}
 function renderMilestone(){
   const grid=document.getElementById('milestone-grid');
@@ -2158,7 +2421,7 @@ function closeRecordModal(){
   document.getElementById('rm-overlay').classList.remove('open');
 }
 
-function saveRecord(){
+async function saveRecord(){
   const member=myMember();
   if(!member) return;
   const name=document.getElementById('r-name').value.trim();
@@ -2183,18 +2446,21 @@ function saveRecord(){
     recordId='rec-'+Date.now();
     records.push({id:recordId,...data});
   }
+  const ok=window.fbSetDoc?await window.fbSetDoc('match_records', recordId, {id:recordId,...data}):false;
+  if(!ok){ alert('保存できませんでした。通信の状態を確認して、もう一度お試しください。'); return; }
   saveMyRecords(records,member.id);
-  if(window.fbSetDoc) window.fbSetDoc('match_records', recordId, {id:recordId,...data});
   closeRecordModal();
   renderRecord();
 }
 
-function deleteRecord(){
+async function deleteRecord(){
   const member=myMember();
   if(!member||!editingRecordId) return;
+  if(!confirm('この試合結果を削除しますか？')) return;
+  const ok=window.fbDeleteDoc?await window.fbDeleteDoc('match_records', editingRecordId):false;
+  if(!ok){ alert('削除できませんでした。通信の状態を確認して、もう一度お試しください。'); return; }
   let records=getMyRecords().filter(r=>r.id!==editingRecordId);
   saveMyRecords(records,member.id);
-  if(window.fbDeleteDoc) window.fbDeleteDoc('match_records', editingRecordId);
   closeRecordModal();
   renderRecord();
 }
