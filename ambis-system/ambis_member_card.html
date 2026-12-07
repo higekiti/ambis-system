@@ -1834,7 +1834,7 @@ async function sendMessage(){
   const ok=await window.fbSetDoc('member_messages', id, data);
   __msgSending=false; btn.disabled=false; btn.textContent='送信';
   if(!ok){ alert('送信できませんでした。通信状況を確認して、もう一度お試しください。'); return; }
-  ta.value=''; __msgImg=''; showMsgImgPreview(); window.__msgs.push(data); renderMessages();
+  ta.value=''; ta.style.height=''; ta.style.maxHeight=''; __msgImg=''; showMsgImgPreview(); window.__msgs.push(data); renderMessages();
 }
 // 1週間以内の時間変更・休講・臨時開催（トップに出す）
 function schedAlertHTML(){
@@ -2052,7 +2052,7 @@ function askAboutNote(){
   if(n.next) lines.push('次の課題：'+n.next);
   showPage('msg',document.getElementById('nav-msg'));
   const ta=document.getElementById('msg-input');
-  if(ta){ ta.value=lines.join('\n').slice(0,1200)+'\n\n質問：'; setTimeout(()=>{ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); },150); }
+  if(ta){ ta.value=lines.join('\n').slice(0,1200)+'\n\n質問：'; ta.style.maxHeight='240px'; ta.style.height=Math.min(ta.scrollHeight+4,240)+'px'; setTimeout(()=>{ ta.style.height=Math.min(ta.scrollHeight+4,240)+'px'; ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); },150); }
   const img=(n.images||[]).find(x=>typeof x==='string'&&/^data:image\//.test(x)&&x.length<=420000);
   if(img){ __msgImg=img; showMsgImgPreview(); }
 }
