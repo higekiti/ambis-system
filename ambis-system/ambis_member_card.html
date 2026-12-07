@@ -420,6 +420,8 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);min-height:100vh
 
 /* ── TOURNAMENT ── */
 .tr-intro{padding:12px 16px 0;font-size:11.5px;color:var(--text-secondary);line-height:1.7;}
+.tr-tip{margin-top:8px;font-size:11.5px;color:#7a5a1e;background:#faf5ea;border:1px solid #e9dfc8;border-radius:8px;padding:8px 10px;line-height:1.7;}
+.tr-tip b{font-weight:600;}
 .tr-guide{margin:10px 16px 4px;border:1px solid #e9dfc8;border-radius:10px;background:#fbf8f1;}
 .tr-guide summary{padding:10px 12px;font-size:12.5px;font-weight:600;color:var(--navy);cursor:pointer;}
 .tr-guide-body{padding:0 12px 12px;}
@@ -973,10 +975,11 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
   <div class="page" id="page-tournament">
     <div class="sec-card" style="margin-bottom:16px;">
       <div class="sec-head">TOURNAMENTS</div>
-      <div class="tr-intro">少し慣れてきたら、試合にも挑戦してみませんか。<br>出てみたい大会があれば、道場長に気軽に相談してください。</div>
+      <div class="tr-intro">試合に出るかどうかは、まったくの自由です。<br>「出てみたいな」と思ったときのために、大会の情報をまとめています。<div class="tr-tip">ここにのせている大会は基本的にオープン参加で、<b>エントリーすればだれでも出られます</b>。来年（2027年）の大会も、もう発表されています。柔術の大会は<b>早く申し込むほど参加費が安くなる</b>ことが多いので、気になる大会は早めにチェックしておくのがおすすめです。</div></div>
       <details class="tr-guide">
         <summary>はじめての試合ガイド</summary>
         <div class="tr-guide-body">
+          <div class="tg-row"><b>エントリーすれば、だれでも出られます</b>ここにのせている大会は、基本的にオープン参加。選考や推薦はいりません（団体によっては、事前の選手登録が必要です）。</div>
           <div class="tg-row"><b>白帯から出られます</b>帯・年齢・体重で分かれるので、同じくらいの人と戦います。</div>
           <div class="tg-row"><b>30歳以上は「マスター」の部</b>マスター1（30〜35歳）、マスター2（36〜40歳）、マスター3（41〜45歳）…と、5歳きざみでカテゴリーが分かれているので、同年代の人と戦えます。年齢はその年に迎える年齢で数えます（区切りは団体によって少しちがうので、大会の案内で確認しましょう）。</div>
           <div class="tg-row"><b>道着の部とノーギの部</b>道着を着る試合（Gi）と、ラッシュガードなどで行う試合（ノーギ）があります。</div>
