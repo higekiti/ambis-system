@@ -138,7 +138,7 @@ async function loadAndInit(user){
 
   if(fbRoster && fbRoster.length)            { members = fbRoster;      localStorage.setItem('ambis_members',             JSON.stringify(members)); }
   if(Array.isArray(fbAttendance))    { attendance = fbAttendance; localStorage.setItem('ambis_attendance',        JSON.stringify(attendance)); }
-  if(Array.isArray(fbTournaments))  { localStorage.setItem('ambis_tournaments',        JSON.stringify(fbTournaments)); }
+  if(Array.isArray(fbTournaments))  { localStorage.setItem('ambis_tournaments',        JSON.stringify(fbTournaments)); try{ tournaments=fbTournaments; }catch(e){} }
   if(Array.isArray(fbBeltHistory))  { localStorage.setItem('ambis_belt_history',       JSON.stringify(fbBeltHistory)); }
   if(Array.isArray(fbNews))                { window.__newsCache=fbNews; try{ localStorage.setItem('ambis_news', JSON.stringify(fbNews)); }catch(e){ try{ localStorage.setItem('ambis_news', JSON.stringify(fbNews.map(n=>{ const c={...n}; delete c.images; return c; }))); }catch(e2){} } }
   if(Array.isArray(fbSchedule))        { localStorage.setItem('ambis_schedule',           JSON.stringify(fbSchedule)); }
@@ -419,6 +419,40 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);min-height:100vh
 .ml-belt{display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:2px 7px;border-radius:3px;flex-shrink:0;}
 
 /* ── TOURNAMENT ── */
+.tr-intro{padding:12px 16px 0;font-size:11.5px;color:var(--text-secondary);line-height:1.7;}
+.tr-guide{margin:10px 16px 4px;border:1px solid #e9dfc8;border-radius:10px;background:#fbf8f1;}
+.tr-guide summary{padding:10px 12px;font-size:12.5px;font-weight:600;color:var(--navy);cursor:pointer;}
+.tr-guide-body{padding:0 12px 12px;}
+.tg-row{font-size:11.5px;color:#3b4456;line-height:1.7;padding:6px 0;border-top:1px dashed #e9dfc8;}
+.tg-row b{display:block;color:var(--navy);font-size:12px;}
+.tr-ask{margin-top:8px;width:100%;background:var(--navy);color:var(--gold);border:none;border-radius:8px;padding:9px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;}
+.tr-n{font-family:'Bebas Neue',sans-serif;font-size:12px;margin-left:5px;color:var(--gold);}
+.tr-filters{padding:12px 16px 4px;}
+.note-chip.dim{opacity:.55;}
+.tr-item{margin:10px 16px;border:1px solid var(--border);border-radius:12px;padding:13px 14px;background:#fff;}
+.tr-item.pick{border-color:#C8A769;box-shadow:0 0 0 1px #C8A769 inset;}
+.tr-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.tr-date{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.5px;color:var(--navy);}
+.tr-left{font-size:10.5px;color:var(--text-secondary);background:#f4f1e9;border-radius:999px;padding:2px 9px;white-space:nowrap;}
+.tr-pick{display:inline-block;font-size:10px;font-weight:600;color:#7a5a1e;background:#faf5ea;border:1px solid #e9dfc8;border-radius:4px;padding:1px 7px;margin-top:5px;}
+.tr-name{font-size:13.5px;font-weight:600;color:var(--text-primary);margin:6px 0;line-height:1.5;}
+.tr-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.tr-org{font-size:10px;color:#fff;border-radius:3px;padding:2px 7px;font-weight:600;letter-spacing:.3px;}
+.tr-dl{font-size:11.5px;color:#3b4456;background:#f6f7fa;border-radius:6px;padding:6px 9px;margin-top:8px;}
+.tr-dl.soon{background:#fdf0ef;color:#c0392b;}
+.tr-dl.closed{color:#a0aec0;}
+.tr-dl.tbd{background:#faf5ea;color:#7a5a1e;}
+.tr-note{font-size:11px;color:var(--text-secondary);margin-top:6px;line-height:1.6;}
+.tr-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.tr-btn{font-size:11.5px;padding:7px 12px;border-radius:8px;background:var(--navy);color:var(--gold);text-decoration:none;border:1px solid var(--navy);cursor:pointer;font-family:inherit;}
+.tr-btn.ghost{background:#fff;color:var(--navy);border-color:#dde2ea;}
+.tr-foot{font-size:10px;color:var(--text-muted);padding:4px 16px 8px;line-height:1.6;}
+.tr-orgs{margin:8px 16px 0;padding-top:12px;border-top:1px solid #f0ece2;}
+.tr-orgs-h{font-size:11px;color:var(--text-secondary);margin-bottom:8px;}
+.tr-org-link{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f4f4f4;text-decoration:none;color:inherit;}
+.tol-l{flex-shrink:0;min-width:52px;text-align:center;font-size:10px;font-weight:600;color:#fff;border-radius:3px;padding:3px 6px;}
+.tol-t{flex:1;font-size:11px;color:#3b4456;line-height:1.5;}
+.tol-a{color:var(--text-muted);font-size:13px;}
 .league-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:0;}
 .ltab{flex:1;padding:11px 10px;text-align:center;font-size:12px;color:var(--text-muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;}
 .ltab.active{color:var(--navy);border-bottom-color:var(--gold);font-weight:500;}
@@ -938,62 +972,31 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
   <!-- ══ PAGE: TOURNAMENT ══ -->
   <div class="page" id="page-tournament">
     <div class="sec-card" style="margin-bottom:16px;">
-      <div class="sec-head">TODAY'S TOURNAMENT INFO</div>
-      <div class="league-tabs">
-        <div class="ltab active" onclick="switchLeague('jbjjf',this)">JBJJF</div>
-        <div class="ltab" onclick="switchLeague('asjjf',this)">ASJJF</div>
+      <div class="sec-head">TOURNAMENTS</div>
+      <div class="tr-intro">少し慣れてきたら、試合にも挑戦してみませんか。<br>出てみたい大会があれば、道場長に気軽に相談してください。</div>
+      <details class="tr-guide">
+        <summary>はじめての試合ガイド</summary>
+        <div class="tr-guide-body">
+          <div class="tg-row"><b>白帯から出られます</b>帯・年齢・体重で分かれるので、同じくらいの人と戦います。</div>
+          <div class="tg-row"><b>30歳以上は「マスター」の部</b>マスター1（30〜35歳）、マスター2（36〜40歳）、マスター3（41〜45歳）…と、5歳きざみでカテゴリーが分かれているので、同年代の人と戦えます。年齢はその年に迎える年齢で数えます（区切りは団体によって少しちがうので、大会の案内で確認しましょう）。</div>
+          <div class="tg-row"><b>道着の部とノーギの部</b>道着を着る試合（Gi）と、ラッシュガードなどで行う試合（ノーギ）があります。</div>
+          <div class="tg-row"><b>申し込みは早めに</b>ネットで申し込みます。早いほど参加費が安い大会が多く、締切は大会の1〜3週間前ごろです。</div>
+          <div class="tg-row"><b>計量と持ち物</b>体重は当日に量ります。量り方（道着を着たまま等）や持ち物は、大会ごとの案内で確認しましょう。</div>
+          <button class="tr-ask" onclick="askAboutTournament('')">💬 試合のことを道場長に相談する</button>
+        </div>
+      </details>
+      <div class="league-tabs" id="tr-tabs"></div>
+      <div class="tr-filters">
+        <div class="note-chips" id="tr-org"></div>
+        <div class="note-chips" id="tr-kind" style="margin-top:6px;"></div>
       </div>
-
-      <!-- JBJJF -->
-      <div class="league-content show" id="lc-jbjjf">
-        <a class="league-link-btn" href="https://www.jbjjf.com/" target="_blank" rel="noopener">
-          <div class="league-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
-          <div class="league-link-text">
-            <div class="league-link-title">JBJJF 公式サイト</div>
-            <div class="league-link-sub">JBJJFトップページ</div>
-          </div>
-          <div class="league-link-arrow">↗</div>
-        </a>
-        <a class="league-link-btn" href="https://www.jbjjf.com/upcoming-events/calendar2016/" target="_blank" rel="noopener">
-          <div class="league-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
-          <div class="league-link-text">
-            <div class="league-link-title">JBJJF 大会カレンダー</div>
-            <div class="league-link-sub">主なJBJJF大会一覧</div>
-          </div>
-          <div class="league-link-arrow">↗</div>
-        </a>
-        <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;padding:0 2px;">道場長ピックアップ大会</div>
-        <div id="jbjjf-events"></div>
+      <div id="tr-list"></div>
+      <div class="tr-orgs">
+        <div class="tr-orgs-h">団体の公式サイト・大会カレンダー</div>
+        <div id="tr-org-links"></div>
+        <a class="tr-org-link" href="https://eventsbjj.mmabjj.jp/" target="_blank" rel="noopener"><span class="tol-l" style="background:#122E53">まとめ</span><span class="tol-t">BJJ大会カレンダー（国内のJBJJF・SJJJF・IBJJFの大会をまとめたサイト）</span><span class="tol-a">↗</span></a>
       </div>
-
-      <!-- ASJJF -->
-      <div class="league-content" id="lc-asjjf">
-        <a class="league-link-btn" href="https://asjjf.org" target="_blank" rel="noopener">
-          <div class="league-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
-          <div class="league-link-text">
-            <div class="league-link-title">ASJJF 公式サイト</div>
-            <div class="league-link-sub">ASJJFトップページ</div>
-          </div>
-          <div class="league-link-arrow">↗</div>
-        </a>
-        <a class="league-link-btn" href="https://asjjf.org/tournament" target="_blank" rel="noopener">
-          <div class="league-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
-          <div class="league-link-text">
-            <div class="league-link-title">ASJJF 大会スケジュール</div>
-            <div class="league-link-sub">主なASJJF大会一覧</div>
-          </div>
-          <div class="league-link-arrow">↗</div>
-        </a>
-          <div class="league-link-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
-          <div class="league-link-text">
-            <div class="league-link-title">ASJJF 大会スケジュール</div>
-            <div class="league-link-sub">国内のASJJF大会カレンダー</div>
-          </div>
-          <div class="league-link-arrow">↗</div>
-        </a>
-        <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;padding:0 2px;">道場長ピックアップ大会</div>
-        <div id="asjjf-events"></div>
-      </div>
+      <div style="height:6px;"></div>
     </div>
   </div>
 
@@ -1251,27 +1254,6 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
     <div class="qm-canvas" id="qm-canvas"></div>
     <div class="qm-note">受付のタブレットにかざしてください<br><span style="font-size:11px;color:var(--text-muted);">読み取りにくいときは、スマホの画面を明るくしてください</span></div>
     <button class="qm-close" onclick="closeQRModal()">閉じる</button>
-  </div>
-</div>
-
-<!-- TOURNAMENT ADD MODAL -->
-<div class="modal-overlay" id="modal-tournament">
-  <div class="modal">
-    <div class="modal-head">
-      <div class="modal-title">大会を追加</div>
-      <button class="modal-close-btn" onclick="document.getElementById('modal-tournament').classList.remove('open')">×</button>
-    </div>
-    <div class="modal-body">
-      <div class="form-row"><label>大会名 *</label><input type="text" id="t-name" placeholder="例：第○回 熊本オープン"></div>
-      <div class="form-row"><label>開催日 *</label><input type="date" id="t-date"></div>
-      <div class="form-row"><label>会場</label><input type="text" id="t-venue" placeholder="例：熊本市民会館"></div>
-      <div class="form-row"><label>カテゴリ</label><input type="text" id="t-category" placeholder="例：道着・ノーギ・アブソルート"></div>
-      <div class="form-row"><label>備考・URL</label><input type="text" id="t-note" placeholder="例：https://..."></div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn btn-ghost" onclick="document.getElementById('modal-tournament').classList.remove('open')">キャンセル</button>
-      <button class="btn btn-primary" onclick="saveTournament()">追加する</button>
-    </div>
   </div>
 </div>
 
@@ -1651,74 +1633,69 @@ function renderMemberList(){
   }).join('');
 }
 
-// ── TOURNAMENT ──
-function switchLeague(league,el){
-  currentTournamentLeague=league;
-  document.querySelectorAll('.ltab').forEach(t=>t.classList.remove('active'));
-  document.querySelectorAll('.league-content').forEach(c=>c.classList.remove('show'));
-  el.classList.add('active');
-  document.getElementById('lc-'+league).classList.add('show');
-  renderTournaments();
+// ── 大会：団体・地域（会員アプリ・管理アプリ共通） ──
+const T_ORGS=[
+  {k:'jbjjf',l:'JBJJF',full:'日本ブラジリアン柔術連盟（IBJJF系）',url:'https://www.jbjjf.com/upcoming-events/calendar2016/',c:'#1f4fa3'},
+  {k:'ibjjf',l:'IBJJF',full:'国際ブラジリアン柔術連盟（世界選手権など）',url:'https://ibjjf.com/events/calendar',c:'#0b6e4f'},
+  {k:'asjjf',l:'ASJJF',full:'アジアスポーツ柔術連盟（国内の大会はSJJJF＝スポーツ柔術日本連盟が運営）',url:'https://asjjf.org/',c:'#7b3fa0'},
+  {k:'sjjif',l:'SJJIF',full:'スポーツ柔術国際連盟（SJJIFワールドなど）',url:'https://sjjif.com/calendar',c:'#b5651d'},
+];
+const T_ORG_OTHER={k:'other',l:'その他',full:'',url:'',c:'#6a7a9a'};
+const T_REGIONS=[{k:'kyushu',l:'九州・沖縄'},{k:'japan',l:'九州外'},{k:'world',l:'世界（参考）'}];
+const T_KYUSHU=['福岡','佐賀','長崎','熊本','大分','宮崎','鹿児島','沖縄'];
+function tOrg(k){ return T_ORGS.find(o=>o.k===k)||T_ORG_OTHER; }
+function tRegionOf(t){
+  if(t&&t.region) return t.region;
+  const s=String((t&&(t.pref||''))+' '+(t&&(t.venue||''))+' '+(t&&(t.name||'')));
+  return T_KYUSHU.some(p=>s.includes(p))||/kyushu|fukuoka|okinawa|kumamoto/i.test(s)?'kyushu':'japan';
 }
+function tDateLabel(ds){ const p=String(ds||'').split('-').map(Number); if(p.length<3||!p[0]) return ''; const w=['日','月','火','水','木','金','土'][new Date(p[0],p[1]-1,p[2]).getDay()]; return `${p[0]}.${p[1]}.${p[2]}（${w}）`; }
+function tMD(ds){ const p=String(ds||'').split('-').map(Number); if(p.length<3||!p[0]) return ''; const w=['日','月','火','水','木','金','土'][new Date(p[0],p[1]-1,p[2]).getDay()]; return `${p[1]}/${p[2]}（${w}）`; }
+function tDaysTo(ds){ const p=String(ds||'').split('-').map(Number); if(p.length<3||!p[0]) return null; const t=new Date(); const a=new Date(t.getFullYear(),t.getMonth(),t.getDate()); return Math.round((new Date(p[0],p[1]-1,p[2])-a)/86400000); }
 
+// ── 今後の試合（道場長がピックアップした大会） ──
+let __trRegion='kyushu', __trOrg='', __trKind='';
+function trAll(){ try{ return JSON.parse(localStorage.getItem('ambis_tournaments')||'[]'); }catch(e){ return []; } }
+function setTrRegion(k){ __trRegion=k; __trOrg=''; renderTournaments(); }
+function setTrOrg(k){ __trOrg=k; renderTournaments(); }
+function setTrKind(k){ __trKind=k; renderTournaments(); }
+function askAboutTournament(id){
+  const t=id?trAll().find(x=>x&&x.id===id):null;
+  showPage('msg',document.getElementById('nav-msg'));
+  const ta=document.getElementById('msg-input');
+  if(ta){ ta.value=t?`【大会】${t.name}（${tMD(t.date)}）について：\n`:'試合に出てみたいと思っています。\n'; setTimeout(()=>{ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); },150); }
+}
 function renderTournaments(){
-  ['jbjjf','asjjf'].forEach(league=>{
-    const el=document.getElementById(league+'-events');
-    if(!el) return;
-    const now=localDateStr();
-    const list=tournaments.filter(t=>t.league===league&&t.date>=now).sort((a,b)=>a.date.localeCompare(b.date));
-    if(!list.length){el.innerHTML=startStateHTML('おすすめの大会は、ここでお知らせします。','初めての方に合う大会が決まったら、道場長がここに載せます。');return;}
-    el.innerHTML=list.map(t=>`
-      <div class="tournament-item">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-          <div class="t-date">${t.date}</div>
-          <button class="btn-danger-sm" onclick="deleteTournament('${t.id}')">削除</button>
-        </div>
-        <div class="t-name">${t.name}</div>
-        <div class="t-meta">
-          ${t.venue?`<span class="t-tag"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-right:2px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${t.venue}</span>`:''}
-          ${t.category?`<span class="t-tag">${t.category}</span>`:''}
-          ${t.note&&t.note.startsWith('http')?`<a href="${t.note}" target="_blank" rel="noopener" style="font-size:10px;color:#3a5fc8;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-right:2px;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>詳細</a>`:''}
-          ${t.note&&!t.note.startsWith('http')?`<span class="t-tag">${t.note}</span>`:''}
-        </div>
-      </div>`).join('');
-  });
-}
-
-function openAddTournament(league){
-  currentTournamentLeague=league;
-  document.getElementById('t-name').value='';
-  document.getElementById('t-date').value='';
-  document.getElementById('t-venue').value='';
-  document.getElementById('t-category').value='';
-  document.getElementById('t-note').value='';
-  document.getElementById('modal-tournament').classList.add('open');
-}
-
-function saveTournament(){
-  const name=document.getElementById('t-name').value.trim();
-  const date=document.getElementById('t-date').value;
-  if(!name||!date){alert('大会名と日付を入力してください');return;}
-  const entry={
-    id:'t-'+Date.now(),
-    league:currentTournamentLeague,
-    name,date,
-    venue:document.getElementById('t-venue').value.trim(),
-    category:document.getElementById('t-category').value.trim(),
-    note:document.getElementById('t-note').value.trim(),
-  };
-  tournaments.push(entry);
-  localStorage.setItem('ambis_tournaments',JSON.stringify(tournaments));
-  if(window.fbSetDoc) window.fbSetDoc('tournaments', entry.id, entry);
-  document.getElementById('modal-tournament').classList.remove('open');
-  renderTournaments();
-}
-
-function deleteTournament(id){
-  tournaments=tournaments.filter(t=>t.id!==id);
-  localStorage.setItem('ambis_tournaments',JSON.stringify(tournaments));
-  if(window.fbDeleteDoc) window.fbDeleteDoc('tournaments', id);
-  renderTournaments();
+  const tabs=document.getElementById('tr-tabs'), list=document.getElementById('tr-list');
+  if(!tabs||!list) return;
+  const today=localDateStr();
+  const all=trAll().filter(t=>t&&t.date&&(t.endDate||t.date)>=today);
+  tabs.innerHTML=T_REGIONS.map(r=>{ const n=all.filter(t=>tRegionOf(t)===r.k).length; return `<div class="ltab${__trRegion===r.k?' active':''}" onclick="setTrRegion('${r.k}')">${r.l}<span class="tr-n">${n}</span></div>`; }).join('');
+  const inRegion=all.filter(t=>tRegionOf(t)===__trRegion);
+  document.getElementById('tr-org').innerHTML=[`<button class="note-chip${__trOrg===''?' on':''}" onclick="setTrOrg('')">すべての団体</button>`].concat(T_ORGS.map(o=>{ const n=inRegion.filter(t=>(t.league||'other')===o.k).length; return `<button class="note-chip${__trOrg===o.k?' on':''}${n?'':' dim'}" onclick="setTrOrg('${o.k}')">${o.l}${n?` ${n}`:''}</button>`; })).join('');
+  document.getElementById('tr-kind').innerHTML=[['','道着・ノーギ'],['gi','道着（Gi）'],['nogi','ノーギ']].map(([k,l])=>`<button class="note-chip${__trKind===k?' on':''}" onclick="setTrKind('${k}')">${l}</button>`).join('');
+  const rows=inRegion.filter(t=>(!__trOrg||(t.league||'other')===__trOrg)&&(!__trKind||t.kind===__trKind||t.kind==='both')).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!rows.length){
+    const o=__trOrg?tOrg(__trOrg):null;
+    list.innerHTML=startStateHTML(o?`${o.l}の大会は、いまは載っていません。`:'この地域の大会は、いまは載っていません。','出てみたい大会があれば、道場長に気軽に相談してください。'+(o&&o.url?`<br><a href="${o.url}" target="_blank" rel="noopener" style="color:#3a5fc8;">${o.l}の公式サイトを見る ↗</a>`:''));
+  } else list.innerHTML=rows.map(t=>{
+    const o=tOrg(t.league||'other'); const dd=tDaysTo(t.date);
+    const dl=t.deadline?tDaysTo(t.deadline):null;
+    let dlHTML='';
+    if(t.tbd) dlHTML=`<div class="tr-dl tbd">日程・申し込みは発表待ち</div>`;
+    else if(t.deadline){ dlHTML = dl<0?`<div class="tr-dl closed">申込締切 ${tMD(t.deadline)}・締め切りました</div>`:`<div class="tr-dl${dl<=14?' soon':''}">申込締切 ${tMD(t.deadline)}・<b>あと${dl}日</b>${dl<=14?'（お早めに）':''}</div>`; }
+    const when=t.endDate&&t.endDate!==t.date?`${tDateLabel(t.date)}〜${tMD(t.endDate)}`:tDateLabel(t.date);
+    return `<div class="tr-item${t.pick?' pick':''}">
+      <div class="tr-top"><span class="tr-date">${when}</span>${dd!=null&&dd>=0?`<span class="tr-left">${dd===0?'今日':'あと'+dd+'日'}</span>`:''}</div>
+      ${t.pick?`<div class="tr-pick">道場長のおすすめ</div>`:''}
+      <div class="tr-name">${escapeHtml(t.name||'')}</div>
+      <div class="tr-meta"><span class="tr-org" style="background:${o.c}">${o.l}</span>${t.pref||t.venue?`<span class="t-tag">${escapeHtml([t.pref,t.venue].filter(Boolean).join('・'))}</span>`:''}${t.kind?`<span class="t-tag">${t.kind==='nogi'?'ノーギ':t.kind==='both'?'道着・ノーギ':'道着'}</span>`:''}</div>
+      ${dlHTML}
+      ${t.note?`<div class="tr-note">${escapeHtml(t.note)}</div>`:''}
+      <div class="tr-btns">${t.url&&/^https?:\/\//.test(t.url)?`<a class="tr-btn" href="${escapeHtml(t.url)}" target="_blank" rel="noopener">公式ページを見る ↗</a>`:''}<button class="tr-btn ghost" onclick="askAboutTournament('${escapeHtml(t.id)}')">💬 道場長に相談</button></div>
+    </div>`;
+  }).join('')+`<div class="tr-foot">※日程・締切・参加費は変わることがあります。申し込む前に、必ず公式ページで確認してください。</div>`;
+  document.getElementById('tr-org-links').innerHTML=T_ORGS.map(o=>o.url?`<a class="tr-org-link" href="${o.url}" target="_blank" rel="noopener"><span class="tol-l" style="background:${o.c}">${o.l}</span><span class="tol-t">${o.full}</span><span class="tol-a">↗</span></a>`:`<div class="tr-org-link"><span class="tol-l" style="background:${o.c}">${o.l}</span><span class="tol-t">${o.full}</span></div>`).join('');
 }
 
 // ── RULES ──

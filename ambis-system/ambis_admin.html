@@ -638,20 +638,20 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
     <!-- ══ PAGE: TOURNAMENT ══ -->
     <div class="page" id="page-tournament">
       <div class="section-header">
-        <div class="section-title">注目大会一覧</div>
-        <button class="btn btn-primary" onclick="openTournamentModal()">＋ 大会を登録</button>
+        <div class="section-title">今後の試合（会員アプリに表示）</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-ghost" onclick="importTournamentSeed()">調査済みの大会をまとめて追加</button>
+          <button class="btn btn-ghost" onclick="document.getElementById('t-import-file').click()">候補ファイル（.json）から追加</button>
+          <input type="file" id="t-import-file" accept=".json,application/json" style="display:none;" onchange="importTournamentFile(this.files)">
+          <button class="btn btn-primary" onclick="openTournamentModal()">＋ 大会を登録</button>
+        </div>
       </div>
-      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:16px;line-height:1.7;">ここで登録した大会は会員アプリの「今後の試合」ページに表示されます。会員へのおすすめ大会としてピックアップしてください。</p>
-
-      <div style="display:flex;gap:8px;margin-bottom:16px;">
-        <button class="btn btn-ghost btn-sm" onclick="filterTournament('all')" id="tf-all" style="border-color:var(--navy);color:var(--navy);">すべて</button>
-        <button class="btn btn-ghost btn-sm" onclick="filterTournament('jbjjf')" id="tf-jbjjf">JBJJF</button>
-        <button class="btn btn-ghost btn-sm" onclick="filterTournament('asjjf')" id="tf-asjjf">ASJJF</button>
-      </div>
-
+      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;line-height:1.7;">ここで登録した大会が、会員アプリの「今後の試合」に「九州・沖縄／九州外／世界（参考）」に分かれて表示されます。終わった大会は会員アプリには出ません。<br>日程・締切・参加費は変わることがあるので、公式ページで確認してから載せてください。「道場長のおすすめ」にした大会は、会員アプリで目立ちます。</p>
+      <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;" id="tf-region"></div>
+      <div style="display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;" id="tf-org"></div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>開催日</th><th>大会名</th><th>連盟</th><th>会場</th><th>カテゴリ</th><th></th></tr></thead>
+          <thead><tr><th>開催日</th><th>大会名</th><th>団体</th><th>地域・会場</th><th>種別</th><th>申込締切</th><th></th></tr></thead>
           <tbody id="tournament-tbody"></tbody>
         </table>
         <div class="empty-state" id="empty-tournament" style="display:none;"><div class="icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M5 4H3v2a4 4 0 0 0 4 4"/><path d="M19 4h2v2a4 4 0 0 1-4 4"/></svg></div><p>登録された大会はありません</p></div>
@@ -1283,28 +1283,36 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
 
 <!-- ══ MODAL: TOURNAMENT ══ -->
 <div class="modal-overlay" id="modal-tournament">
-  <div class="modal" style="max-width:460px;">
+  <div class="modal" style="max-width:520px;">
     <div class="modal-header"><div class="modal-title" id="modal-tournament-title">大会を登録</div><button class="modal-close" onclick="closeTournamentModal()">×</button></div>
     <div class="modal-body">
+      <div class="form-row"><label>大会名 *</label><input type="text" id="t-name" placeholder="例：第19回九州柔術選手権"></div>
       <div class="form-row-2">
-        <div><label>連盟 *</label>
-          <select id="t-league">
-            <option value="jbjjf">JBJJF</option>
-            <option value="asjjf">ASJJF</option>
-          </select>
-        </div>
+        <div><label>団体 *</label><select id="t-league"></select></div>
+        <div><label>地域 *</label><select id="t-region"></select></div>
+      </div>
+      <div class="form-row-2">
         <div><label>開催日 *</label><input type="date" id="t-date"></div>
+        <div><label>最終日（2日間以上のとき）</label><input type="date" id="t-enddate"></div>
       </div>
-      <div class="form-row"><label>大会名 *</label><input type="text" id="t-name" placeholder="例：第○回 熊本オープン"></div>
       <div class="form-row-2">
-        <div><label>会場</label><input type="text" id="t-venue" placeholder="例：熊本市民会館"></div>
-        <div><label>カテゴリ</label><input type="text" id="t-category" placeholder="例：道着・ノーギ"></div>
+        <div><label>都道府県・国</label><input type="text" id="t-pref" placeholder="例：福岡県 ／ アメリカ" oninput="autoTournamentRegion()"></div>
+        <div><label>会場</label><input type="text" id="t-venue" placeholder="例：福岡市総合体育館"></div>
       </div>
-      <div class="form-row"><label>URL・備考</label><input type="text" id="t-note" placeholder="例：https://... または 申込締切○月○日"></div>
+      <div class="form-row-2">
+        <div><label>種別</label><select id="t-kind"><option value="gi">道着（Gi）</option><option value="nogi">ノーギ</option><option value="both">道着・ノーギ両方</option></select></div>
+        <div><label>申込締切</label><input type="date" id="t-deadline"></div>
+      </div>
+      <div class="form-row"><label>公式ページのURL</label><input type="text" id="t-url" placeholder="https://..."></div>
+      <div class="form-row"><label>ひとこと（会員アプリに表示）</label><input type="text" id="t-note" placeholder="例：初めての方にもおすすめ／早割は○月○日まで"></div>
+      <div class="form-row" style="display:flex;gap:18px;flex-wrap:wrap;">
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;"><input type="checkbox" id="t-pick"> 道場長のおすすめ</label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;"><input type="checkbox" id="t-tbd"> 日程・申し込みは発表待ち</label>
+      </div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeTournamentModal()">キャンセル</button>
-      <button class="btn btn-primary" onclick="saveTournament()">登録する</button>
+      <button class="btn btn-primary" onclick="saveTournament()">保存する</button>
     </div>
   </div>
 </div>
@@ -4929,81 +4937,184 @@ function exportAttCSV(){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='AMBIs_attendance.csv';a.click();
 }
 
-// ══ TOURNAMENT ══
-let tournamentFilter='all';
-
-function filterTournament(f){
-  tournamentFilter=f;
-  ['all','jbjjf','asjjf'].forEach(k=>{
-    const btn=document.getElementById('tf-'+k);
-    if(!btn) return;
-    btn.style.borderColor=k===f?'var(--navy)':'var(--border)';
-    btn.style.color=k===f?'var(--navy)':'';
-  });
-  renderTournaments();
+// ── 大会：団体・地域（会員アプリ・管理アプリ共通） ──
+const T_ORGS=[
+  {k:'jbjjf',l:'JBJJF',full:'日本ブラジリアン柔術連盟（IBJJF系）',url:'https://www.jbjjf.com/upcoming-events/calendar2016/',c:'#1f4fa3'},
+  {k:'ibjjf',l:'IBJJF',full:'国際ブラジリアン柔術連盟（世界選手権など）',url:'https://ibjjf.com/events/calendar',c:'#0b6e4f'},
+  {k:'asjjf',l:'ASJJF',full:'アジアスポーツ柔術連盟（国内の大会はSJJJF＝スポーツ柔術日本連盟が運営）',url:'https://asjjf.org/',c:'#7b3fa0'},
+  {k:'sjjif',l:'SJJIF',full:'スポーツ柔術国際連盟（SJJIFワールドなど）',url:'https://sjjif.com/calendar',c:'#b5651d'},
+];
+const T_ORG_OTHER={k:'other',l:'その他',full:'',url:'',c:'#6a7a9a'};
+const T_REGIONS=[{k:'kyushu',l:'九州・沖縄'},{k:'japan',l:'九州外'},{k:'world',l:'世界（参考）'}];
+const T_KYUSHU=['福岡','佐賀','長崎','熊本','大分','宮崎','鹿児島','沖縄'];
+function tOrg(k){ return T_ORGS.find(o=>o.k===k)||T_ORG_OTHER; }
+function tRegionOf(t){
+  if(t&&t.region) return t.region;
+  const s=String((t&&(t.pref||''))+' '+(t&&(t.venue||''))+' '+(t&&(t.name||'')));
+  return T_KYUSHU.some(p=>s.includes(p))||/kyushu|fukuoka|okinawa|kumamoto/i.test(s)?'kyushu':'japan';
 }
+function tDateLabel(ds){ const p=String(ds||'').split('-').map(Number); if(p.length<3||!p[0]) return ''; const w=['日','月','火','水','木','金','土'][new Date(p[0],p[1]-1,p[2]).getDay()]; return `${p[0]}.${p[1]}.${p[2]}（${w}）`; }
+function tMD(ds){ const p=String(ds||'').split('-').map(Number); if(p.length<3||!p[0]) return ''; const w=['日','月','火','水','木','金','土'][new Date(p[0],p[1]-1,p[2]).getDay()]; return `${p[1]}/${p[2]}（${w}）`; }
+function tDaysTo(ds){ const p=String(ds||'').split('-').map(Number); if(p.length<3||!p[0]) return null; const t=new Date(); const a=new Date(t.getFullYear(),t.getMonth(),t.getDate()); return Math.round((new Date(p[0],p[1]-1,p[2])-a)/86400000); }
+// 2026-12-07 時点で各団体の公式サイト・大会カレンダーから調べた大会（会員に見せる前に公式ページで確認）
+const T_SEED=[
+ {league:'asjjf',region:'kyushu',date:'2026-12-20',endDate:'',name:'Kyushu International Open Jiu Jitsu Championship 2026',pref:'佐賀県',venue:'基山町体育館',kind:'gi',deadline:'2026-12-10',url:'https://asjjf.org/main/eventInfo/1974',tbd:false},
+ {league:'asjjf',region:'kyushu',date:'2026-12-20',endDate:'',name:'Kyushu International Open No-gi Championship 2026',pref:'佐賀県',venue:'基山町体育館',kind:'nogi',deadline:'2026-12-10',url:'https://asjjf.org/main/eventInfo/1975',tbd:false},
+ {league:'asjjf',region:'kyushu',date:'2027-02-14',endDate:'',name:'The 5th Reversal Jiu Jitsu Cup In Fukuoka',pref:'福岡県',venue:'春日市総合スポーツセンター',kind:'gi',deadline:'2027-02-04',url:'https://asjjf.org/main/eventInfo?id=2269',tbd:false},
+ {league:'asjjf',region:'kyushu',date:'2027-02-14',endDate:'',name:'The 5th Reversal Nogi Cup In Fukuoka',pref:'福岡県',venue:'春日市総合スポーツセンター',kind:'nogi',deadline:'2027-02-04',url:'https://asjjf.org/main/eventInfo?id=2270',tbd:false},
+ {league:'asjjf',region:'kyushu',date:'2027-03-27',endDate:'',name:'Okinawa International Open Jiu Jitsu Championship 2027',pref:'沖縄県',venue:'沖縄市武道場（コザ武道館）',kind:'gi',deadline:'2027-03-17',url:'https://asjjf.org/main/eventInfo/2051',tbd:false},
+ {league:'asjjf',region:'kyushu',date:'2027-03-27',endDate:'',name:'Okinawa International Open No-gi Championship 2027',pref:'沖縄県',venue:'沖縄市武道場（コザ武道館）',kind:'nogi',deadline:'2027-03-17',url:'https://asjjf.org/main/eventInfo/2052',tbd:false},
+ {league:'jbjjf',region:'kyushu',date:'2027-06-27',endDate:'',name:'第19回九州柔術選手権',pref:'福岡県',venue:'（例年：福岡市総合体育館）',kind:'gi',deadline:'',url:'https://www.jbjjf.com/upcoming-events/calendar2016/',tbd:true,note:'例年6月下旬に福岡で開催。2027年の日程はJBJJFの発表待ち（日付は目安）'},
+ {league:'jbjjf',region:'japan',date:'2026-12-26',endDate:'2026-12-27',name:'第13回東日本柔術選手権',pref:'神奈川県',venue:'横浜武道館',kind:'gi',deadline:'2026-12-09',url:'https://www.jbjjf.com/upcoming-events/es_ch13/',tbd:false},
+ {league:'asjjf',region:'japan',date:'2027-01-09',endDate:'2027-01-10',name:'Nagoya International Jiu Jitsu Championship 2027',pref:'愛知県',venue:'愛知県武道館',kind:'gi',deadline:'2026-12-31',url:'https://asjjf.org/main/eventInfo/2039',tbd:false},
+ {league:'asjjf',region:'japan',date:'2027-01-16',endDate:'2027-01-17',name:'Tokyo Open Jiu Jitsu Championship 2027',pref:'東京都',venue:'墨田区総合体育館',kind:'gi',deadline:'2027-01-07',url:'https://asjjf.org/main/eventInfo/2203',tbd:false},
+ {league:'asjjf',region:'japan',date:'2027-02-13',endDate:'2027-02-14',name:'XXIV Copa Dumau De Jiu Jitsu 2027',pref:'愛知県',venue:'愛知県武道館',kind:'gi',deadline:'2027-02-04',url:'https://asjjf.org/main/eventInfo/2043',tbd:false},
+ {league:'asjjf',region:'japan',date:'2027-02-13',endDate:'2027-02-14',name:'Tokyo International Spring Jiu Jitsu Championship 2027',pref:'東京都',venue:'駒沢オリンピック公園 屋内球技場',kind:'gi',deadline:'2027-02-04',url:'https://asjjf.org/main/eventInfo/2209',tbd:false},
+ {league:'asjjf',region:'japan',date:'2027-02-28',endDate:'',name:'Chugoku Jiu Jitsu Championship 2027',pref:'山口県',venue:'岩国市総合体育館',kind:'gi',deadline:'2027-02-18',url:'https://asjjf.org/main/eventInfo/2041',tbd:false,note:'九州から近い中国地方の大会'},
+ {league:'jbjjf',region:'japan',date:'2027-03-05',endDate:'2027-03-07',name:'第21回全日本マスター柔術選手権',pref:'群馬県',venue:'高崎アリーナ',kind:'gi',deadline:'',url:'https://www.jbjjf.com/upcoming-events/calendar2016/',tbd:true,note:'30歳以上（マスター）の全国大会。募集開始前・日程は変わる可能性あり'},
+ {league:'asjjf',region:'japan',date:'2027-03-14',endDate:'',name:'Kansai International Jiu Jitsu Championship 2027',pref:'大阪府',venue:'吹田市立武道館',kind:'gi',deadline:'2027-03-04',url:'https://asjjf.org/main/eventInfo/2045',tbd:false},
+ {league:'asjjf',region:'japan',date:'2027-03-21',endDate:'',name:'Shikoku Jiu Jitsu Championship 2027',pref:'徳島県',venue:'鳴門市 ソイジョイ武道館',kind:'gi',deadline:'2027-03-11',url:'https://asjjf.org/main/eventInfo/2049',tbd:false},
+ {league:'asjjf',region:'japan',date:'2027-03-26',endDate:'2027-03-28',name:'Asia Jiu Jitsu Cup 2027',pref:'東京都',venue:'駒沢オリンピック公園 総合運動場体育館',kind:'gi',deadline:'2027-03-17',url:'https://asjjf.org/main/eventInfo/2053',tbd:false},
+ {league:'asjjf',region:'japan',date:'2027-05-28',endDate:'2027-05-29',name:'Asia Masters Jiu Jitsu Championship 2027',pref:'東京都',venue:'国立代々木競技場 第二体育館',kind:'gi',deadline:'2027-05-19',url:'https://asjjf.org/main/eventInfo/2110',tbd:false,note:'30歳以上（マスター）のアジア大会'},
+ {league:'jbjjf',region:'japan',date:'2027-08-06',endDate:'',name:'第14回東京柔術オープントーナメント',pref:'東京都',venue:'東京武道館',kind:'gi',deadline:'',url:'https://www.jbjjf.com/upcoming-events/calendar2016/',tbd:true,note:'募集開始前・日程は変わる可能性あり'},
+ {league:'jbjjf',region:'japan',date:'2027-08-21',endDate:'2027-08-22',name:'第28回全日本ブラジリアン柔術選手権',pref:'東京都',venue:'東京武道館',kind:'gi',deadline:'',url:'https://www.jbjjf.com/upcoming-events/calendar2016/',tbd:true,note:'募集開始前・日程は変わる可能性あり'},
+ {league:'asjjf',region:'japan',date:'2027-11-20',endDate:'2027-11-21',name:'ASJJF Asian Open Jiu Jitsu Championship 2027',pref:'愛知県',venue:'愛知県武道館',kind:'gi',deadline:'2027-11-11',url:'https://asjjf.org/main/eventInfo/2273',tbd:false},
+ {league:'ibjjf',region:'world',date:'2027-06-17',endDate:'2027-06-20',name:'IBJJF 世界柔術選手権（ムンジアル）2027',pref:'アメリカ',venue:'ロングビーチ（ザ・ピラミッド）',kind:'gi',deadline:'',url:'https://ibjjf.com/events/calendar',tbd:false,note:'世界最高峰の大会（参考）'},
+ {league:'ibjjf',region:'world',date:'2027-08-26',endDate:'2027-08-28',name:'IBJJF ワールドマスター柔術選手権 2027',pref:'アメリカ',venue:'ラスベガス',kind:'gi',deadline:'',url:'https://ibjjf.com/events/calendar',tbd:true,note:'30歳以上（マスター）の世界大会（参考）。日程はIBJJFの公式で要確認'},
+];
 
+// ══ TOURNAMENT ══
+let tournamentFilter='all', tournamentRegion='all', editingTournamentId=null;
+function filterTournament(f){ tournamentFilter=f; renderTournaments(); }
+function filterTournamentRegion(r){ tournamentRegion=r; renderTournaments(); }
 function renderTournaments(){
   const tbody=document.getElementById('tournament-tbody');
   const empty=document.getElementById('empty-tournament');
   if(!tbody||!empty) return;
   const now=localDateStr();
-  let data=[...tournaments].sort((a,b)=>a.date.localeCompare(b.date));
-  if(tournamentFilter!=='all') data=data.filter(t=>t.league===tournamentFilter);
+  const rf=document.getElementById('tf-region'), of=document.getElementById('tf-org');
+  const btn=(on,label,fn)=>`<button class="btn btn-ghost btn-sm" onclick="${fn}" style="${on?'border-color:var(--navy);color:var(--navy);font-weight:600;':''}">${label}</button>`;
+  if(rf) rf.innerHTML=btn(tournamentRegion==='all','すべての地域',"filterTournamentRegion('all')")+T_REGIONS.map(r=>btn(tournamentRegion===r.k,r.l+'（'+tournaments.filter(t=>tRegionOf(t)===r.k&&(t.endDate||t.date)>=now).length+'）',`filterTournamentRegion('${r.k}')`)).join('');
+  if(of) of.innerHTML=btn(tournamentFilter==='all','すべての団体',"filterTournament('all')")+T_ORGS.map(o=>btn(tournamentFilter===o.k,o.l,`filterTournament('${o.k}')`)).join('');
+  let data=[...tournaments].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  if(tournamentFilter!=='all') data=data.filter(t=>(t.league||'other')===tournamentFilter);
+  if(tournamentRegion!=='all') data=data.filter(t=>tRegionOf(t)===tournamentRegion);
   if(!data.length){tbody.innerHTML='';empty.style.display='block';return;}
   empty.style.display='none';
-  const leagueLabel={jbjjf:'JBJJF',asjjf:'ASJJF'};
-  const leagueCls={jbjjf:'belt-blue',asjjf:'belt-purple'};
+  const rl={kyushu:'九州・沖縄',japan:'九州外',world:'世界'};
   tbody.innerHTML=data.map(t=>{
-    const isPast=t.date<now;
+    const isPast=(t.endDate||t.date)<now; const o=tOrg(t.league||'other');
+    const dl=t.deadline?tDaysTo(t.deadline):null;
     return `<tr style="${isPast?'opacity:0.5;':''}">
-      <td style="font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--gold);">${t.date}</td>
-      <td style="font-weight:500;">${t.name}${isPast?'<span style="font-size:10px;color:var(--text-muted);margin-left:6px;">終了</span>':''}</td>
-      <td><span class="belt-pill ${leagueCls[t.league]||''}" style="font-size:10px;"><span class="belt-dot"></span>${leagueLabel[t.league]||t.league}</span></td>
-      <td style="font-size:12px;color:var(--text-secondary);">${t.venue||'―'}</td>
-      <td style="font-size:12px;color:var(--text-secondary);">${t.category||'―'}</td>
+      <td style="font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--gold);white-space:nowrap;">${t.date}${t.endDate&&t.endDate!==t.date?'<br><span style="font-size:12px;">〜'+t.endDate.slice(5)+'</span>':''}</td>
+      <td style="font-weight:500;">${t.pick?'<span style="font-size:10px;color:#7a5a1e;background:#faf5ea;border:1px solid #e9dfc8;border-radius:3px;padding:1px 6px;margin-right:4px;">おすすめ</span>':''}${escapeHtml(t.name||'')}${t.tbd?'<span style="font-size:10px;color:#7a5a1e;margin-left:6px;">発表待ち</span>':''}${isPast?'<span style="font-size:10px;color:var(--text-muted);margin-left:6px;">終了</span>':''}</td>
+      <td><span style="font-size:10px;color:#fff;background:${o.c};border-radius:3px;padding:2px 7px;">${o.l}</span></td>
+      <td style="font-size:12px;color:var(--text-secondary);">${rl[tRegionOf(t)]||''}<br>${escapeHtml([t.pref,t.venue].filter(Boolean).join('・'))||'―'}</td>
+      <td style="font-size:12px;color:var(--text-secondary);">${t.kind==='nogi'?'ノーギ':t.kind==='both'?'両方':t.kind==='gi'?'道着':(escapeHtml(t.category||'')||'―')}</td>
+      <td style="font-size:12px;white-space:nowrap;${dl!=null&&dl>=0&&dl<=14?'color:#c0392b;font-weight:600;':'color:var(--text-secondary);'}">${t.deadline?t.deadline.slice(5).replace('-','/')+(dl!=null&&dl>=0?'<br>あと'+dl+'日':dl!=null?'<br>締切済み':''):'―'}</td>
       <td><div class="action-btns">
-        ${t.note&&t.note.startsWith('http')?`<a href="${t.note}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:2px;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>詳細</a>`:''}
+        ${(t.url||'').startsWith('http')||(t.note||'').startsWith('http')?`<a href="${escapeHtml(t.url||t.note)}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">公式</a>`:''}
+        <button class="btn btn-ghost btn-sm" onclick="openTournamentModal('${t.id}')">編集</button>
         <button class="btn btn-ghost btn-sm" onclick="deleteTournament('${t.id}')">削除</button>
       </div></td>
     </tr>`;
   }).join('');
 }
-
-function openTournamentModal(){
-  document.getElementById('t-league').value='jbjjf';
-  document.getElementById('t-date').value='';
-  document.getElementById('t-name').value='';
-  document.getElementById('t-venue').value='';
-  document.getElementById('t-category').value='';
-  document.getElementById('t-note').value='';
+function autoTournamentRegion(){
+  const pref=document.getElementById('t-pref').value;
+  if(!pref) return;
+  const sel=document.getElementById('t-region');
+  if(T_KYUSHU.some(k=>pref.includes(k))) sel.value='kyushu';
+  else if(/県|都|府|道$/.test(pref)) sel.value='japan';
+  else sel.value='world';
+}
+function openTournamentModal(id){
+  const t=id?tournaments.find(x=>x.id===id):null;
+  editingTournamentId=t?t.id:null;
+  document.getElementById('modal-tournament-title').textContent=t?'大会を編集':'大会を登録';
+  document.getElementById('t-league').innerHTML=T_ORGS.map(o=>`<option value="${o.k}">${o.l}　${o.full}</option>`).join('');
+  document.getElementById('t-region').innerHTML=T_REGIONS.map(r=>`<option value="${r.k}">${r.l}</option>`).join('');
+  const v=(k,d)=>t&&t[k]!=null?t[k]:d;
+  document.getElementById('t-name').value=v('name','');
+  document.getElementById('t-league').value=v('league','jbjjf');
+  document.getElementById('t-region').value=t?tRegionOf(t):'kyushu';
+  document.getElementById('t-date').value=v('date','');
+  document.getElementById('t-enddate').value=v('endDate','');
+  document.getElementById('t-pref').value=v('pref','');
+  document.getElementById('t-venue').value=v('venue','');
+  document.getElementById('t-kind').value=v('kind','gi');
+  document.getElementById('t-deadline').value=v('deadline','');
+  document.getElementById('t-url').value=v('url','')||((t&&(t.note||'').startsWith('http'))?t.note:'');
+  document.getElementById('t-note').value=(t&&!(t.note||'').startsWith('http'))?(t.note||''):'';
+  document.getElementById('t-pick').checked=!!v('pick',false);
+  document.getElementById('t-tbd').checked=!!v('tbd',false);
   document.getElementById('modal-tournament').classList.add('open');
 }
 function closeTournamentModal(){document.getElementById('modal-tournament').classList.remove('open');}
-
 function saveTournament(){
   const name=document.getElementById('t-name').value.trim();
   const date=document.getElementById('t-date').value;
-  if(!name||!date){showToast('大会名と日付を入力してください');return;}
-  tournaments.push({
-    id:'t-'+Date.now(),
+  if(!name||!date){showToast('大会名と開催日を入力してください');return;}
+  const data={
     league:document.getElementById('t-league').value,
+    region:document.getElementById('t-region').value,
     name,date,
+    endDate:document.getElementById('t-enddate').value,
+    pref:document.getElementById('t-pref').value.trim(),
     venue:document.getElementById('t-venue').value.trim(),
-    category:document.getElementById('t-category').value.trim(),
+    kind:document.getElementById('t-kind').value,
+    deadline:document.getElementById('t-deadline').value,
+    url:document.getElementById('t-url').value.trim(),
     note:document.getElementById('t-note').value.trim(),
-  });
+    pick:document.getElementById('t-pick').checked,
+    tbd:document.getElementById('t-tbd').checked,
+    category:'',
+  };
+  if(editingTournamentId) tournaments=tournaments.map(t=>t.id===editingTournamentId?{...t,...data}:t);
+  else tournaments.push({id:'t-'+Date.now(),...data});
   saveAll();
   closeTournamentModal();
   renderTournaments();
-  showToast('大会を登録しました。会員アプリに反映されます。');
+  showToast(editingTournamentId?'大会を更新しました':'大会を登録しました。会員アプリに反映されます。');
 }
-
 function deleteTournament(id){
+  const t=tournaments.find(x=>x.id===id);
+  if(!confirm(`「${t?t.name:''}」を削除しますか？`)) return;
   tournaments=tournaments.filter(t=>t.id!==id);
   saveAll();
   renderTournaments();
   showToast('大会を削除しました');
+}
+// 毎月の自動調査で作られる「大会候補_YYYY-MM.json」を読み込んで追加（重複・終わった大会は除く）
+function importTournamentFile(files){
+  const f=files&&files[0]; document.getElementById('t-import-file').value=''; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    let arr; try{ arr=JSON.parse(rd.result); if(arr&&!Array.isArray(arr)&&Array.isArray(arr.tournaments)) arr=arr.tournaments; }catch(e){ showToast('ファイルを読み込めませんでした（形式を確認してください）'); return; }
+    if(!Array.isArray(arr)){ showToast('大会の一覧が見つかりませんでした'); return; }
+    const okOrg=new Set(T_ORGS.map(o=>o.k)), okReg=new Set(T_REGIONS.map(r=>r.k)), d=/^\d{4}-\d{2}-\d{2}$/;
+    const str=(v,n)=>String(v==null?'':v).slice(0,n);
+    const clean=arr.filter(t=>t&&t.name&&d.test(t.date||'')).map(t=>({league:okOrg.has(t.league)?t.league:'other',region:okReg.has(t.region)?t.region:'',date:t.date,endDate:d.test(t.endDate||'')?t.endDate:'',name:str(t.name,120),pref:str(t.pref,30),venue:str(t.venue,80),kind:['gi','nogi','both'].includes(t.kind)?t.kind:'gi',deadline:d.test(t.deadline||'')?t.deadline:'',url:/^https?:\/\//.test(t.url||'')?str(t.url,300):'',note:str(t.note,200),pick:false,tbd:!!t.tbd,category:''}));
+    const key=t=>String(t.name).trim()+'|'+t.date; const have=new Set(tournaments.map(key)); const today=localDateStr();
+    const add=clean.filter(t=>!have.has(key(t))&&(t.endDate||t.date)>=today);
+    if(!add.length){ showToast('追加できる新しい大会はありません（すでに登録済みか、終わった大会です）'); return; }
+    if(!confirm(`候補ファイルから ${add.length}件 の大会を追加します。\n\n`+add.slice(0,15).map(t=>`・${t.date} ${t.name}`).join('\n')+(add.length>15?`\n…ほか${add.length-15}件`:'')+`\n\n会員さんに案内する前に、公式ページで日程などを確認してください。追加しますか？`)) return;
+    const base=Date.now(); add.forEach((t,i)=>{ if(!t.region) t.region=tRegionOf(t); tournaments.push({id:'t-'+(base+i),...t}); });
+    saveAll(); renderTournaments(); showToast(`${add.length}件の大会を追加しました`);
+  };
+  rd.readAsText(f,'utf-8');
+}
+function importTournamentSeed(){
+  const key=t=>String(t.name).trim()+'|'+t.date;
+  const have=new Set(tournaments.map(key));
+  const today=localDateStr();
+  const add=T_SEED.filter(t=>!have.has(key(t))&&(t.endDate||t.date)>=today);
+  if(!add.length){ showToast('追加できる新しい大会はありません（すでに登録済み）'); return; }
+  if(!confirm(`調査済みの大会 ${add.length}件 を追加します（2026年12月7日時点・各団体の公式情報より）。\n日程などは変わることがあるので、会員さんに案内する前に公式ページで確認してください。\n追加しますか？`)) return;
+  const base=Date.now();
+  add.forEach((t,i)=>tournaments.push({id:'t-'+(base+i),note:'',pick:false,category:'',...t}));
+  saveAll(); renderTournaments();
+  showToast(`${add.length}件の大会を追加しました`);
 }
 
 // ══ DORMANT ALERT ══
