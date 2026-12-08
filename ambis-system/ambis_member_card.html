@@ -432,6 +432,11 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);min-height:100vh
 .tr-filters{padding:12px 16px 4px;}
 .note-chip.dim{opacity:.55;}
 .tr-item{margin:10px 16px;border:1px solid var(--border);border-radius:12px;padding:13px 14px;background:#fff;}
+.tr-item.ended{background:#f3f4f6;border-color:#e2e4e9;}
+.tr-item.ended .tr-date,.tr-item.ended .tr-name{color:#8a93a3;}
+.tr-item.ended .tr-org{background:#a9b0bc;}
+.tr-item.ended .tr-left{background:#e4e6ea;color:#8a93a3;}
+.tr-ended-h{margin:18px 16px 4px;font-size:11px;color:var(--text-muted);border-top:1px dashed #d9dce2;padding-top:12px;}
 .tr-item.pick{border-color:#C8A769;box-shadow:0 0 0 1px #C8A769 inset;}
 .tr-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
 .tr-date{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.5px;color:var(--navy);}
@@ -980,8 +985,8 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
         <summary>はじめての試合ガイド</summary>
         <div class="tr-guide-body">
           <div class="tg-row"><b>エントリーすれば、だれでも出られます</b>ここにのせている大会は、基本的にオープン参加。選考や推薦はいりません（団体によっては、事前の選手登録が必要です）。</div>
-          <div class="tg-row"><b>白帯から出られます</b>帯・年齢・体重で分かれるので、同じくらいの人と戦います。</div>
-          <div class="tg-row"><b>30歳以上は「マスター」の部</b>マスター1（30〜35歳）、マスター2（36〜40歳）、マスター3（41〜45歳）…と、5歳きざみでカテゴリーが分かれているので、同年代の人と戦えます。年齢はその年に迎える年齢で数えます（区切りは団体によって少しちがうので、大会の案内で確認しましょう）。</div>
+          <div class="tg-row"><b>白帯から出られます</b>帯・年齢・体重で分かれるので、同じくらいの人どうしで試合をします。</div>
+          <div class="tg-row"><b>30歳以上は「マスター」の部</b>マスター1（30〜35歳）、マスター2（36〜40歳）、マスター3（41〜45歳）…と、5歳きざみでカテゴリーが分かれているので、同年代の人どうしで試合ができます。年齢はその年に迎える年齢で数えます（区切りは団体によって少しちがうので、大会の案内で確認しましょう）。</div>
           <div class="tg-row"><b>道着の部とノーギの部</b>道着を着る試合（Gi）と、ラッシュガードなどで行う試合（ノーギ）があります。</div>
           <div class="tg-row"><b>申し込みは早めに</b>ネットで申し込みます。早いほど参加費が安い大会が多く、締切は大会の1〜3週間前ごろです。</div>
           <div class="tg-row"><b>計量と持ち物</b>体重は当日に量ります。量り方（道着を着たまま等）や持ち物は、大会ごとの案内で確認しましょう。</div>
@@ -1672,12 +1677,16 @@ function renderTournaments(){
   const tabs=document.getElementById('tr-tabs'), list=document.getElementById('tr-list');
   if(!tabs||!list) return;
   const today=localDateStr();
-  const all=trAll().filter(t=>t&&t.date&&(t.endDate||t.date)>=today);
-  tabs.innerHTML=T_REGIONS.map(r=>{ const n=all.filter(t=>tRegionOf(t)===r.k).length; return `<div class="ltab${__trRegion===r.k?' active':''}" onclick="setTrRegion('${r.k}')">${r.l}<span class="tr-n">${n}</span></div>`; }).join('');
+  const d90=localDateStr(new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()-90));
+  const trEnded=t=>(t.endDate||t.date)<today;
+  // 終わった大会も90日間は下にグレーで残す（タブの件数は、これからの大会だけ）
+  const all=trAll().filter(t=>t&&t.date&&(t.endDate||t.date)>=d90);
+  tabs.innerHTML=T_REGIONS.map(r=>{ const n=all.filter(t=>tRegionOf(t)===r.k&&!trEnded(t)).length; return `<div class="ltab${__trRegion===r.k?' active':''}" onclick="setTrRegion('${r.k}')">${r.l}<span class="tr-n">${n}</span></div>`; }).join('');
   const inRegion=all.filter(t=>tRegionOf(t)===__trRegion);
-  document.getElementById('tr-org').innerHTML=[`<button class="note-chip${__trOrg===''?' on':''}" onclick="setTrOrg('')">すべての団体</button>`].concat(T_ORGS.map(o=>{ const n=inRegion.filter(t=>(t.league||'other')===o.k).length; return `<button class="note-chip${__trOrg===o.k?' on':''}${n?'':' dim'}" onclick="setTrOrg('${o.k}')">${o.l}${n?` ${n}`:''}</button>`; })).join('');
+  document.getElementById('tr-org').innerHTML=[`<button class="note-chip${__trOrg===''?' on':''}" onclick="setTrOrg('')">すべての団体</button>`].concat(T_ORGS.map(o=>{ const n=inRegion.filter(t=>(t.league||'other')===o.k&&!trEnded(t)).length; return `<button class="note-chip${__trOrg===o.k?' on':''}${n?'':' dim'}" onclick="setTrOrg('${o.k}')">${o.l}${n?` ${n}`:''}</button>`; })).join('');
   document.getElementById('tr-kind').innerHTML=[['','道着・ノーギ'],['gi','道着（Gi）'],['nogi','ノーギ']].map(([k,l])=>`<button class="note-chip${__trKind===k?' on':''}" onclick="setTrKind('${k}')">${l}</button>`).join('');
-  const rows=inRegion.filter(t=>(!__trOrg||(t.league||'other')===__trOrg)&&(!__trKind||t.kind===__trKind||t.kind==='both')).sort((a,b)=>a.date.localeCompare(b.date));
+  const rows=inRegion.filter(t=>(!__trOrg||(t.league||'other')===__trOrg)&&(!__trKind||t.kind===__trKind||t.kind==='both')).sort((a,b)=>{ const ea=trEnded(a), eb=trEnded(b); if(ea!==eb) return ea?1:-1; return ea?b.date.localeCompare(a.date):a.date.localeCompare(b.date); });
+  let __endHead=false;
   if(!rows.length){
     const o=__trOrg?tOrg(__trOrg):null;
     list.innerHTML=startStateHTML(o?`${o.l}の大会は、いまは載っていません。`:'この地域の大会は、いまは載っていません。','出てみたい大会があれば、道場長に気軽に相談してください。'+(o&&o.url?`<br><a href="${o.url}" target="_blank" rel="noopener" style="color:#3a5fc8;">${o.l}の公式サイトを見る ↗</a>`:''));
@@ -1688,6 +1697,15 @@ function renderTournaments(){
     if(t.tbd) dlHTML=`<div class="tr-dl tbd">日程・申し込みは発表待ち</div>`;
     else if(t.deadline){ dlHTML = dl<0?`<div class="tr-dl closed">申込締切 ${tMD(t.deadline)}・締め切りました</div>`:`<div class="tr-dl${dl<=14?' soon':''}">申込締切 ${tMD(t.deadline)}・<b>あと${dl}日</b>${dl<=14?'（お早めに）':''}</div>`; }
     const when=t.endDate&&t.endDate!==t.date?`${tDateLabel(t.date)}〜${tMD(t.endDate)}`:tDateLabel(t.date);
+    if(trEnded(t)){
+      const head=__endHead?'':(__endHead=true,`<div class="tr-ended-h">終わった大会</div>`);
+      return head+`<div class="tr-item ended">
+      <div class="tr-top"><span class="tr-date">${when}</span><span class="tr-left">終了</span></div>
+      <div class="tr-name">${escapeHtml(t.name||'')}</div>
+      <div class="tr-meta"><span class="tr-org">${o.l}</span>${t.pref||t.venue?`<span class="t-tag">${escapeHtml([t.pref,t.venue].filter(Boolean).join('・'))}</span>`:''}</div>
+      ${t.url&&/^https?:\/\//.test(t.url)?`<div class="tr-btns"><a class="tr-btn ghost" href="${escapeHtml(t.url)}" target="_blank" rel="noopener">公式ページ（結果など）↗</a></div>`:''}
+    </div>`;
+    }
     return `<div class="tr-item${t.pick?' pick':''}">
       <div class="tr-top"><span class="tr-date">${when}</span>${dd!=null&&dd>=0?`<span class="tr-left">${dd===0?'今日':'あと'+dd+'日'}</span>`:''}</div>
       ${t.pick?`<div class="tr-pick">道場長のおすすめ</div>`:''}
@@ -2146,14 +2164,19 @@ function renderMilestone(){
 function getClassSchedule(){
   const stored=JSON.parse(localStorage.getItem('ambis_schedule')||'null');
   if(stored&&stored.length) return stored;
+  // 通信できないときの予備（実際のスケジュールは管理アプリで編集したものが使われる）
   return [
-    {id:'d1',dow:1,name:'初心者クラス',start:'19:00',end:'20:00',type:'beginner'},
-    {id:'d2',dow:1,name:'オールレベルクラス',start:'20:00',end:'21:00',type:'all'},
-    {id:'d3',dow:3,name:'初心者クラス',start:'19:00',end:'20:00',type:'beginner'},
-    {id:'d4',dow:3,name:'オールレベルクラス',start:'20:00',end:'21:00',type:'all'},
-    {id:'d5',dow:5,name:'フリーマット',start:'19:00',end:'21:00',type:'free'},
-    {id:'d6',dow:6,name:'オールレベルクラス',start:'10:00',end:'11:30',type:'all'},
-    {id:'d7',dow:6,name:'フリーマット',start:'11:30',end:'12:30',type:'free'},
+    {id:'d1',dow:6,name:'初心者クラス',start:'09:30',end:'10:30',type:'beginner'},
+    {id:'d2',dow:6,name:'オールレベルクラス',start:'11:00',end:'12:00',type:'all'},
+    {id:'d3',dow:6,name:'初心者クラス',start:'17:30',end:'18:30',type:'beginner'},
+    {id:'d4',dow:6,name:'オールレベルクラス',start:'19:00',end:'20:00',type:'all'},
+    {id:'d5',dow:6,name:'フリーマット',start:'20:00',end:'21:00',type:'free'},
+    {id:'d6',dow:0,name:'初心者クラス',start:'09:30',end:'10:30',type:'beginner'},
+    {id:'d7',dow:0,name:'オールレベルクラス',start:'11:00',end:'12:00',type:'all'},
+    {id:'d8',dow:0,name:'初心者クラス',start:'15:00',end:'16:00',type:'beginner'},
+    {id:'d9',dow:1,name:'フリーマット',start:'10:00',end:'11:30',type:'free'},
+    {id:'d10',dow:4,name:'フリーマット',start:'10:00',end:'11:30',type:'free'},
+    {id:'d11',dow:5,name:'フリーマット',start:'10:00',end:'11:30',type:'free'},
   ];
 }
 function getExceptions(){
