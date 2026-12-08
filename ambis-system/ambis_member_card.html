@@ -276,6 +276,7 @@ body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);min-height:100vh
 /* ── TOPBAR ── */
 .topbar{width:100%;background:var(--navy);display:flex;align-items:center;justify-content:space-between;padding:14px 18px;position:sticky;top:0;z-index:100;}
 .topbar-brand-wrap{display:flex;flex-direction:column;}
+.back-btn{background:none;border:none;color:var(--gold);padding:2px 2px 2px 0;margin-left:-4px;display:flex;align-items:center;cursor:pointer;}
 .topbar-brand{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:4px;color:var(--gold);}
 .topbar-sub{font-size:7px;letter-spacing:2px;color:#4a5a7a;margin-top:1px;}
 .menu-btn{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;gap:5px;padding:4px;}
@@ -607,6 +608,95 @@ input:focus,select:focus{border-color:var(--navy-light);}
 .note-nudge .nn-x{flex-shrink:0;background:none;border:none;color:var(--text-muted);font-size:16px;cursor:pointer;padding:0 2px;}
 .cday.has-note::after{content:'';position:absolute;bottom:1px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#C8A769;}
 .cday.has-note{cursor:pointer;}
+
+/* ── マイルストーン（ランク＋ワッペン） ── */
+.ms-hero{margin:14px 16px 0;background:var(--navy);border-radius:16px;padding:20px 16px 16px;color:#F4F1E9;text-align:center;position:relative;overflow:hidden;}
+.ms-hero:after{content:'';position:absolute;right:-50px;top:-50px;width:170px;height:170px;border-radius:50%;border:1px solid rgba(200,167,105,.22);}
+.ms-lv{font-family:'Bebas Neue',sans-serif;letter-spacing:3px;font-size:12px;color:var(--gold);}
+.ms-mark{width:120px;height:108px;margin:8px auto 4px;-webkit-mask:url(patches/mark.png) center/contain no-repeat;mask:url(patches/mark.png) center/contain no-repeat;}
+.ms-rank{font-family:'Noto Serif JP',serif;font-size:20px;letter-spacing:1px;}
+.ms-rank small{font-size:12px;color:rgba(244,241,233,.7);margin-left:6px;}
+.ms-sub{font-size:11px;color:rgba(244,241,233,.72);margin-top:4px;}
+.ms-bar{height:6px;background:rgba(255,255,255,.14);border-radius:3px;margin:12px 4px 5px;overflow:hidden;}
+.ms-bar i{display:block;height:100%;background:var(--gold);border-radius:3px;}
+.ms-pts{display:flex;justify-content:space-between;font-size:10px;color:rgba(244,241,233,.65);padding:0 4px;}
+.ms-sum{display:flex;margin:12px 16px 0;background:#fff;border:1px solid #ece6d8;border-radius:12px;padding:10px 0;}
+.ms-sum div{flex:1;text-align:center;}.ms-sum div+div{border-left:1px solid #f0ece2;}
+.ms-sum .v{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--navy);line-height:1.1;}.ms-sum .l{font-size:9px;color:var(--text-muted);}
+.ms-h{margin:18px 16px 8px;display:flex;align-items:baseline;gap:8px;}
+.ms-h b{font-family:'Noto Serif JP',serif;font-size:15px;color:var(--navy);font-weight:500;}
+.ms-h span{font-family:'Bebas Neue',sans-serif;letter-spacing:2px;font-size:12px;color:var(--gold);}
+.ms-h em{font-style:normal;margin-left:auto;font-size:10px;color:var(--text-muted);}
+.ms-hero2{position:relative;margin:14px 16px 0;border-radius:18px;overflow:hidden;color:#F4F1E9;text-align:center;padding:24px 20px 18px;background:radial-gradient(circle at 50% 30%,rgba(200,167,105,.20),rgba(200,167,105,0) 45%),repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,rgba(0,0,0,0) 2px 7px),repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,rgba(0,0,0,0) 1px 9px),#122E53;box-shadow:0 6px 18px rgba(18,46,83,.25);}
+.ms-hero2:before{content:'';position:absolute;inset:8px;border:1px solid rgba(200,167,105,.7);border-radius:12px;pointer-events:none;}
+.ms-hero2:after{content:'';position:absolute;inset:12px;border:1px solid rgba(200,167,105,.22);border-radius:9px;pointer-events:none;}
+.ms-lw{display:flex;align-items:center;justify-content:center;gap:10px;font-family:'Noto Serif JP','Times New Roman',serif;letter-spacing:5px;font-size:9.5px;color:#C8A769;}
+.ms-lw i{display:block;width:26px;height:1px;background:linear-gradient(90deg,transparent,#C8A769);}
+.ms-lw i.r{background:linear-gradient(90deg,#C8A769,transparent);}
+.ms-mark2{width:118px;height:106px;margin:14px auto 8px;-webkit-mask:url(patches/mark.png) center/contain no-repeat;mask:url(patches/mark.png) center/contain no-repeat;filter:drop-shadow(0 0 12px rgba(200,167,105,.35));}
+.ms-rk2{font-family:'Noto Serif JP',serif;font-size:32px;letter-spacing:6px;line-height:1.15;}
+.ms-en2{font-family:'Noto Serif JP','Times New Roman',serif;letter-spacing:4px;font-size:10px;color:#C8A769;margin-top:4px;}
+.ms-msg2{font-family:'Noto Serif JP',serif;font-size:13px;color:rgba(244,241,233,.85);margin-top:4px;}
+.ms-dv2{display:flex;align-items:center;gap:8px;margin:14px 30px 12px;}
+.ms-dv2 i{flex:1;height:1px;background:rgba(200,167,105,.5);}
+.ms-dv2 b{width:6px;height:6px;transform:rotate(45deg);background:#C8A769;display:block;}
+.ms-nx2{font-size:11.5px;color:rgba(244,241,233,.85);}
+.ms-nx2 em{font-style:normal;color:#C8A769;font-family:'Noto Serif JP',serif;}
+.ms-bar2{position:relative;height:4px;background:rgba(255,255,255,.14);border-radius:2px;margin:12px 8px 6px;}
+.ms-bar2 i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:linear-gradient(90deg,#a8884d,#E6D3A8);}
+.ms-bar2 b{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;transform:rotate(45deg);background:#E6D3A8;box-shadow:0 0 8px rgba(230,211,168,.8);}
+.ms-pt2{display:flex;justify-content:space-between;font-family:'Noto Serif JP','Times New Roman',serif;font-size:10.5px;letter-spacing:1px;color:rgba(244,241,233,.6);padding:0 6px;}
+.ms-tag2{margin-top:14px;font-family:'Noto Serif JP',serif;font-size:10.5px;letter-spacing:3px;color:rgba(244,241,233,.45);}
+.ms-ranks{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:0 12px;}
+.ms-rk{text-align:center;padding:6px 0;border-radius:8px;}
+.ms-rk.cur{background:#faf5ea;box-shadow:0 0 0 1.5px var(--gold) inset;}
+.ms-rk.lk{opacity:.35;}
+.ms-rk .mk{width:34px;height:31px;margin:0 auto;-webkit-mask:url(patches/mark.png) center/contain no-repeat;mask:url(patches/mark.png) center/contain no-repeat;}
+.ms-rk .n{font-family:'Noto Serif JP',serif;font-size:11px;color:var(--navy);margin-top:2px;}
+.ms-rk .p{font-size:8px;color:var(--text-muted);}
+.ms-cat{margin:14px 16px 0;}
+.ms-cat-h{display:flex;align-items:baseline;gap:6px;margin-bottom:6px;}
+.ms-cat-h b{font-size:12.5px;color:var(--navy);}
+.ms-cat-h span{font-family:'Bebas Neue',sans-serif;letter-spacing:1.5px;font-size:11px;color:var(--gold);}
+.ms-cat-h em{font-style:normal;margin-left:auto;font-size:10px;color:var(--text-muted);}
+.ms-patches{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.ms-pt{text-align:center;cursor:pointer;background:none;border:none;padding:2px;font-family:inherit;}
+.ms-pt svg,.ms-pt .ms-pimg{width:64px;height:64px;display:block;margin:0 auto;}
+.ms-pimg{object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.18));}
+.ms-pt .n{font-size:9.5px;color:#3b4456;line-height:1.35;margin-top:2px;}
+.ms-pt.off .n{color:#b3b8c3;}
+.ms-next{margin:0 16px;display:flex;flex-direction:column;gap:8px;}
+.ms-nx{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #ece6d8;border-radius:12px;padding:8px 12px;text-align:left;cursor:pointer;font-family:inherit;width:100%;}
+.ms-nx-p{flex-shrink:0;opacity:.55;filter:grayscale(.4);}
+.ms-nx-t{flex:1;min-width:0;}
+.ms-nx-t b{display:block;font-size:12.5px;color:var(--navy);}
+.ms-nx-t span{font-size:10.5px;color:var(--text-muted);}
+.ms-nx-bar{height:4px;background:#f0ebe0;border-radius:2px;margin-top:5px;overflow:hidden;}
+.ms-nx-bar i{display:block;height:100%;background:var(--gold);}
+.ms-got{margin:0 16px;}
+.ms-empty{margin:0 16px;font-size:12px;color:var(--text-muted);background:#fff;border:1px dashed #e3dccb;border-radius:10px;padding:14px;text-align:center;}
+.ms-all{display:block;margin:12px auto 0;background:none;border:1px solid #dde2ea;border-radius:999px;padding:7px 16px;font-size:11.5px;color:var(--navy);cursor:pointer;font-family:inherit;}
+.ms-how{margin:16px 16px 4px;border:1px solid #e9dfc8;border-radius:10px;background:#fbf8f1;}
+.ms-how summary{padding:10px 12px;font-size:12px;font-weight:600;color:var(--navy);cursor:pointer;}
+.ms-how div{padding:0 12px 12px;font-size:11.5px;color:#3b4456;line-height:1.9;}
+.ms-jstrip{cursor:pointer;}
+.ms-jmark{flex-shrink:0;width:38px;height:34px;-webkit-mask:url(patches/mark.png) center/contain no-repeat;mask:url(patches/mark.png) center/contain no-repeat;filter:drop-shadow(0 0 5px rgba(200,167,105,.4));}
+.ms-jgo{color:var(--gold);font-size:20px;line-height:1;flex-shrink:0;}
+.ms-cbadge{display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:none;padding:0;cursor:pointer;font-family:inherit;}
+.ms-cbadge .mk{display:block;width:38px;height:34px;-webkit-mask:url(patches/mark.png) center/contain no-repeat;mask:url(patches/mark.png) center/contain no-repeat;filter:drop-shadow(0 0 5px rgba(200,167,105,.45));}
+.ms-cbadge .n{font-family:'Noto Serif JP',serif;font-size:10.5px;letter-spacing:2px;margin-top:1px;color:var(--gold);line-height:1;}
+.ms-strip{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #ece6d8;border-radius:12px;padding:10px 14px;margin:12px 0;cursor:pointer;}
+.ms-strip .mk{width:38px;height:34px;flex-shrink:0;-webkit-mask:url(patches/mark.png) center/contain no-repeat;mask:url(patches/mark.png) center/contain no-repeat;}
+.ms-strip .t{flex:1;min-width:0;}.ms-strip .t b{display:block;font-size:12.5px;color:var(--navy);}.ms-strip .t span{font-size:10.5px;color:var(--text-muted);}
+.ms-strip .go{color:var(--gold);font-size:20px;}
+.ms-pop-ov{display:none;position:fixed;inset:0;background:rgba(18,46,83,.55);z-index:400;align-items:center;justify-content:center;padding:24px;}
+.ms-pop-ov.open{display:flex;}
+.ms-pop{background:var(--navy);color:#F4F1E9;border-radius:18px;padding:26px 22px 22px;text-align:center;width:100%;max-width:330px;animation:consentSlideUp .3s ease;}
+.ms-pop .l{font-family:'Bebas Neue',sans-serif;letter-spacing:3px;font-size:12px;color:var(--gold);margin-top:10px;}
+.ms-pop .t{font-family:'Noto Serif JP',serif;font-size:21px;margin:6px 0 8px;}
+.ms-pop .s{font-size:12px;color:rgba(244,241,233,.78);line-height:1.8;}
+.ms-pop button{margin-top:16px;background:var(--gold);color:var(--navy);border:none;border-radius:999px;padding:10px 28px;font-weight:600;font-size:13px;cursor:pointer;font-family:inherit;}
+.ms-pop svg,.ms-pop .ms-pimg{width:110px;height:110px;}
 .milestone-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 16px;}
 .badge-item{
   background:#fff;border-radius:12px;border:1.5px solid var(--border);
@@ -837,9 +927,12 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
 
 <!-- TOPBAR -->
 <div class="topbar">
+  <div style="display:flex;align-items:center;gap:10px;">
+  <button class="back-btn" id="back-btn" onclick="goBack()" aria-label="戻る" style="display:none;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
   <div class="topbar-brand-wrap">
     <div class="topbar-brand">AMBIs</div>
     <div class="topbar-sub">JIU-JITSU ACADEMY · KUMAMOTO</div>
+  </div>
   </div>
   <button class="menu-btn" id="menu-btn" onclick="toggleDrawer()" style="position:relative;">
     <span></span><span></span><span></span>
@@ -859,7 +952,7 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
   <div class="nav-item" id="nav-news" onclick="showPage('news',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span>道場ニュース<span class="news-badge" id="news-badge"></span></div>
   <div class="nav-item" id="nav-msg" onclick="showPage('msg',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>道場長へメッセージ<span class="news-badge" id="msg-badge"></span></div>
   <div class="nav-item" id="nav-notes" onclick="showPage('notes',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg></span>練習ノート</div>
-  <div class="nav-item" id="nav-milestone" onclick="showPage('milestone',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg></span>マイルストーン</div>
+  <div class="nav-item" id="nav-milestone" onclick="showPage('milestone',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg></span>わたしの歩み</div>
   <div class="nav-item" id="nav-schedule" onclick="showPage('schedule',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>クラススケジュール</div>
   <div class="nav-item" id="nav-members" onclick="showPage('members',this)"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>メンバー一覧</div>
   <div class="nav-section-label">TOURNAMENT</div>
@@ -929,9 +1022,8 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
   <!-- ══ PAGE: MILESTONE ══ -->
   <div class="page" id="page-milestone">
     <div class="sec-card" style="margin-bottom:16px;">
-      <div class="sec-head">MILESTONES</div>
-      <div class="milestone-grid" id="milestone-grid"></div>
-      <div class="milestone-progress" id="milestone-progress"></div>
+      <div class="sec-head">MY JOURNEY</div>
+      <div id="ms-root"></div>
     </div>
   </div>
 
@@ -1246,7 +1338,7 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
       <div class="ob-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5l2.6-1.5M17.2 9l2.6-1.5"/><circle cx="12" cy="12" r="3"/></svg></div>
       <div class="ob-label">YOUR RECORD</div>
       <div class="ob-title">続けた分だけ、<br>記録が増えていく。</div>
-      <div class="ob-text">出席、マイルストーン、帯の歩み。<br>強さよりも、続けることの美しさを。</div>
+      <div class="ob-text">出席、練習ノート、わたしの歩み。<br>強さよりも、続けることの美しさを。</div>
     </div>
   </div>
   <div class="ob-dots"><span class="ob-dot active"></span><span class="ob-dot"></span><span class="ob-dot"></span></div>
@@ -1266,6 +1358,7 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
 </div>
 
 <!-- MATCH RECORD MODAL -->
+<div class="ms-pop-ov" id="ms-pop" onclick="if(event.target===this) closeMsPop()"><div class="ms-pop" id="ms-pop-body"></div></div>
 <div class="rm-overlay" id="note-overlay">
   <div class="rm-modal">
     <div class="rm-head">
@@ -1379,7 +1472,21 @@ function closeDrawer(){
 }
 
 // ── PAGE NAV ──
-function showPage(page,el){
+// ── 戻る（画面左上のボタン・スマホの「戻る」操作の両方に対応） ──
+let __curPage='card';
+function goBack(){ if(history.state&&history.state.ambisPage&&history.state.ambisPage!=='card') history.back(); else showPage('card',document.getElementById('nav-card')); }
+function closeOverlays(){ let closed=false; document.querySelectorAll('.rm-overlay.open,.ms-pop-ov.open').forEach(o=>{ o.classList.remove('open'); closed=true; }); const q=document.getElementById('qr-overlay'); if(q&&q.classList.contains('open')){ try{ closeQRModal(); }catch(e){ q.classList.remove('open'); } closed=true; } const d=document.getElementById('drawer'); if(d&&d.classList.contains('open')){ closeDrawer(); closed=true; } return closed; }
+window.addEventListener('popstate',e=>{
+  if(closeOverlays()){ history.pushState({ambisPage:__curPage},''); return; }
+  const pg=(e.state&&e.state.ambisPage)||'card';
+  showPage(pg,document.getElementById('nav-'+pg),true);
+});
+try{ history.replaceState({ambisPage:'card'},''); }catch(e){}
+function showPage(page,el,fromHistory){
+  if(!fromHistory && page!==__curPage){ try{ if(page==='card') history.pushState({ambisPage:'card'},''); else history.pushState({ambisPage:page},''); }catch(e){} }
+  __curPage=page;
+  const bb=document.getElementById('back-btn'); if(bb) bb.style.display=page==='card'?'none':'flex';
+  window.scrollTo(0,0);
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById('page-'+page).classList.add('active');
@@ -1563,7 +1670,7 @@ function initCard(){
     <div class="accent-line"></div>
     <div class="card-header">
       <div><div class="brand-name">AMBIs</div><div class="brand-sub-sm">JIU-JITSU ACADEMY · KUMAMOTO</div></div>
-      <div class="member-badge">MEMBER</div>
+      <div style="display:flex;align-items:center;gap:10px;">${msCardBadgeHTML()}<div class="member-badge">MEMBER</div></div>
     </div>
     <div class="card-body">
       <div class="avatar-wrap" onclick="triggerMemberPhotoUpload()" title="タップで写真を変更"><div class="avatar">${avatarHTML}</div><div class="avatar-edit-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div></div>
@@ -1604,8 +1711,9 @@ function initCard(){
     beltHTML=`<div class="sec-card"><div class="sec-head">BELT HISTORY</div>${rows}</div>`;
   }
 
-  const startStrip=myAtt.length?streakStripHTML(myAtt):myAtt.length===0?`<div class="start-strip"><div class="sst-mark">✦</div><div><div class="sst-title">最初の一歩は、ここから。</div><div class="sst-sub">はじめての練習から、あなたの記録が始まります。</div></div></div>`:'';
+  const startStrip=myAtt.length?msJourneyStripHTML(myAtt):myAtt.length===0?`<div class="start-strip"><div class="sst-mark">✦</div><div><div class="sst-title">最初の一歩は、ここから。</div><div class="sst-sub">はじめての練習から、あなたの記録が始まります。</div></div></div>`:'';
   content.innerHTML=msgAlertHTML()+newsAlertHTML()+schedAlertHTML()+noteNudgeHTML()+nextClassBannerHTML()+cardHTML+startStrip+beltHTML+buildCalendar(member.id,myAtt);
+  setTimeout(()=>{ try{ msCheckNew(); }catch(e){} },900);
   updateNewsBadge();
   setTimeout(maybeShowOnboarding,400);
   setTimeout(()=>{
@@ -2103,60 +2211,198 @@ async function deleteNote(){
   const act=document.querySelector('.page.active'); if(act&&act.id==='page-card') initCard();
 }
 function startStateHTML(title,sub){return `<div class="start-state"><div class="ss-line"></div><div class="ss-title">${title}</div><div class="ss-sub">${sub}</div></div>`;}
+// ── マイルストーン：ランク（AMBIsマークの色）＋ワッペン（本人だけが見られる） ──
+const MS_RANKS=[
+  {k:'kinari',n:'生成り',e:'KINARI',min:0,c:'#e9e2d0',msg:'はじめの結び'},
+  {k:'ai',n:'藍',e:'AI',min:200,c:'#4f74ad',msg:'結びを知る'},
+  {k:'dou',n:'銅',e:'DOU',min:600,c:'#b0703a',msg:'結びが固まる'},
+  {k:'gin',n:'銀',e:'GIN',min:1500,c:'#b9c1cc',msg:'結びが光る'},
+  {k:'kin',n:'金',e:'KIN',min:3000,c:'#C8A769',msg:'結びが輝く'},
+  {k:'nishiki',n:'錦',e:'NISHIKI',min:6000,c:'linear-gradient(135deg,#C8A769,#efe2bd 35%,#8fa9cf 65%,#C8A769)',msg:'人生に、柔術を。'},
+];
+// ワッペンの色（カテゴリごと）。base は、あとでAIで作った刺しゅうの土台画像に差し替えるための場所
+const MS_CATS={
+  practice:{n:'通う',e:'PRACTICE',d:'練習の回数',shape:'circle',bg:'#122E53',rim:'#C8A769',fg:'#F4F1E9'},
+  streak:{n:'続ける',e:'STREAK',d:'週連続・在籍',shape:'shield',bg:'#3a5a8c',rim:'#F4F1E9',fg:'#F4F1E9'},
+  notes:{n:'記す',e:'NOTES',d:'練習ノート',shape:'hex',bg:'#F4F1E9',rim:'#122E53',fg:'#122E53'},
+  belt:{n:'帯',e:'BELT',d:'ストライプ・昇格',shape:'rect',bg:'#C8A769',rim:'#122E53',fg:'#122E53'},
+  explore:{n:'ひろげる',e:'EXPLORE',d:'いろいろな挑戦',shape:'shield',bg:'#1f3d33',rim:'#C8A769',fg:'#F4F1E9'},
+};
+// 刺しゅうの土台画像（ChatGPTで作成→色ちがいに加工。カテゴリごと）
+const MS_PATCH_BASE={};
+// 達成したときのひとこと（ワッペンごと・ランクごと）
+const MS_MSG={
+  p1:'はじめの一歩。<br>マットに立った、その勇気から始まります。',
+  p5:'5回目のマット。<br>少しずつ、ここがあなたの場所になっていきます。',
+  p10:'10回、通いました。<br>続けることが、いちばんの才能です。',
+  p25:'25回の積み重ね。<br>体が、技を覚えはじめています。',
+  p50:'50回。<br>阿蘇の朝日のように、毎回が新しいはじまりです。',
+  p100:'百回の道のり。<br>熊本城の石垣のように、ひとつずつ積み上げてきた証です。',
+  p200:'200回。<br>あなたの歩みは、もう誰かの励みになっています。',
+  p300:'300回。<br>「人生に、柔術を。」を、あなたが体現しています。',
+  w2:'2週続けて。<br>いいリズムが、生まれています。',
+  w4:'ひと月続けて。<br>週末の柔術が、暮らしの一部になってきました。',
+  w8:'ふた月続けて。<br>砂時計の砂のように、時間が力に変わっています。',
+  w12:'季節をこえて。<br>続けてきたあなたを、太陽が照らしています。',
+  t3:'入会3か月。<br>桜のように、新しい自分が咲きはじめています。',
+  t6:'入会半年。<br>紅葉のように、深みが増してきました。',
+  t12:'一年の軌跡。<br>重ねた月日の分だけ、柔術はあなたの味方です。',
+  t24:'二年の歩み。<br>芽吹いた若木は、しっかりと根を張りました。',
+  n1:'最初のノート。<br>書くことで、学びはあなたのものになります。',
+  n10:'10日分のノート。<br>ページをめくれば、成長が見えてきます。',
+  n30:'30日分の学び。<br>言葉にした技は、体にも残ります。',
+  n100:'百の気づき。<br>このノートは、あなただけの教科書です。',
+  bblue:'青帯の日、おめでとうございます。<br>白帯で積み重ねた時間が、新しい色になりました。',
+  bpurple:'紫帯の日、おめでとうございます。<br>技に、あなたらしさが宿りはじめています。',
+  bbrown:'茶帯の日、おめでとうございます。<br>教わる人から、伝える人へ。',
+  bblack:'黒帯の日、おめでとうございます。<br>ここまでの道のりに、心からの敬意を。<br>そして、ここからがまた始まりです。',
+  cbeginner:'初心者クラス、ようこそ。<br>ここから、柔術のある暮らしが始まります。',
+  call:'オールレベルクラスへ。<br>いろいろな仲間と組むほど、柔術は広がります。',
+  cfree:'フリーマットへ。<br>自分のペースで動く時間も、立派な練習です。',
+  match:'はじめての試合、おつかれさまでした。<br>出ると決めたこと、それ自体がすばらしい挑戦です。'
+};
+const MS_STRIPE_MSG=['最初の1本。<br>積み重ねてきた練習が、かたちになりました。','2本目。<br>少しずつ、でも確かに進んでいます。','3本目。<br>動きに、迷いがなくなってきました。','4本目。<br>次の帯が、見えてきました。'];
+const MS_RANK_MSG={ai:'柔術の楽しさが、<br>少しずつわかってきた頃ですね。',dou:'続けてきた時間が、<br>確かな力になっています。',gin:'あなたの存在が、<br>道場を明るくしています。',kin:'長い道のりを、<br>歩んできた証です。',nishiki:'「人生に、柔術を。」<br>その言葉そのものの歩みに、心から敬意を。'};
+function msMsg(p){ if(MS_MSG[p.id]) return MS_MSG[p.id]; const m=String(p.id).match(/^s(?:bl|pu|br)?([1-4])$/); if(m) return MS_STRIPE_MSG[+m[1]-1]; return escapeHtml(p.cond)+'、達成しました。<br>強さよりも、続けることの美しさ。'; }
+function msMember(){ return myMember(); }
+function msData(){
+  const m=msMember(); if(!m) return null;
+  const att=attendance.filter(a=>a.memberId===m.id&&a.date).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+  const notes=myNotes().slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const noteDates=[...new Set(notes.map(n=>n.date))].sort();
+  // 週（月曜はじまり）ごとの出席 → 連続週の最長と、その達成日
+  const wk=d=>{ const p=d.split('-').map(Number); return weekKey(new Date(p[0],p[1]-1,p[2])); };
+  const weeks=[]; att.forEach(a=>{ const k=wk(a.date); if(!weeks.length||weeks[weeks.length-1].k!==k) weeks.push({k,date:a.date}); });
+  const streakAt={}; let run=0,prev=null;
+  weeks.forEach(w=>{ const p=w.k.split('-').map(Number); const t=new Date(p[0],p[1]-1,p[2]).getTime(); run=(prev!==null&&Math.round((t-prev)/86400000)===7)?run+1:1; prev=t; [2,4,8,12].forEach(n=>{ if(run>=n&&!streakAt[n]) streakAt[n]=w.date; }); });
+  let streakBonusWeeks=0; run=0; prev=null; weeks.forEach(w=>{ const p=w.k.split('-').map(Number); const t=new Date(p[0],p[1]-1,p[2]).getTime(); if(prev!==null&&Math.round((t-prev)/86400000)===7) streakBonusWeeks++; prev=t; });
+  const join=m.joindate||''; const addM=(d,n)=>{ if(!d) return ''; const p=d.split('-').map(Number); return localDateStr(new Date(p[0],p[1]-1+n,p[2])); };
+  const today=localDateStr();
+  const firstClass=k=>{ const a=att.find(x=>x.class===k); return a?a.date:''; };
+  const recs=getMyRecords().slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const P=[];
+  const add=(id,cat,label,name,cond,date,earned,cur,max,unit)=>P.push({id,cat,label,name,cond,date:date||'',earned:!!earned,cur:cur||0,max:max||0,unit:unit||''});
+  [[1,'はじめの一歩'],[5,'5回目のマット'],[10,'続ける習慣'],[25,'25回の積み重ね'],[50,'50回の証'],[100,'百回の道のり'],[200,'揺るがぬ歩み'],[300,'三百回の景色']].forEach(([n,nm])=>add('p'+n,'practice',String(n),nm,`練習${n}回`,att[n-1]&&att[n-1].date,att.length>=n,att.length,n,'回'));
+  [[2,'2週連続'],[4,'ひと月続けて'],[8,'ふた月続けて'],[12,'季節をこえて']].forEach(([n,nm])=>add('w'+n,'streak',n+'W',nm,`${n}週連続で練習`,streakAt[n],!!streakAt[n],weeklyStreak(att).streak,n,'週'));
+  [[3,'3M','在籍3か月'],[6,'6M','在籍半年'],[12,'1Y','一年の軌跡'],[24,'2Y','二年の歩み']].forEach(([n,l,nm])=>{ const d=addM(join,n); const mo=join?Math.max(0,Math.floor((new Date()-new Date(join))/(86400000*30.44))):0; add('t'+n,'streak',l,nm,`入会から${n>=12?(n/12)+'年':n+'か月'}`,d,!!d&&d<=today,mo,n,'か月'); });
+  [[1,'最初のノート'],[10,'10冊目のページ'],[30,'学びの記録'],[100,'百の気づき']].forEach(([n,nm])=>add('n'+n,'notes',String(n),nm,`練習ノート${n}日分`,noteDates[n-1],noteDates.length>=n,noteDates.length,n,'日分'));
+  const BELT_ORDER=['white','blue','purple','brown','black']; const bi=Math.max(0,BELT_ORDER.indexOf(m.belt||'white')); const stp=m.stripe||0;
+  // 帯：白帯のストライプ → 青帯への昇格 → 青帯のストライプ → … → 黒帯への昇格
+  const ROMAN=['Ⅰ','Ⅱ','Ⅲ','Ⅳ'];
+  // 管理アプリの昇格履歴から、ストライプ・昇格の達成日を出す（記念に残す）
+  let BH=[]; try{ BH=JSON.parse(localStorage.getItem('ambis_belt_history')||'[]').filter(h=>h&&h.memberId===m.id&&h.date).sort((a,b)=>String(a.date).localeCompare(String(b.date))); }catch(e){}
+  const bidx=k=>Math.max(0,BELT_ORDER.indexOf(k||'white'));
+  const stripeDate=(ci,n)=>{ const h=BH.find(h=>bidx(h.to)>ci||(bidx(h.to)===ci&&(h.stripe||0)>=n)); return h?h.date:''; };
+  const promoDate=ci=>{ const h=BH.find(h=>bidx(h.to)>=ci&&bidx(h.from)<ci); return h?h.date:''; };
+  [[0,'s','白帯'],[1,'sbl','青帯'],[2,'spu','紫帯'],[3,'sbr','茶帯']].forEach(([ci,pre,bn])=>{
+    if(ci>0){ const pid=['','bblue','bpurple','bbrown'][ci]; add(pid,'belt','◆',bn+'の日',bn+'に昇格',promoDate(ci),bi>=ci); }
+    ROMAN.forEach((l,i)=>add(pre+(i+1),'belt',l,`${bn}ストライプ${i+1}本目`,`${bn}のストライプ${i+1}本目`,stripeDate(ci,i+1),bi>ci||(bi===ci&&stp>=i+1)));
+  });
+  add('bblack','belt','◆','黒帯の日','黒帯に昇格',promoDate(4),bi>=4);
+  [['beginner','B','初心者クラス'],['all','A','オールレベル'],['free','F','フリーマット']].forEach(([k,l,nm])=>add('c'+k,'explore',l,nm,`${nm}に参加`,firstClass(k),!!firstClass(k)));
+  add('match','explore','★','はじめての試合','試合に出て、戦歴に記録',recs[0]&&recs[0].date,recs.length>0);
+  const earned=P.filter(x=>x.earned);
+  const pts=att.length*10+noteDates.length*5+streakBonusWeeks*5+earned.length*20;
+  let ri=0; MS_RANKS.forEach((r,i)=>{ if(pts>=r.min) ri=i; });
+  return {m,att,noteDates,P,earned,pts,rank:MS_RANKS[ri],next:MS_RANKS[ri+1]||null,ri,streakNow:weeklyStreak(att).streak};
+}
+const MS_PATCH_IMG=new Set(['p1','p5','p10','p25','p50','p100','p200','p300','w2','w4','w8','w12','t3','t6','t12','t24','n1','n10','n30','n100','s1','s2','s3','s4','sbl1','sbl2','sbl3','sbl4','spu1','spu2','spu3','spu4','sbr1','sbr2','sbr3','sbr4','bblue','bpurple','bbrown','bblack','cbeginner','call','cfree','match']);
+function msPatchSVG(p,size){
+  if(p.earned&&MS_PATCH_IMG.has(p.id)) return `<img class="ms-pimg" src="patches/${p.id}.webp" width="${size}" height="${size}" alt="" loading="lazy">`;
+  const c=MS_CATS[p.cat]; const id='g'+p.id;
+  if(!p.earned) return `<svg viewBox="0 0 100 100" width="${size}" height="${size}"><circle cx="50" cy="50" r="40" fill="#f2efe7" stroke="#d6ceb9" stroke-width="2" stroke-dasharray="4 4"/><text x="50" y="58" text-anchor="middle" font-size="24" fill="#c9c1ad" font-family="sans-serif">?</text></svg>`;
+  const base=MS_PATCH_BASE[p.cat];
+  let shape='',inner='';
+  if(c.shape==='circle'){ shape=`<circle cx="50" cy="50" r="44" fill="${c.bg}" stroke="${c.rim}" stroke-width="5"/>`; inner=`<circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1" stroke-dasharray="2 2"/>`; }
+  else if(c.shape==='shield'){ const d='M50 6 L90 20 L87 58 Q81 84 50 95 Q19 84 13 58 L10 20 Z'; shape=`<path d="${d}" fill="${c.bg}" stroke="${c.rim}" stroke-width="5" stroke-linejoin="round"/>`; inner=`<path d="${d}" transform="translate(50 51) scale(.86) translate(-50 -51)" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1" stroke-dasharray="2 2"/>`; }
+  else if(c.shape==='hex'){ const d='M50 6 L89 28 L89 72 L50 94 L11 72 L11 28 Z'; shape=`<path d="${d}" fill="${c.bg}" stroke="${c.rim}" stroke-width="5" stroke-linejoin="round"/>`; inner=`<path d="${d}" transform="translate(50 50) scale(.86) translate(-50 -50)" fill="none" stroke="rgba(18,46,83,.3)" stroke-width="1" stroke-dasharray="2 2"/>`; }
+  else { shape=`<rect x="8" y="18" width="84" height="64" rx="12" fill="${c.bg}" stroke="${c.rim}" stroke-width="5"/>`; inner=`<rect x="14" y="24" width="72" height="52" rx="8" fill="none" stroke="rgba(18,46,83,.3)" stroke-width="1" stroke-dasharray="2 2"/>`; }
+  const lbl=String(p.label); const fs=lbl.length>=3?24:lbl.length===2?28:32;
+  const body=base?`<image href="${base}" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet"/>`:`${shape}${inner}<rect width="100" height="100" fill="url(#${id})" opacity=".5"/>`;
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}"${base?'':' style="filter:drop-shadow(0 2px 2px rgba(0,0,0,.22))"'}><defs><pattern id="${id}" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 3L3 0" stroke="rgba(255,255,255,.08)" stroke-width=".8"/></pattern></defs>${body}<text x="50" y="${50+fs*0.36}" text-anchor="middle" font-family="'Bebas Neue',Impact,sans-serif" font-size="${fs}" fill="${p.cat==='notes'?'#122E53':'#E6D3A8'}" stroke="${p.cat==='notes'?'rgba(18,46,83,.35)':'rgba(0,0,0,.35)'}" stroke-width=".8" paint-order="stroke" letter-spacing="1">${escapeHtml(lbl)}</text></svg>`;
+}
+function msRankMark(r,size){ return `<div class="ms-mark" style="width:${size}px;height:${Math.round(size*.9)}px;background:${r.c}"></div>`; }
+let __msShowAll=false;
+function toggleMsAll(){ __msShowAll=!__msShowAll; renderMilestone(); }
 function renderMilestone(){
-  const grid=document.getElementById('milestone-grid');
-  const progress=document.getElementById('milestone-progress');
-  if(!grid||!progress) return;
-
-  const member=myMember();
-  if(!member){grid.innerHTML='<div class="empty-msg">会員情報がありません</div>';return;}
-
-  const myAtt=attendance.filter(a=>a.memberId===member.id);
-  const total=myAtt.length;
-  const now=new Date();
-  const joinDate=member.joindate?new Date(member.joindate):null;
-  const months=joinDate?Math.floor((now-joinDate)/(1000*60*60*24*30.44)):0;
-  const years=months/12;
-
-  const badges=[
-    {id:'week1',icon:'🤝',name:'最初の一週間',desc:'入会から1週間',earned:!!joinDate&&(now-joinDate)>=1000*60*60*24*7,progress:joinDate?Math.min(Math.floor((now-joinDate)/(1000*60*60*24)),7):0,max:7,unit:'日'},
-    {id:'att3',icon:'🌱',name:'はじめの一歩',desc:'累計3回出席',earned:total>=3,progress:Math.min(total,3),max:3,unit:'回'},
-    {id:'att10',icon:'🌿',name:'続ける習慣',desc:'累計10回出席',earned:total>=10,progress:Math.min(total,10),max:10,unit:'回'},
-    {id:'att50',icon:'🍃',name:'積み重ねの証',desc:'累計50回出席',earned:total>=50,progress:Math.min(total,50),max:50,unit:'回'},
-    {id:'att100',icon:'🪷',name:'百回の道のり',desc:'累計100回出席',earned:total>=100,progress:Math.min(total,100),max:100,unit:'回'},
-    {id:'att200',icon:'🌊',name:'揺るがぬ歩み',desc:'累計200回出席',earned:total>=200,progress:Math.min(total,200),max:200,unit:'回'},
-    {id:'year1',icon:'🥋',name:'一年の軌跡',desc:'在籍1年',earned:years>=1,progress:Math.min(months,12),max:12,unit:'ヶ月'},
-    {id:'year2',icon:'🌳',name:'二年の歩み',desc:'在籍2年',earned:years>=2,progress:Math.min(months,24),max:24,unit:'ヶ月'},
-    {id:'stripe1',icon:'✦',name:'最初のストライプ',desc:'初めてのストライプ',earned:(member.stripe||0)>=1,progress:Math.min(member.stripe||0,1),max:1,unit:'本'},
-    {id:'belt',icon:'◆',name:'帯が変わる日',desc:'初めての帯昇格',earned:member.belt!=='white',progress:member.belt!=='white'?1:0,max:1,unit:''},
-  ];
-
-  grid.innerHTML=badges.map(b=>`
-    <div class="badge-item ${b.earned?'earned':'locked'}">
-      <div class="badge-icon">${b.icon}</div>
-      <div class="badge-name">${b.name}</div>
-      <div class="badge-desc">${b.desc}</div>
-      ${b.earned
-        ?`<div class="badge-earned-label">✓ 達成</div>`
-        :`<div class="badge-locked-label">${b.progress}/${b.max}${b.unit}</div>`}
-    </div>`).join('');
-
-  // プログレスバー（未達成のもの）
-  const inProgress=badges.filter(b=>!b.earned&&b.progress>0);
-  if(inProgress.length){
-    progress.innerHTML=`<div class="mp-label">進行中</div>`+inProgress.map(b=>{
-      const pct=Math.round((b.progress/b.max)*100);
-      return `<div class="mp-row">
-        <div class="mp-name">${b.icon} ${b.name}</div>
-        <div class="mp-bar-wrap"><div class="mp-bar" style="width:${pct}%"></div></div>
-        <div class="mp-val">${b.progress}/${b.max}</div>
-      </div>`;
-    }).join('');
-  } else if(!badges.some(b=>b.earned)){
-    progress.innerHTML=startStateHTML('最初のマイルストーンは、<br>はじめての練習のあとに。','通うたびに、ここに"続けた証"が増えていきます。<br>あなたのペースで、ひとつずつ。');
-  } else {
-    progress.innerHTML='';
+  const root=document.getElementById('ms-root'); if(!root) return;
+  const D=msData(); if(!D){ root.innerHTML='<div class="empty-msg">会員情報がありません</div>'; return; }
+  const r=D.rank, nx=D.next;
+  const pct=nx?Math.round((D.pts-r.min)/(nx.min-r.min)*100):100;
+  // 次にもらえそうなワッペン（数で進むものから、達成に近い順に3つ）
+  const nextP=D.P.filter(p=>!p.earned&&p.max>0).sort((a,b)=>(b.cur/b.max)-(a.cur/a.max)||a.max-b.max).filter((p,i,arr)=>arr.findIndex(x=>x.cat===p.cat&&x.unit===p.unit)===i).slice(0,3);
+  let h=`<div class="ms-hero2"><div class="ms-lw"><i></i>LIFE WITH JIU-JITSU<i class="r"></i></div>
+    <div class="ms-mark2" style="background:${r.c}"></div>
+    <div class="ms-rk2">${r.n}</div><div class="ms-en2">RANK ${D.ri+1} · ${r.e}</div><div class="ms-msg2">${r.msg}</div>
+    <div class="ms-dv2"><i></i><b></b><i></i></div>
+    ${nx?`<div class="ms-nx2">次のランク <em>「${nx.n}」</em> まで、あと ${nx.min-D.pts}pt</div><div class="ms-bar2"><i style="width:${Math.max(2,Math.min(100,pct))}%"></i><b style="left:${Math.max(2,Math.min(100,pct))}%"></b></div><div class="ms-pt2"><span>${D.pts} pt</span><span>${nx.min} pt</span></div>`:`<div class="ms-nx2">いちばん上のランクです。これからも、あなたのペースで。</div><div class="ms-pt2" style="justify-content:center"><span>${D.pts} pt</span></div>`}
+    <div class="ms-tag2">人生に、柔術を。</div></div>
+  <div class="ms-h"><span>RANK</span><b>ランクの道のり</b><em>帯の色とは別のものです</em></div>
+  <div class="ms-ranks">${MS_RANKS.map((x,i)=>`<div class="ms-rk${i===D.ri?' cur':''}${i>D.ri?' lk':''}"><div class="mk" style="background:${x.c}"></div><div class="n">${x.n}</div><div class="p">${x.min}pt</div></div>`).join('')}</div>`;
+  if(nextP.length){
+    h+=`<div class="ms-h"><span>NEXT</span><b>次のワッペン</b></div><div class="ms-next">${nextP.map(p=>{ const w=Math.round(Math.min(1,p.cur/p.max)*100); return `<button class="ms-nx" onclick="openMsPatch('${p.id}')"><div class="ms-nx-p">${msPatchSVG({...p,earned:true},44)}</div><div class="ms-nx-t"><b>${escapeHtml(p.name)}</b><span>${escapeHtml(p.cond)}・あと${Math.max(0,p.max-p.cur)}${p.unit}</span><div class="ms-nx-bar"><i style="width:${w}%"></i></div></div></button>`; }).join('')}</div>`;
   }
+  const got=D.earned.slice().sort((a,b)=>String(b.date||'0').localeCompare(String(a.date||'0')));
+  h+=`<div class="ms-h"><span>PATCHES</span><b>ワッペン</b><em>${D.earned.length} / ${D.P.length}</em></div>`;
+  if(!__msShowAll){
+    h+=got.length?`<div class="ms-patches ms-got">${got.map(p=>`<button class="ms-pt" onclick="openMsPatch('${p.id}')">${msPatchSVG(p,64)}<div class="n">${escapeHtml(p.name)}</div></button>`).join('')}</div>`:`<div class="ms-empty">最初のワッペンは、はじめての練習のあとに。</div>`;
+    h+=`<button class="ms-all" onclick="toggleMsAll()">すべてのワッペンを見る（まだのもの ${D.P.length-D.earned.length}枚）</button>`;
+  } else {
+    Object.keys(MS_CATS).forEach(k=>{
+      const c=MS_CATS[k], L=D.P.filter(p=>p.cat===k);
+      h+=`<div class="ms-cat"><div class="ms-cat-h"><span>${c.e}</span><b>${c.n}</b><em>${c.d}・${L.filter(p=>p.earned).length}/${L.length}</em></div><div class="ms-patches">${L.map(p=>`<button class="ms-pt${p.earned?'':' off'}" onclick="openMsPatch('${p.id}')">${msPatchSVG(p,64)}<div class="n">${p.earned?escapeHtml(p.name):'？'}</div></button>`).join('')}</div></div>`;
+    });
+    h+=`<button class="ms-all" onclick="toggleMsAll()">もらったワッペンだけ表示</button>`;
+  }
+  h+=`<details class="ms-how"><summary>ポイントのため方</summary><div>練習1回 ＋10pt<br>練習ノート（1日分）＋5pt<br>前の週から続けて練習 ＋5pt<br>ワッペンを1枚もらう ＋20pt<br><span style="color:var(--text-muted)">ランクとワッペンは、あなただけが見られます。人と比べず、自分のペースで。</span></div></details><div style="height:14px"></div>`;
+  root.innerHTML=h;
+  msCheckNew(D);
+}
+function openMsPatch(id){
+  const D=msData(); if(!D) return; const p=D.P.find(x=>x.id===id); if(!p) return;
+  const c=MS_CATS[p.cat];
+  const dl=p.date?(()=>{const q=p.date.split('-').map(Number);return `${q[0]}.${q[1]}.${q[2]}`;})():'';
+  showMsPop(`${msPatchSVG(p,96)}<div class="l">${c.e}</div><div class="t">${p.earned?escapeHtml(p.name):'まだ見ぬワッペン'}</div><div class="s">${p.earned?`${msMsg(p)}<br><span style="color:#C8A769;font-size:11px;letter-spacing:1px">${escapeHtml(p.cond)}${dl?'・'+dl+' 達成':'・達成'}</span>`:`${escapeHtml(p.cond)}<br>いつか、あなたのペースで。`}</div><button onclick="closeMsPop()">とじる</button>`);
+}
+function showMsPop(html){ document.getElementById('ms-pop-body').innerHTML=html; document.getElementById('ms-pop').classList.add('open'); }
+function closeMsPop(){ document.getElementById('ms-pop').classList.remove('open'); setTimeout(()=>{ if(__msQueue.length) showMsPop(__msQueue.shift()); },250); }
+let __msQueue=[];
+// 新しく取ったワッペン・ランクアップを、1回だけお祝い（最初の1回は、今までの分を静かに記録するだけ）
+function msCheckNew(D){
+  D=D||msData(); if(!D) return;
+  const key='ambis_ms_seen_'+D.m.id; let seen=null;
+  try{ seen=JSON.parse(localStorage.getItem(key)||'null'); }catch(e){}
+  const now={p:D.earned.map(x=>x.id),r:D.rank.k};
+  if(!seen){ try{ localStorage.setItem(key,JSON.stringify(now)); }catch(e){} return; }
+  const newP=D.earned.filter(x=>!(seen.p||[]).includes(x.id));
+  const items=[];
+  newP.forEach(p=>{ const c=MS_CATS[p.cat]; items.push(`${msPatchSVG(p,96)}<div class="l">NEW PATCH</div><div class="t">${escapeHtml(p.name)}</div><div class="s">${msMsg(p)}</div><button onclick="closeMsPop()">ありがとう</button>`); });
+  if(seen.r!==D.rank.k && MS_RANKS.findIndex(x=>x.k===D.rank.k)>MS_RANKS.findIndex(x=>x.k===seen.r)){
+    items.push(`<div class="ms-mark" style="background:${D.rank.c};width:100px;height:90px"></div><div class="l">RANK UP</div><div class="t">${D.rank.n}　${D.rank.msg}</div><div class="s">ランクが「${D.rank.n}」になりました。<br>${MS_RANK_MSG[D.rank.k]||'積み重ねてきた時間が、かたちになりました。'}</div><button onclick="closeMsPop()">ありがとう</button>`);
+  }
+  try{ localStorage.setItem(key,JSON.stringify(now)); }catch(e){}
+  if(!items.length) return;
+  if(document.getElementById('ms-pop').classList.contains('open')){ __msQueue.push(...items); return; }
+  __msQueue=items.slice(1); showMsPop(items[0]);
+}
+// 会員カードの右上：ランクのマーク（タップで「わたしの歩み」へ）
+function msCardBadgeHTML(){
+  let D=null; try{ D=msData(); }catch(e){}
+  if(!D) return '';
+  return `<button class="ms-cbadge" onclick="showPage('milestone',document.getElementById('nav-milestone'))" title="わたしの歩み"><span class="mk" style="background:${D.rank.c}"></span><span class="n">${D.rank.n}</span></button>`;
+}
+// ホーム：「◯週連続」とランクを1つにまとめた帯（タップで「わたしの歩み」へ）
+function msJourneyStripHTML(myAtt){
+  let D=null; try{ D=msData(); }catch(e){}
+  const r=weeklyStreak(myAtt);
+  const title=r.streak>=1?`${r.streak}週連続で、通っています。`:`これまでに ${myAtt.length}回、練習しました。`;
+  const rank=D?(D.next?`ランク「${D.rank.n}」・次の「${D.next.n}」まで あと${D.next.min-D.pts}pt`:`ランク「${D.rank.n}」・人生に、柔術を。`):(r.thisWeek?'今週も来ました。この調子で、あなたのペースで。':'今週も来られたら、記録がつながります。');
+  return `<div class="start-strip streak-strip ms-jstrip" onclick="showPage('milestone',document.getElementById('nav-milestone'))">${D?`<div class="ms-jmark" style="background:${D.rank.c}"></div>`:`<div class="sst-mark" style="font-family:'Bebas Neue',sans-serif;font-size:18px;">${r.streak}</div>`}<div style="flex:1;min-width:0;"><div class="sst-title">${title}</div><div class="sst-sub">${rank}</div></div><span class="ms-jgo">›</span></div>`;
+}
+// ホーム：ランクとワッペンの小さな表示（いまは未使用）
+function msStripHTML(){
+  const D=msData(); if(!D||!D.att.length) return '';
+  return `<div class="ms-strip" onclick="showPage('milestone',document.getElementById('nav-milestone'))"><div class="mk" style="background:${D.rank.c}"></div><div class="t"><b>ランク「${D.rank.n}」・ワッペン ${D.earned.length}/${D.P.length}</b><span>${D.next?`次の「${D.next.n}」まで あと${D.next.min-D.pts}pt`:'人生に、柔術を。'}</span></div><span class="go">›</span></div>`;
 }
 
 // ── SCHEDULE ──
