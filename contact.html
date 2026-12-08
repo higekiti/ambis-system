@@ -142,11 +142,13 @@ footer a{color:var(--navy)}
       var res=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});
       var j=await res.json();
       if(j.success){ f.style.display='none'; document.querySelector('.alt').style.display='none'; document.getElementById('done').style.display='block';
-        try{ if(typeof gtag==='function') gtag('event','contact_submit',{topic:tp.value}); }catch(_){}
+        try{ if(typeof gtag==='function') gtag('event','contact_submit',{topic:tp.value}); gtag('event','form_submit',{form_location:'contact',topic:tp.value}); }catch(_){}
       } else throw 0;
     }catch(_){ b.disabled=false; b.textContent='送信する'; alert('送信できませんでした。お手数ですが、LINEかお電話でご連絡ください。'); }
   });
 })();
 </script>
+<!-- 計測：LINEボタン・電話タップ（全ページ共通・GA4） -->
+<script src="ga-events.js" defer></script>
 </body>
 </html>
