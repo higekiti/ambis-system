@@ -23,13 +23,21 @@
     <meta name="twitter:description" content="熊本・水前寺の、大人のためのブラジリアン柔術道場。土日のクラスで無理なく、駅近で車なしでも通えます。少人数で、はじめての方にも一人ひとりに目が届きます。無料体験受付中。">
     <meta name="twitter:image" content="https://ambis-jj.com/ogp.png">
     <!-- Schema.org 構造化データ -->
+    <!-- 構造化データ（2026-12-08更新）。年末年始の休み specialOpeningHoursSpecification は1/4以降に外す -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": ["LocalBusiness", "SportsActivityLocation"],
+      "@type": [
+        "LocalBusiness",
+        "SportsActivityLocation"
+      ],
+      "@id": "https://ambis-jj.com/#dojo",
       "name": "AMBIs Jiu-Jitsu Academy",
-      "alternateName": "アンビス柔術アカデミー",
-      "description": "熊本市中央区水前寺にある大人のブラジリアン柔術道場。初心者大歓迎。年齢・職業を超えてつながれる場所。2026年11月22日オープン。",
+      "alternateName": [
+        "アンビス柔術アカデミー",
+        "AMBIs（アンビス）"
+      ],
+      "description": "熊本市中央区水前寺にある大人のブラジリアン柔術道場。初心者大歓迎。土日クラス中心・少人数制で、バス停から徒歩1分、市電・JRの駅からも近く車なしで通えます。2026年11月22日オープン。",
       "url": "https://ambis-jj.com/",
       "email": "ambis.bjj@gmail.com",
       "telephone": "070-8597-8887",
@@ -41,33 +49,113 @@
         "postalCode": "862-0950",
         "addressCountry": "JP"
       },
-      "priceRange": "¥¥",
-      "sport": "Brazilian Jiu-Jitsu",
-      "sameAs": ["https://lin.ee/67nT6Qw2", "https://www.instagram.com/ambis_bjj/"],
-      "image": "https://ambis-jj.com/ogp.png",
       "geo": {
         "@type": "GeoCoordinates",
         "latitude": 32.794106,
         "longitude": 130.727905
       },
+      "areaServed": {
+        "@type": "City",
+        "name": "熊本市"
+      },
+      "priceRange": "¥¥",
+      "sport": "Brazilian Jiu-Jitsu",
+      "image": "https://ambis-jj.com/ogp.png",
+      "foundingDate": "2026-11-22",
+      "founder": {
+        "@type": "Person",
+        "name": "志水 抄太",
+        "jobTitle": "代表・ヘッドインストラクター",
+        "url": "https://ambis-jj.com/instructor.html"
+      },
+      "sameAs": [
+        "https://lin.ee/67nT6Qw2",
+        "https://www.instagram.com/ambis_bjj/",
+        "https://www.threads.com/@ambis_bjj",
+        "https://x.com/ambis_bjj",
+        "https://www.tiktok.com/@ambis.jiujitsu.ac",
+        "https://share.google/Wr7nGPTa0qzjeizcL"
+      ],
       "openingHoursSpecification": [
         {
           "@type": "OpeningHoursSpecification",
-          "dayOfWeek": ["Monday", "Thursday", "Friday"],
+          "dayOfWeek": [
+            "Monday",
+            "Thursday",
+            "Friday"
+          ],
           "opens": "10:00",
           "closes": "11:30"
         },
         {
           "@type": "OpeningHoursSpecification",
-          "dayOfWeek": ["Saturday"],
+          "dayOfWeek": [
+            "Saturday"
+          ],
           "opens": "09:30",
           "closes": "21:00"
         },
         {
           "@type": "OpeningHoursSpecification",
-          "dayOfWeek": ["Sunday"],
+          "dayOfWeek": [
+            "Sunday"
+          ],
           "opens": "09:30",
           "closes": "16:00"
+        }
+      ],
+      "specialOpeningHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "validFrom": "2026-12-31",
+          "validThrough": "2027-01-03",
+          "opens": "00:00",
+          "closes": "00:00"
+        }
+      ],
+      "makesOffer": [
+        {
+          "@type": "Offer",
+          "name": "無料体験",
+          "price": "0",
+          "priceCurrency": "JPY",
+          "description": "道着・帯は無料で貸し出し。手ぶらで参加できます。"
+        },
+        {
+          "@type": "Offer",
+          "name": "基本会員（土日の全クラス）",
+          "priceCurrency": "JPY",
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "price": "8800",
+            "priceCurrency": "JPY",
+            "unitText": "月",
+            "valueAddedTaxIncluded": true
+          }
+        },
+        {
+          "@type": "Offer",
+          "name": "ビジター参加",
+          "priceCurrency": "JPY",
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "price": "3300",
+            "priceCurrency": "JPY",
+            "unitText": "回",
+            "valueAddedTaxIncluded": true
+          }
+        },
+        {
+          "@type": "Offer",
+          "name": "プライベートレッスン",
+          "priceCurrency": "JPY",
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "price": "11000",
+            "priceCurrency": "JPY",
+            "unitText": "時間",
+            "valueAddedTaxIncluded": true
+          }
         }
       ]
     }
