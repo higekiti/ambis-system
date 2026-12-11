@@ -49,3 +49,7 @@
 @keyframes acUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes acSheet{from{transform:translateY(100%)}to{transform:none}}
 @keyframes acFade{from{opacity:0}to{opacity:1}}
+/* スマホのメニューを開いているときは、チャットのボタンをロゴだけの丸にする（メニューの文字と重ならないように） */
+body:has(.nav-mobile.open) .ac-launch{padding:6px;gap:0;border-radius:50%}
+body:has(.nav-mobile.open) .ac-launch>span:not(.ac-mark){display:none}
+body:has(.nav-mobile.open) .ac-bubble{display:none}
