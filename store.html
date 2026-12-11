@@ -162,6 +162,8 @@
         .cart-more { display: inline-block; margin-top: 10px; font-size: 13px; color: var(--gold-text); text-decoration: underline; text-underline-offset: 2px; }
         .cartbar { position: fixed; left: 50%; bottom: 16px; transform: translate(-50%, 120px); background: var(--navy); color: var(--cream); padding: 13px 22px; font-size: 14px; letter-spacing: 0.04em; box-shadow: 0 6px 24px rgba(11,30,56,0.3); z-index: 90; white-space: nowrap; transition: transform .35s ease; }
         .cartbar b { color: var(--gold); font-size: 16px; }
+        /* スマホでは、右下のチャットのボタンと重ならないよう、その上に出す */
+        @media (max-width: 768px) { .cartbar { bottom: 76px; font-size: 13px; padding: 12px 16px; } }
         .cartbar.show { transform: translate(-50%, 0); }
         .member-note { text-align: center; font-size: 13px; color: var(--text-muted); margin-top: 32px; }
 
@@ -210,6 +212,10 @@
         .done { display: none; background: var(--white); padding: 48px 28px; text-align: center; border: 1px solid rgba(18,46,83,0.08); }
         .done h3 { font-size: 20px; color: var(--navy); margin-bottom: 12px; }
         .done p { font-size: 14px; color: var(--text-muted); }
+        .receipt { text-align: left; margin: 24px auto 8px; max-width: 460px; border: 1px solid #e6e0d4; background: var(--cream); padding: 16px 18px; font-size: 13.5px; color: var(--navy); line-height: 1.8; }
+        .receipt .r-h { font-size: 11px; letter-spacing: 0.16em; color: var(--gold-text); font-weight: 700; margin-bottom: 6px; }
+        .receipt .r-total { border-top: 1px solid #e6e0d4; margin-top: 8px; padding-top: 8px; font-weight: 700; }
+        .receipt .r-meta { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
         .alt { text-align: center; margin-top: 28px; font-size: 13.5px; color: var(--text-muted); }
         .alt-btns { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
         .btn-line { display: inline-flex; align-items: center; gap: 8px; background: #06C755; color: #fff; padding: 12px 24px; font-size: 13.5px; font-weight: 700; border-radius: 3px; }
@@ -257,7 +263,7 @@
     <div class="container">
         <span class="sec-label">ORIGIN 1.0</span>
         <h2 class="sec-title">道着と帯</h2>
-        <p class="sec-lead">AMBIsの最初のコレクション。価格はすべて税込です。</p>
+        <p class="sec-lead">AMBIsの最初のコレクション。価格はすべて税込です。会員の方は会員価格があります。</p>
         <div class="grid-2">
             <article class="card card-big">
                 <div class="card-img ph"><!-- 道着の写真は撮り直し中。届いたら goods-gi.jpg ＋ 小さい写真の列に戻す --><img src="logo-white.svg" alt=""><span>写真準備中</span></div>
@@ -303,7 +309,11 @@
         <p class="sec-lead">練習の道具から、毎日に寄り添う小物まで。</p>
         <div class="grid">
             <article class="card">
-                <div class="card-img"><img src="files/goods-coaster.jpg" alt="AMBIs オリジナルコースター" loading="lazy" width="800" height="800"></div>
+                <div class="card-img gal"><img src="files/goods-coaster.jpg" alt="AMBIs オリジナルコースター" loading="lazy" width="800" height="800" id="coaster-main"></div>
+                <div class="thumbs" data-for="coaster-main" data-name="AMBIs オリジナルコースター ">
+                    <button type="button" class="on" data-src="files/goods-coaster.jpg" data-alt="斜めから"><img src="files/goods-coaster.jpg" alt="斜めから" loading="lazy"></button>
+                    <button type="button" data-src="files/goods-coaster-size.jpg" data-alt="大きさ（直径 約9cm）"><img src="files/goods-coaster-size.jpg" alt="大きさ" loading="lazy"></button>
+                </div>
                 <div class="card-body">
                     <p class="card-cat">HOME</p>
                     <h3 class="card-name">AMBIs ORIGINAL COASTER</h3>
@@ -314,7 +324,11 @@
                 </div>
             </article>
             <article class="card">
-                <div class="card-img"><img src="files/goods-keyholder.jpg" alt="AMBIs オリジナルキーホルダー" loading="lazy" width="800" height="800"></div>
+                <div class="card-img gal"><img src="files/goods-keyholder.jpg" alt="AMBIs オリジナルキーホルダー" loading="lazy" width="800" height="800" id="keyholder-main"></div>
+                <div class="thumbs" data-for="keyholder-main" data-name="AMBIs オリジナルキーホルダー ">
+                    <button type="button" class="on" data-src="files/goods-keyholder.jpg" data-alt="表と裏"><img src="files/goods-keyholder.jpg" alt="表と裏" loading="lazy"></button>
+                    <button type="button" data-src="files/goods-keyholder-size.jpg" data-alt="大きさ（長さ 約13cm）"><img src="files/goods-keyholder-size.jpg" alt="大きさ" loading="lazy"></button>
+                </div>
                 <div class="card-body">
                     <p class="card-cat">ACCESSORIES</p>
                     <h3 class="card-name">AMBIs ORIGINAL KEY HOLDER</h3>
@@ -325,7 +339,11 @@
                 </div>
             </article>
             <article class="card">
-                <div class="card-img"><img src="files/goods-towel.jpg" alt="AMBIs フェイスタオル" loading="lazy" width="800" height="800"></div>
+                <div class="card-img gal"><img src="files/goods-towel.jpg" alt="AMBIs フェイスタオル" loading="lazy" width="800" height="800" id="towel-main"></div>
+                <div class="thumbs" data-for="towel-main" data-name="AMBIs フェイスタオル ">
+                    <button type="button" class="on" data-src="files/goods-towel.jpg" data-alt="タオル"><img src="files/goods-towel.jpg" alt="タオル" loading="lazy"></button>
+                    <button type="button" data-src="files/goods-towel-bag.jpg" data-alt="ロゴ入りの袋"><img src="files/goods-towel-bag.jpg" alt="ロゴ入りの袋" loading="lazy"></button>
+                </div>
                 <div class="card-body">
                     <p class="card-cat">TRAINING</p>
                     <h3 class="card-name">AMBIs FACE TOWEL</h3>
@@ -347,7 +365,11 @@
                 </div>
             </article>
             <article class="card">
-                <div class="card-img"><img src="files/goods-tape-single.jpg" alt="AMBIs フィンガーテープ 単品" loading="lazy" width="800" height="800"></div>
+                <div class="card-img gal"><img src="files/goods-tape-single.jpg" alt="AMBIs フィンガーテープ 単品" loading="lazy" width="800" height="800" id="tape1-main"></div>
+                <div class="thumbs" data-for="tape1-main" data-name="AMBIs フィンガーテープ 単品 ">
+                    <button type="button" class="on" data-src="files/goods-tape-single.jpg" data-alt="黒・白・ピンク"><img src="files/goods-tape-single.jpg" alt="黒・白・ピンク" loading="lazy"></button>
+                    <button type="button" data-src="files/goods-tape-single-many.jpg" data-alt="並べたところ"><img src="files/goods-tape-single-many.jpg" alt="並べたところ" loading="lazy"></button>
+                </div>
                 <div class="card-body">
                     <p class="card-cat">TRAINING</p>
                     <h3 class="card-name">AMBIs FINGER TAPE</h3>
@@ -358,7 +380,7 @@
                 </div>
             </article>
         </div>
-        <p class="member-note">会員の方は、注文フォームに会員番号を入れると会員価格になります。</p>
+        <p class="member-note">道着・帯は、会員の方は注文フォームに会員番号を入れると会員価格になります。</p>
     </div>
 </section>
 
@@ -433,7 +455,7 @@
                 <a href="#items" class="cart-more">＋ ほかの商品も見る</a>
             </div>
 
-            <div class="total">合計の目安<b id="total">¥0</b><span>一般価格での目安です。会員価格・在庫は、ご連絡のときにご案内します。</span></div>
+            <div class="total">合計の目安<b id="total">¥0</b><span>一般価格での目安です。道着・帯の会員価格と在庫は、ご連絡のときにご案内します。</span></div>
 
             <div class="field">
                 <label for="nm">お名前<span class="req">必須</span></label>
@@ -452,7 +474,7 @@
             <div class="field">
                 <label for="mb">会員番号<span class="opt">会員の方のみ</span></label>
                 <input type="text" id="mb" name="会員番号" placeholder="会員アプリの会員番号">
-                <p class="hint">入れると、会員価格になります。受け取りのときに道場で確認します。</p>
+                <p class="hint">道着・帯は、入れると会員価格になります。受け取りのときに道場で確認します。</p>
             </div>
             <div class="field">
                 <span class="field-title">受け取り<span class="req">必須</span></span>
@@ -472,7 +494,10 @@
 
         <div class="done" id="done">
             <h3>ご注文ありがとうございます</h3>
-            <p>在庫を確認して、ご連絡します。<br>しばらくお待ちください。</p>
+            <p>ご注文を受け付けました。在庫を確認して、<br>1〜2日以内に ambis.bjj@gmail.com からご連絡します。</p>
+            <div class="receipt" id="receipt"></div>
+            <p class="small">この画面を保存（スクリーンショット）しておくと安心です。<br>受け取りとお支払いは道場です。道着・帯の会員価格は、ご連絡のときにご案内します。</p>
+            <p class="small">ご連絡が届かないときは、迷惑メールのフォルダもご確認ください。<br>お急ぎのときは、LINE・インスタのDMからどうぞ。</p>
         </div>
 
         <div class="alt">
@@ -603,7 +628,10 @@
 
     // 画面の下の「注文リスト」バー（注文フォームが見えているときは隠す）
     var bar = document.getElementById('cartbar'), formVisible = false;
-    function updateBar(){ bar.classList.toggle('show', cart.length > 0 && !formVisible); }
+    function updateBar(){
+        var on = cart.length > 0 && !formVisible;
+        bar.classList.toggle('show', on);
+    }
     if ('IntersectionObserver' in window) {
         new IntersectionObserver(function(es){ formVisible = es[0].isIntersecting; updateBar(); }, {threshold: 0.05}).observe(document.getElementById('order'));
     }
@@ -652,6 +680,12 @@
             var res = await fetch('https://api.web3forms.com/submit', {method:'POST', headers:{'Content-Type':'application/json', Accept:'application/json'}, body:JSON.stringify(data)});
             var j = await res.json();
             if (j.success) {
+                var rr = calc(), now = new Date(), esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+                var pick = f.querySelector('input[name="受け取り"]:checked');
+                document.getElementById('receipt').innerHTML = '<p class="r-h">ご注文の控え</p>'
+                    + rr.lines.map(function(l){ return '<div>' + esc(l) + '</div>'; }).join('')
+                    + '<div class="r-total">合計の目安　' + yen(rr.total) + '（一般価格）</div>'
+                    + '<div class="r-meta">お名前：' + esc(f.nm.value.trim()) + '　／　受け取り：' + esc(pick ? pick.value : '') + '<br>送信日時：' + now.getFullYear() + '/' + (now.getMonth()+1) + '/' + now.getDate() + ' ' + ('0'+now.getHours()).slice(-2) + ':' + ('0'+now.getMinutes()).slice(-2) + '</div>';
                 f.style.display = 'none'; document.querySelector('.alt').style.display = 'none'; document.getElementById('done').style.display = 'block';
                 cart = []; bar.classList.remove('show');
                 document.getElementById('order').scrollIntoView({behavior:'smooth'});
@@ -661,6 +695,10 @@
     });
 })();
 </script>
+<!-- HP接客チャット（中身は chat-data.js） -->
+<link rel="stylesheet" href="chat-widget.css">
+<script src="chat-data.js"></script>
+<script src="chat-widget.js" defer></script>
 <!-- 計測：LINEボタン・電話タップ（全ページ共通・GA4） -->
 <script src="ga-events.js" defer></script>
 </body>
