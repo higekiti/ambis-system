@@ -115,7 +115,8 @@
         .card-desc { font-size: 13px; color: var(--text-body); line-height: 1.8; }
         .card-color { font-size: 12.5px; color: var(--navy); margin-top: 8px; font-weight: 500; }
         .size-link { color: var(--gold-text); text-decoration: underline; text-underline-offset: 2px; font-weight: 400; margin-left: 4px; }
-        .size-dlg { margin: auto; max-height: 90vh; overflow-y: auto; border: none; padding: 36px 28px 28px; max-width: 560px; width: calc(100% - 32px); background: var(--cream); color: var(--text-body); box-shadow: 0 20px 60px rgba(11,30,56,0.35); position: relative; }
+        .size-dlg { margin: auto; max-height: 90vh; overflow-y: auto; border: none; padding: 36px 28px 28px; max-width: 560px; width: calc(100% - 32px); background: var(--cream); color: var(--text-body); box-shadow: 0 20px 60px rgba(11,30,56,0.35); position: fixed; inset: 0; height: fit-content; z-index: 1000; }
+        .size-dlg:not([open]) { display: none; }
         .size-dlg::backdrop { background: rgba(11,30,56,0.55); }
         .size-close { position: absolute; top: 8px; right: 12px; background: none; border: none; font-size: 26px; color: var(--navy); cursor: pointer; line-height: 1; padding: 6px; }
         .size-ok { display: block; margin: 20px auto 0; padding: 10px 40px; background: var(--navy); color: var(--cream); border: none; font-family: inherit; font-size: 14px; letter-spacing: 0.1em; cursor: pointer; }
@@ -642,15 +643,19 @@
     var dlg = document.getElementById('size');
     document.querySelectorAll('[data-size]').forEach(function(a){
         a.addEventListener('click', function(e){
-            if (dlg && typeof dlg.showModal === 'function') { e.preventDefault(); dlg.showModal(); }
+            if (!dlg) return;
+            e.preventDefault();
+            try { if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', ''); }
+            catch (_) { dlg.setAttribute('open', ''); }
             try { if (typeof gtag === 'function') gtag('event', 'store_size_guide'); } catch(_){}
         });
     });
     if (dlg) {
-        dlg.querySelectorAll('.size-close, .size-ok').forEach(function(b){ b.addEventListener('click', function(){ dlg.close(); }); });
+        var closeDlg = function(){ if (typeof dlg.close === 'function' && dlg.open) dlg.close(); dlg.removeAttribute('open'); };
+        dlg.querySelectorAll('.size-close, .size-ok').forEach(function(b){ b.addEventListener('click', closeDlg); });
         dlg.addEventListener('click', function(e){  // 外側（暗いところ）を押しても閉じる
             if (e.target !== dlg) return; var r = dlg.getBoundingClientRect();
-            if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close();
+            if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeDlg();
         });
     }
 
