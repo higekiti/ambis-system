@@ -398,6 +398,15 @@ textarea{resize:vertical;min-height:60px;}
 .bar{background:var(--navy);border-radius:3px 3px 0 0;width:100%;transition:height .3s;min-height:2px;}
 .bar-label{font-size:9px;color:var(--text-muted);}
 .bar-val{font-family:'Bebas Neue',sans-serif;font-size:13px;color:var(--text-primary);}
+.sl-chart{display:flex;gap:8px;align-items:flex-end;height:200px;}
+.sl-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;min-width:0;}
+.sl-stack{width:100%;max-width:46px;display:flex;flex-direction:column-reverse;border-radius:3px 3px 0 0;overflow:hidden;}
+.sl-stack div{width:100%;}
+.sl-val{font-family:'Bebas Neue',sans-serif;font-size:12px;color:var(--text-primary);white-space:nowrap;}
+.sl-lb{font-size:9.5px;color:var(--text-muted);white-space:nowrap;}
+.sl-col.cur .sl-lb{color:var(--navy);font-weight:600;}
+.sl-dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px;}
+@media (max-width:480px){.sl-chart{gap:3px;}.sl-val{font-size:9px;}.sl-lb{font-size:8px;}}
 
 /* EMPTY */
 .empty-state{text-align:center;padding:48px 20px;color:var(--text-muted);}
@@ -509,6 +518,7 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
     <div class="nav-label">OTHER</div>
     <div class="nav-item" onclick="showPage('tournament',this);closeSidebar()"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M5 4H3v2a4 4 0 0 0 4 4"/><path d="M19 4h2v2a4 4 0 0 1-4 4"/></svg></span>注目大会管理</div>
     <div class="nav-item" onclick="showPage('payment',this);closeSidebar()"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 7v10"/><path d="M8 11h8"/><path d="M8 15h8"/></svg></span>支払い管理</div>
+    <div class="nav-item" onclick="showPage('sales',this);closeSidebar()"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/></svg></span>売上グラフ</div>
     <div class="nav-item" onclick="showPage('inventory',this);closeSidebar()"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span>道着・帯の在庫</div>
   </nav>
   <div class="sidebar-footer">
@@ -667,6 +677,8 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
         <div class="stat-card"><div class="label">この月に受け取る予定</div><div class="value" id="pay-expected">0</div><div class="sub">円</div></div>
         <div class="stat-card gold"><div class="label">サブスクMRR</div><div class="value" id="pay-mrr">0</div><div class="sub">円/月</div></div>
         <div class="stat-card"><div class="label">支払い遅延・要対応</div><div class="value" id="pay-attention">0</div><div class="sub">件</div></div>
+        <div class="stat-card"><div class="label">その他の受け取り</div><div class="value" id="pay-other-income">0</div><div class="sub" id="pay-other-sub">円（ビジター・プライベート・レンタル）</div></div>
+        <div class="stat-card gold"><div class="label">この月の合計</div><div class="value" id="pay-total-income">0</div><div class="sub">円（会費・入会金＋その他。受け取り済み）</div></div>
       </div>
 
       <div class="section-header" style="flex-wrap:wrap;gap:8px;">
@@ -702,6 +714,28 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
         <tbody id="pay-other-tbody"></tbody></table>
         <div class="empty-state" id="empty-pay-other" style="display:none;"><p>この月のプライベートレッスン・ビジター・レンタルはありません</p></div>
       </div>
+    </div>
+
+    <!-- ══ PAGE: SALES ══ -->
+    <div class="page" id="page-sales">
+      <div class="stats-row">
+        <div class="stat-card gold"><div class="label">今月</div><div class="value" id="sl-this">0</div><div class="sub" id="sl-this-sub">円</div></div>
+        <div class="stat-card"><div class="label">先月</div><div class="value" id="sl-last">0</div><div class="sub">円</div></div>
+        <div class="stat-card"><div class="label">12か月の合計</div><div class="value" id="sl-sum">0</div><div class="sub">円</div></div>
+        <div class="stat-card"><div class="label">月の平均</div><div class="value" id="sl-avg">0</div><div class="sub" id="sl-avg-sub">円（売上があった月）</div></div>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-title" style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;">月別の売上（受け取った月で集計）
+          <span id="sl-legend" style="display:flex;gap:10px;flex-wrap:wrap;font-size:10.5px;font-weight:400;color:var(--text-secondary);"></span>
+          <span style="margin-left:auto;display:flex;gap:6px;"><button class="btn btn-ghost btn-sm" onclick="moveSalesEnd(-12)">◀ 前の12か月</button><button class="btn btn-ghost btn-sm" onclick="moveSalesEnd(0)">最新</button><button class="btn btn-ghost btn-sm" onclick="moveSalesEnd(12)">次の12か月 ▶</button></span>
+        </div>
+        <div id="sl-chart" class="sl-chart"></div>
+      </div>
+      <div class="table-wrap">
+        <table><thead><tr><th>月</th><th>会費・入会金</th><th>ビジター</th><th>プライベート</th><th>レンタルスペース</th><th>その他</th><th>合計</th></tr></thead>
+        <tbody id="sl-tbody"></tbody></table>
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:10px;line-height:1.7;">※ 会計用Excelと同じ数字です（受け取り済みのものだけ。未払い・予定は入りません）。<br>※ 道着・帯・タオルなどグッズの販売は、これまでどおり「AMBIsグッズ販売管理.xlsx」とSquareで確認してください（ここには入りません）。<br>※ 「その他」は、特典の道着・帯の期間中の退会で受け取った代金です。</div>
     </div>
 
     <!-- ══ PAGE: MESSAGES ══ -->
@@ -1940,7 +1974,7 @@ function showPage(page, el) {
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById('page-'+page).classList.add('active');
   if(el) el.classList.add('active');
-  const titles={messages:'会員からのメッセージ',inventory:'道着・帯の在庫',members:'会員管理',attendance:'出席記録',belt:'昇格履歴',dormant:'休眠アラート',coaching:'コーチングノート',birthday:'誕生日管理',news:'道場ニュース',schedule:'練習カレンダー管理',rental:'レンタル管理',trial:'体験・ビジター管理',private:'プライベートレッスン',tournament:'注目大会管理',payment:'支払い管理',analytics:'出席分析'};
+  const titles={messages:'会員からのメッセージ',inventory:'道着・帯の在庫',members:'会員管理',attendance:'出席記録',belt:'昇格履歴',dormant:'休眠アラート',coaching:'コーチングノート',birthday:'誕生日管理',news:'道場ニュース',schedule:'練習カレンダー管理',rental:'レンタル管理',trial:'体験・ビジター管理',private:'プライベートレッスン',tournament:'注目大会管理',payment:'支払い管理',sales:'売上グラフ',analytics:'出席分析'};
   document.getElementById('page-title').textContent = titles[page]||'';
 
   const actionsEl = document.getElementById('topbar-actions');
@@ -1990,6 +2024,9 @@ function showPage(page, el) {
   } else if(page==='payment'){
     actionsEl.innerHTML='';
     renderPayment();
+  } else if(page==='sales'){
+    actionsEl.innerHTML='';
+    renderSales();
   } else if(page === 'analytics'){
     actionsEl.innerHTML = '';
     renderAnalytics();
@@ -2834,6 +2871,51 @@ function renderPayment(){
     </tr>`;
   }).join('');
   renderPayOther(ym);
+  // その他の受け取り・この月の合計（会計用Excelと同じ、この月に受け取ったもの）
+  const sb=salesBreakdown(ym);
+  const other=sb.visitor+sb.pl+sb.rental;
+  document.getElementById('pay-other-income').textContent=other.toLocaleString();
+  const parts=[['ビジター',sb.visitor],['プライベート',sb.pl],['レンタル',sb.rental]].filter(x=>x[1]>0).map(x=>`${x[0]} ¥${x[1].toLocaleString()}`);
+  const pend=otherIncomeItems(ym).filter(it=>!it.paid&&String(it.date).slice(0,7)===ym).reduce((a,it)=>a+it.amount,0);
+  document.getElementById('pay-other-sub').textContent=(parts.length?'円（'+parts.join('・')+'）':'円（ビジター・プライベート・レンタル）')+(pend?`　未払い ¥${pend.toLocaleString()}`:'');
+  document.getElementById('pay-total-income').textContent=(income+other).toLocaleString();
+}
+// ── 売上の内訳（会計用Excelと同じ：この月に受け取ったもの）──
+const SALES_CATS=[['fee','会費・入会金','#122E53'],['visitor','ビジター','#C8A769'],['pl','プライベート','#6b3fb5'],['rental','レンタルスペース','#2e7d4f'],['other','その他','#9aa3ad']];
+function salesBreakdown(ym){
+  const o={fee:0,visitor:0,pl:0,rental:0,other:0,total:0};
+  collectAccounting(ym).forEach(r=>{
+    const k=r.kind==='ビジター'?'visitor':r.kind==='プライベートレッスン'?'pl':r.kind==='レンタルスペース'?'rental':r.kind==='特典道着代'?'other':'fee';
+    o[k]+=r.amount; o.total+=r.amount;
+  });
+  return o;
+}
+let salesEnd=null;
+function moveSalesEnd(n){ const cur=localDateStr().slice(0,7); salesEnd = n===0 ? cur : shiftYm(salesEnd||cur,n); renderSales(); }
+function renderSales(){
+  if(!document.getElementById('sl-chart')) return;
+  const cur=localDateStr().slice(0,7); if(!salesEnd) salesEnd=cur;
+  const months=[]; for(let i=11;i>=0;i--) months.push(shiftYm(salesEnd,-i));
+  const data=months.map(ym=>({ym,...salesBreakdown(ym)}));
+  const max=Math.max(1,...data.map(d=>d.total));
+  document.getElementById('sl-legend').innerHTML=SALES_CATS.map(c=>`<span><span class="sl-dot" style="background:${c[2]}"></span>${c[1]}</span>`).join('');
+  document.getElementById('sl-chart').innerHTML=data.map(d=>{
+    const mo=+d.ym.split('-')[1], h=Math.round(d.total/max*160);
+    const segs=SALES_CATS.filter(c=>d[c[0]]>0).map(c=>`<div style="height:${Math.max(1,Math.round(d[c[0]]/d.total*h))}px;background:${c[2]};" title="${c[1]} ¥${d[c[0]].toLocaleString()}"></div>`).join('');
+    const val=d.total? (d.total>=10000? (Math.round(d.total/1000)/10)+'万' : d.total.toLocaleString()) : '';
+    return `<div class="sl-col${d.ym===cur?' cur':''}" title="${d.ym.replace('-','年')}月 合計 ¥${d.total.toLocaleString()}"><div class="sl-val">${val}</div><div class="sl-stack" style="height:${h}px;">${segs}</div><div class="sl-lb">${mo===1||d===data[0]?d.ym.split('-')[0].slice(2)+'/':''}${mo}月</div></div>`;
+  }).join('');
+  const yen=n=>n?'¥'+n.toLocaleString():'<span style="color:var(--text-muted);">—</span>';
+  document.getElementById('sl-tbody').innerHTML=data.slice().reverse().map(d=>`<tr><td style="font-size:12px;">${d.ym.split('-')[0]}年${+d.ym.split('-')[1]}月</td>${SALES_CATS.map(c=>`<td style="font-size:12px;">${yen(d[c[0]])}</td>`).join('')}<td style="font-weight:600;">${yen(d.total)}</td></tr>`).join('');
+  const get=ym=>(data.find(d=>d.ym===ym)||salesBreakdown(ym));
+  const t=get(cur), l=get(shiftYm(cur,-1));
+  document.getElementById('sl-this').textContent=t.total.toLocaleString();
+  document.getElementById('sl-this-sub').textContent='円（'+new Date().getFullYear()+'年'+(new Date().getMonth()+1)+'月に受け取った）';
+  document.getElementById('sl-last').textContent=l.total.toLocaleString();
+  const sum=data.reduce((a,d)=>a+d.total,0), nz=data.filter(d=>d.total>0).length;
+  document.getElementById('sl-sum').textContent=sum.toLocaleString();
+  document.getElementById('sl-avg').textContent=(nz?Math.round(sum/nz):0).toLocaleString();
+  document.getElementById('sl-avg-sub').textContent=`円（売上があった${nz}か月の平均）`;
 }
 // ── その他の受け取り（プライベートレッスン・ビジター・レンタル）──
 function otherIncomeItems(ym){
@@ -3061,7 +3143,7 @@ function collectAccounting(ym){
     const parts=[kindLabel, accMonthLabel(targetYm,date), mid||'', name?accSurname(name)+'様':''].filter(Boolean);
     let memo=parts.join(' ')+(methodLabel?`（${methodLabel}）`:'');
     if(note) memo+='／'+note;
-    rows.push({date, debit:accDebit(methodKey), amount, memo, payee, ref});
+    rows.push({date, debit:accDebit(methodKey), amount, memo, payee, ref, kind:kindLabel});
   };
   // 会費・入会金
   payments.filter(p=>p.status==='paid').forEach(p=>{
