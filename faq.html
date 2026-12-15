@@ -276,7 +276,7 @@
                 女性一人でも入りやすいですか？
                 <span class="faq-icon">＋</span>
             </div>
-            <div class="faq-a"><div class="faq-a-inner">はい、女性会員を積極的に歓迎しています。ブラジリアン柔術は体格差・筋力差を技術でカバーできるスポーツのため、女性にも非常に向いています。更衣室も完備しています。一人での参加でも安心できる雰囲気づくりを大切にしています。</div></div>
+            <div class="faq-a"><div class="faq-a-inner">はい、女性会員を積極的に歓迎しています。ブラジリアン柔術は体格差・筋力差を技術でカバーできるスポーツのため、女性にも非常に向いています。男女別の更衣室・シャワーも完備しています。一人での参加でも安心できる雰囲気づくりを大切にしています。</div></div>
         </div>
         <div class="faq-item">
             <div class="faq-q" onclick="toggleFaq(this)">
@@ -313,7 +313,7 @@
         </div>
         <div class="faq-item">
             <div class="faq-q" onclick="toggleFaq(this)">
-                仕事帰りでも通えますか？
+                平日に仕事がある人でも、無理なく通えますか？
                 <span class="faq-icon">＋</span>
             </div>
             <div class="faq-a"><div class="faq-a-inner">平日の夜のクラスは今はありませんが、土曜日は夕方から夜にもクラスがあります（初心者クラス17:30〜18:30、オールレベル19:00〜20:00、フリーマット20:00〜21:00）。土曜のお仕事のあとにも通えます。平日は月・木・金の10:00〜11:30にフリーマット（基本会員のオプション、月+2,200円）があります。平日夜のクラスは、会員数やニーズに応じて今後追加を検討します。JR・市電・バス停から徒歩1〜5分なので、車がなくても通えます。最新のスケジュールはLINEでお知らせします。</div></div>
@@ -393,7 +393,7 @@
                 支払い方法は何がありますか？
                 <span class="faq-icon">＋</span>
             </div>
-            <div class="faq-a"><div class="faq-a-inner">月会費はクレジットカード（自動決済）または口座振替です。入会金・入会月の会費（15日までの入会は全額、16日以降の入会は半額）・ビジター参加・物販などは、道場窓口にてクレジットカード・QR決済（PayPay等）・現金でお支払いいただけます。</div></div>
+            <div class="faq-a"><div class="faq-a-inner">月会費はクレジットカード（自動決済）または口座振替です。入会金・入会月の会費（15日までの入会は全額、16日以降の入会は半額）・ビジター参加・物販などは、道場窓口にてクレジットカード・タッチ決済（Apple Pay等）・QR決済（PayPay等）・現金でお支払いいただけます。</div></div>
         </div>
 
         <!-- CTA -->
@@ -432,22 +432,6 @@ function toggleFaq(el) {
     document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
     if (!isOpen) item.classList.add('open');
 }
-</script>
-<!-- 計測：LINE・電話クリック（GA4） -->
-<script>
-(function(){
-    if (typeof gtag !== 'function') return;
-    var page = location.pathname.replace(/^\/|\.html$/g, '') || 'top';
-    document.addEventListener('click', function(e){
-        var a = e.target.closest ? e.target.closest('a') : null; if (!a) return;
-        var h = a.getAttribute('href') || '';
-        if (h.indexOf('lin.ee') > -1 || h.indexOf('line.me') > -1) {
-            gtag('event', 'line_click', { cta_location: page, cta_text: (a.textContent || '').trim().slice(0, 40), link_destination: h });
-        } else if (h.indexOf('tel:') === 0) {
-            gtag('event', 'phone_click', { cta_location: page });
-        }
-    }, true);
-})();
 </script>
 <!-- HP接客チャット（中身は chat-data.js） -->
 <link rel="stylesheet" href="chat-widget.css">

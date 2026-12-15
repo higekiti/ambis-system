@@ -15,7 +15,7 @@
     var href = a.getAttribute('href') || '';
     var inChat = !!a.closest('.ac-root');
     var where = inChat ? 'chat' : page;
-    if (href.indexOf('lin.ee') >= 0) {
+    if (href.indexOf('lin.ee') >= 0 || href.indexOf('line.me') >= 0) {
       if (a.hasAttribute('data-ga-event')) return;          // トップページのボタンは index.html で記録済み
       send('line_click', { cta_location: where, page: page, cta_text: (a.textContent || '').trim().slice(0, 50) });
     } else if (href.indexOf('tel:') === 0) {

@@ -159,7 +159,7 @@
         <span class="section-tag">What is BJJ?</span>
         <h2 class="bjj-h2">ブラジリアン柔術とは</h2>
         <p class="bjj-lead">ブラジリアン柔術（Brazilian Jiu-Jitsu / BJJ）は、日本の柔道をルーツに持ち、ブラジルで独自の進化を遂げた格闘スポーツです。最大の特徴は「打撃がないこと」。パンチもキックもなく、相手を押さえ込む・関節を極める・締めるといった技術で勝敗を競います。</p>
-        <p class="bjj-lead">「体格が小さい者が大きな者に勝てる」——これが柔術の根本にある考え方です。体格差・筋力差を、てこの原理と技術の積み重ねでカバーできるため、女性でも体格の大きな相手と互角以上に渡り合えます。</p>
+        <p class="bjj-lead">「体格が小さい者が大きな者に勝てる」——これが柔術の根本にある考え方です。体格や力の差を、てこの原理と技術の積み重ねで埋めていけるのが柔術です。</p>
         <p class="bjj-lead">世界的にも急速に普及しており、日本でも30〜40代の社会人を中心に愛好者が増え続けています。</p>
     </div>
 </section>
@@ -326,22 +326,6 @@
             }
         });
     });
-</script>
-<!-- 計測：LINE・電話クリック（GA4） -->
-<script>
-(function(){
-    if (typeof gtag !== 'function') return;
-    var page = location.pathname.replace(/^\/|\.html$/g, '') || 'top';
-    document.addEventListener('click', function(e){
-        var a = e.target.closest ? e.target.closest('a') : null; if (!a) return;
-        var h = a.getAttribute('href') || '';
-        if (h.indexOf('lin.ee') > -1 || h.indexOf('line.me') > -1) {
-            gtag('event', 'line_click', { cta_location: page, cta_text: (a.textContent || '').trim().slice(0, 40), link_destination: h });
-        } else if (h.indexOf('tel:') === 0) {
-            gtag('event', 'phone_click', { cta_location: page });
-        }
-    }, true);
-})();
 </script>
 <!-- HP接客チャット（中身は chat-data.js） -->
 <link rel="stylesheet" href="chat-widget.css">

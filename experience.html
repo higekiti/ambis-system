@@ -331,7 +331,7 @@
                 <div class="step-right">
                     <div class="step-tag">ARRIVE</div>
                     <div class="step-title">道場に到着・受付</div>
-                    <p class="step-desc">クラス開始の10〜15分前にお越しいただけると余裕をもって準備できます。到着後はスタッフにお声がけください。簡単な説明と書類記入をお願いします。</p>
+                    <p class="step-desc">クラス開始の10〜15分前にお越しいただけると余裕をもって準備できます。到着したら、道場長がお迎えします。簡単な説明と書類記入をお願いします。</p>
                     <div class="step-sub">
                         <p><strong>場所：</strong>熊本市中央区水前寺1丁目15−2 ダイコー水前寺駅通り5 5階<br>市電「新水前寺駅前」電停より徒歩約2分／1階共用駐車場3台あり</p>
                     </div>
@@ -400,11 +400,11 @@
 
         <div class="faq-row">
             <div class="faq-q">Q. 体力に自信がなくても大丈夫ですか？</div>
-            <div class="faq-a">大丈夫です。初心者クラスは強さを競う場所ではありません。「自分のペースで続けること」を大切にしています。60代の方も元気に練習しています。</div>
+            <div class="faq-a">大丈夫です。初心者クラスは強さを競う場所ではありません。「自分のペースで続けること」を大切にしています。</div>
         </div>
         <div class="faq-row">
             <div class="faq-q">Q. 一人で来るのが不安です。</div>
-            <div class="faq-a">ほとんどの方が一人で始めています。インストラクターが最初から一緒にサポートしますので、知り合いがいなくてもすぐに慣れます。</div>
+            <div class="faq-a">一人で来ても大丈夫です。インストラクターが最初から一緒にサポートしますので、知り合いがいなくてもすぐに慣れます。</div>
         </div>
         <div class="faq-row">
             <div class="faq-q">Q. 女性一人でも参加できますか？</div>
@@ -416,7 +416,7 @@
         </div>
 
         <div style="margin-top:24px;text-align:center;">
-            <a href="faq.html" style="font-size:13px;color:rgba(200,167,105,0.75);border-bottom:1px solid rgba(200,167,105,0.3);padding-bottom:2px;letter-spacing:0.06em;">その他のよくある質問はこちら（全17問）→</a>
+            <a href="faq.html" style="font-size:13px;color:rgba(200,167,105,0.75);border-bottom:1px solid rgba(200,167,105,0.3);padding-bottom:2px;letter-spacing:0.06em;">その他のよくある質問はこちら（全23問）→</a>
         </div>
     </div>
 
@@ -433,8 +433,8 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none"/></svg>
                 Instagram DM
             </a>
-            <a href="index.html#trial" class="btn-outline">
-                フォームで問い合わせる
+            <a href="taiken.html" class="btn-outline">
+                フォームで体験を予約する
             </a>
         </div>
         <br>
@@ -453,22 +453,6 @@
     </div>
 </footer>
 
-<!-- 計測：LINE・電話クリック（GA4） -->
-<script>
-(function(){
-    if (typeof gtag !== 'function') return;
-    var page = location.pathname.replace(/^\/|\.html$/g, '') || 'top';
-    document.addEventListener('click', function(e){
-        var a = e.target.closest ? e.target.closest('a') : null; if (!a) return;
-        var h = a.getAttribute('href') || '';
-        if (h.indexOf('lin.ee') > -1 || h.indexOf('line.me') > -1) {
-            gtag('event', 'line_click', { cta_location: page, cta_text: (a.textContent || '').trim().slice(0, 40), link_destination: h });
-        } else if (h.indexOf('tel:') === 0) {
-            gtag('event', 'phone_click', { cta_location: page });
-        }
-    }, true);
-})();
-</script>
 <!-- HP接客チャット（中身は chat-data.js） -->
 <link rel="stylesheet" href="chat-widget.css">
 <script src="chat-data.js"></script>
