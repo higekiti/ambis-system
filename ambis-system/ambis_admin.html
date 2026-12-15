@@ -398,6 +398,17 @@ textarea{resize:vertical;min-height:60px;}
 .bar{background:var(--navy);border-radius:3px 3px 0 0;width:100%;transition:height .3s;min-height:2px;}
 .bar-label{font-size:9px;color:var(--text-muted);}
 .bar-val{font-family:'Bebas Neue',sans-serif;font-size:13px;color:var(--text-primary);}
+.rk-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:0;}
+@media (max-width:860px){.rk-grid{grid-template-columns:1fr;}}
+.rk-row{display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid var(--border);font-size:13px;}
+.rk-row:last-child{border-bottom:none;}
+.rk-no{width:26px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--text-muted);}
+.rk-row.top1 .rk-no{color:#C8A769;} .rk-row.top2 .rk-no{color:#9aa3ad;} .rk-row.top3 .rk-no{color:#b0703a;}
+.rk-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rk-cnt{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--navy);}
+.rk-cnt small{font-family:inherit;font-size:10px;color:var(--text-muted);margin-left:2px;}
+.rk-row.off{opacity:.45;}
+.rk-more{font-size:11px;color:var(--navy);cursor:pointer;margin-top:8px;display:inline-block;text-decoration:underline;}
 .sl-chart{display:flex;gap:8px;align-items:flex-end;height:200px;}
 .sl-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;min-width:0;}
 .sl-stack{width:100%;max-width:46px;display:flex;flex-direction:column-reverse;border-radius:3px 3px 0 0;overflow:hidden;}
@@ -595,6 +606,26 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
         <div class="chart-title">月別出席推移</div>
         <div class="bar-chart" id="monthly-chart"></div>
       </div>
+
+      <!-- 出席ランキング（スタッフだけが見る画面。会員アプリには出さない） -->
+      <div class="rk-grid">
+        <div class="chart-wrap" style="margin-bottom:0;">
+          <div class="chart-title" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">月の出席ランキング
+            <span style="margin-left:auto;display:flex;align-items:center;gap:4px;">
+              <button class="btn btn-ghost btn-sm" onclick="moveRankMonth(-1)">◀</button>
+              <span id="rk-month-label" style="font-size:12px;font-weight:600;color:var(--navy);min-width:78px;text-align:center;"></span>
+              <button class="btn btn-ghost btn-sm" onclick="moveRankMonth(1)">▶</button>
+              <button class="btn btn-ghost btn-sm" onclick="moveRankMonth(0)">今月</button>
+            </span>
+          </div>
+          <div id="rk-month"></div>
+        </div>
+        <div class="chart-wrap" style="margin-bottom:0;">
+          <div class="chart-title">累計の出席ランキング <span style="font-size:10.5px;font-weight:400;color:var(--text-muted);">（入会からの合計）</span></div>
+          <div id="rk-total"></div>
+        </div>
+      </div>
+      <div style="font-size:10.5px;color:var(--text-muted);margin:8px 0 20px;">※スタッフ用です（会員アプリには表示されません）。同じ回数は同じ順位。休会・退会の方は薄く表示しています。</div>
 
       <!-- 手動出席登録 -->
       <div class="manual-entry">
@@ -2656,7 +2687,37 @@ function deleteAttendance(id){
   showToast('出席記録を削除しました');
 }
 
+// ── 出席ランキング（月・累計）──
+let rankMonth=null, rankShowAll={m:false,t:false};
+function moveRankMonth(n){ const cur=localDateStr().slice(0,7); rankMonth = n===0 ? cur : shiftYm(rankMonth||cur,n); renderAttRanking(); }
+function rankListHTML(list,key){
+  if(!list.length) return '<div style="font-size:12px;color:var(--text-muted);padding:10px 0;">まだ出席の記録はありません</div>';
+  let prev=null, no=0;
+  const rows=list.map((r,i)=>{ if(r.n!==prev){ no=i+1; prev=r.n; } return {...r,no}; });
+  const show=rankShowAll[key]?rows:rows.filter(r=>r.no<=10);
+  const html=show.map(r=>{
+    const m=r.m, belt=beltMap[m.belt]||beltMap.white;
+    return `<div class="rk-row${r.no<=3?' top'+r.no:''}${m.status!=='active'?' off':''}"><div class="rk-no">${r.no}</div><div class="rk-name">${escapeHtml(m.name||'')} <span class="belt-pill ${belt.cls}" style="font-size:10px;padding:1px 6px;"><span class="belt-dot"></span>${belt.label}</span>${m.status!=='active'?' <span style="font-size:10px;color:var(--text-muted);">'+(m.status==='inactive'?'休会':'退会')+'</span>':''}</div><div class="rk-cnt">${r.n}<small>回</small></div></div>`;
+  }).join('');
+  const more = rows.length>show.length ? `<span class="rk-more" onclick="rankShowAll.${key}=true;renderAttRanking()">すべて見る（${rows.length}人）</span>`
+    : (rankShowAll[key]&&rows.some(r=>r.no>10) ? `<span class="rk-more" onclick="rankShowAll.${key}=false;renderAttRanking()">上位10位まで表示</span>` : '');
+  return html+more;
+}
+function renderAttRanking(){
+  const mEl=document.getElementById('rk-month'), tEl=document.getElementById('rk-total'); if(!mEl||!tEl) return;
+  const cur=localDateStr().slice(0,7); if(!rankMonth) rankMonth=cur;
+  const p=rankMonth.split('-'); document.getElementById('rk-month-label').textContent=`${p[0]}年${+p[1]}月`;
+  const ms=realMembers(), byId=new Map(ms.map(m=>[m.id,m]));
+  const cntM=new Map(), cntT=new Map();
+  attendance.forEach(a=>{ if(!a.memberId||!byId.has(a.memberId)||!a.date) return;
+    cntT.set(a.memberId,(cntT.get(a.memberId)||0)+1);
+    if(a.date.startsWith(rankMonth)) cntM.set(a.memberId,(cntM.get(a.memberId)||0)+1); });
+  const toList=c=>[...c.entries()].map(([id,n])=>({m:byId.get(id),n})).sort((a,b)=>b.n-a.n||String(a.m.id).localeCompare(String(b.m.id)));
+  mEl.innerHTML=rankListHTML(toList(cntM),'m');
+  tEl.innerHTML=rankListHTML(toList(cntT),'t');
+}
 function renderMonthlyChart(){
+  renderAttRanking();
   const chart=document.getElementById('monthly-chart');
   if(!chart) return;
   const now=new Date();
