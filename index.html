@@ -1302,6 +1302,14 @@
         .nh-steps h3 { font-size: 16px; color: var(--navy); margin-bottom: 6px; font-weight: 800; }
         .nh-steps p { font-size: 13px; line-height: 1.8; color: #4b5160; margin:0; }
         .nh-steps-cta { text-align:center; margin-top: 32px; }
+        .nh-shindan { margin-top: 16px; font-size: 13.5px; }
+        .nh-shindan a { color: var(--navy); border-bottom: 1px solid rgba(18,46,83,.35); padding-bottom: 2px; text-decoration: none; }
+        .shindan-band { display:block; margin: 40px auto 0; max-width: 680px; background: var(--cream); border: 1px solid rgba(200,167,105,.45); border-radius: 16px; padding: 30px 24px; text-align:center; text-decoration:none; color: var(--navy); transition: transform .3s ease, box-shadow .3s ease; }
+        .shindan-band:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(11,30,56,.10); }
+        .shindan-band .sb-tag { display:block; font-family: var(--font-display); font-style: italic; font-size: 13px; letter-spacing: .18em; color: #A88A50; }
+        .shindan-band .sb-title { display:block; font-family: 'Noto Serif JP', serif; font-weight: 600; font-size: clamp(19px, 3vw, 23px); margin: 6px 0 6px; letter-spacing: .04em; }
+        .shindan-band .sb-desc { display:block; font-size: 13.5px; color: var(--text-muted); }
+        .shindan-band .sb-btn { display:inline-block; margin-top: 16px; background: var(--navy); color: var(--cream); border-radius: 30px; padding: 11px 26px; font-size: 14px; font-weight: 500; letter-spacing: .04em; }
         /* about bjj */
         #about-bjj { background: var(--cream-dark); padding: 72px 0 76px; }
         .nh-bjj-lead { text-align:center; font-size: 15px; line-height: 1.9; color: #4b5160; margin: -20px auto 32px; max-width: 640px; }
@@ -1467,6 +1475,7 @@
         </ol>
         <div class="nh-steps-cta">
             <a href="https://lin.ee/67nT6Qw2" target="_blank" rel="noopener" class="nh-line nh-line-sm" data-ga-event="line_click" data-ga-location="steps" data-ga-text="LINEで体験予約"><span class="nh-line-main"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0;"><path d="M12 2C6.477 2 2 6.07 2 11.1c0 2.652 1.228 5.025 3.168 6.67l-.52 3.49a.4.4 0 0 0 .574.42l3.893-2.05A11.3 11.3 0 0 0 12 20.2c5.523 0 10-4.07 10-9.1S17.523 2 12 2z"/></svg>LINEで体験を予約する</span></a>
+            <p class="nh-shindan"><a href="shindan.html" data-ga-event="cta_click" data-ga-location="steps" data-ga-text="かんたん診断">迷ったら、まずは かんたん診断（30秒）→</a></p>
         </div>
     </div>
 </section>
@@ -1874,6 +1883,13 @@
             </div>
             <p class="sched-note" style="margin-top:16px;">★ 平日フリーマットは基本会員の平日フリーマットオプション対象。土日の詳細は変更になる場合があります。変更はSNS・LINE公式でお知らせします。<br>★ 祝日は基本お休みです（臨時で開催するときは、その都度お知らせします）。</p>
         </div>
+        <!-- かんたん診断への入口（2026-12） -->
+        <a href="shindan.html" class="shindan-band fi" data-ga-event="cta_click" data-ga-location="class" data-ga-text="かんたん診断">
+            <span class="sb-tag">Jiu-Jitsu Type Check</span>
+            <span class="sb-title">どのクラスから始めればいい？</span>
+            <span class="sb-desc">3つの質問で、あなたの柔術タイプと合ったクラスがわかります。</span>
+            <span class="sb-btn">かんたん診断をする（30秒）→</span>
+        </a>
     </div>
 </section>
 

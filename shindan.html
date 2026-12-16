@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow">
+<title>かんたん診断｜あなたの柔術タイプと、はじめ方 | AMBIs Jiu-Jitsu Academy</title>
+<meta name="description" content="3つの質問に答えるだけで、あなたの柔術タイプと、合ったクラス・通い方がわかります。熊本・水前寺のブラジリアン柔術 AMBIs Jiu-Jitsu Academy。">
+<link rel="canonical" href="https://ambis-jj.com/shindan.html">
+<meta property="og:title" content="かんたん診断｜あなたの柔術タイプと、はじめ方">
+<meta property="og:description" content="3つの質問で、あなたの柔術タイプと、合ったクラスがわかります。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ambis-jj.com/shindan.html">
+<meta property="og:image" content="https://ambis-jj.com/ogp.png">
+<meta property="og:site_name" content="AMBIs Jiu-Jitsu Academy">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" href="favicon-32.png" sizes="32x32">
+<!-- Google Analytics GA4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-9F3JKVRCG1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-9F3JKVRCG1');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@500;600&family=Playfair+Display:ital,wght@0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #122E53; --navy-dark: #0B1E38; --cream: #F4F1E9; --cream-2: #EBE5D8;
+    --gold: #C8A769; --gold-d: #A88A50; --text-body: #3D3028; --text-muted: #8A7B6E; --white: #FFFFFF;
+    --font-jp: 'Noto Sans JP', sans-serif; --font-serif: 'Noto Serif JP', serif; --font-display: 'Playfair Display', serif;
+  }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body { font-family: var(--font-jp); color: var(--text-body); line-height: 1.8; background: var(--cream); -webkit-font-smoothing: antialiased; }
+  a { text-decoration: none; color: inherit; }
+  button { font-family: inherit; }
+
+  /* header */
+  nav { background: var(--navy-dark); padding: 16px 0; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(200,167,105,0.15); }
+  .nav-inner { max-width: 1100px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; }
+  .nav-logo { display: flex; align-items: center; gap: 14px; }
+  .nav-logo img { height: 46px; width: auto; display: block; }
+  .nav-logo-sep { width: 1px; height: 20px; background: var(--gold); opacity: .5; }
+  .nav-logo-sub { font-size: 11px; font-weight: 300; letter-spacing: .18em; color: var(--gold); white-space: nowrap; }
+  .nav-back { font-size: 13px; color: rgba(255,255,255,.6); }
+  .nav-back:hover { color: var(--gold); }
+  @media (max-width: 640px) { .nav-logo img { height: 36px; } .nav-logo-sub { display: none; } }
+
+  /* hero */
+  .hero { background: var(--navy-dark); text-align: center; padding: 64px 24px 92px; }
+  .hero-tag { font-family: var(--font-display); font-style: italic; font-size: 14px; color: var(--gold); letter-spacing: .2em; display: block; margin-bottom: 14px; }
+  .hero h1 { font-family: var(--font-serif); font-weight: 600; font-size: clamp(24px, 5vw, 36px); color: var(--cream); letter-spacing: .06em; line-height: 1.5; }
+  .hero p { font-size: 14px; color: rgba(244,241,233,.6); margin-top: 14px; }
+  .hero .rule { width: 50px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 22px auto 0; }
+
+  /* quiz card */
+  .wrap { max-width: 640px; margin: -56px auto 0; padding: 0 18px 72px; position: relative; }
+  .card { background: var(--white); border-radius: 16px; padding: 36px 30px 34px; box-shadow: 0 14px 40px rgba(11,30,56,.10); }
+  @media (max-width: 480px) { .card { padding: 28px 20px; } }
+
+  .progress { display: flex; gap: 6px; margin-bottom: 26px; }
+  .progress i { flex: 1; height: 3px; border-radius: 2px; background: var(--cream-2); transition: background .3s; }
+  .progress i.on { background: var(--gold); }
+
+  .q { display: none; animation: fade .35s ease; }
+  .q.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .q-num { font-family: var(--font-display); font-style: italic; font-size: 14px; color: var(--gold-d); letter-spacing: .16em; }
+  .q-title { font-family: var(--font-serif); font-weight: 600; font-size: 21px; color: var(--navy); margin: 4px 0 20px; letter-spacing: .03em; }
+  .opts { display: grid; gap: 10px; }
+  .opt { text-align: left; width: 100%; padding: 15px 18px; border: 1px solid #E2DACB; border-radius: 10px; background: var(--white); font-size: 15px; color: var(--text-body); cursor: pointer; transition: border-color .2s, background .2s; }
+  .opt:hover { border-color: var(--gold); background: #FBF9F4; }
+  .opt.sel { border-color: var(--navy); background: var(--navy); color: var(--cream); }
+
+  .exp { display: flex; align-items: center; gap: 10px; margin: 22px 0 0; font-size: 14px; color: var(--text-muted); cursor: pointer; }
+  .exp input { width: 18px; height: 18px; accent-color: var(--navy); }
+  .nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 26px; }
+  .back { background: none; border: none; font-size: 13px; color: var(--text-muted); cursor: pointer; }
+  .back:hover { color: var(--gold-d); }
+  .go { background: var(--navy); color: var(--cream); border: none; border-radius: 30px; padding: 13px 30px; font-size: 15px; font-weight: 500; cursor: pointer; letter-spacing: .04em; }
+  .go:disabled { opacity: .35; cursor: default; }
+
+  /* result */
+  .result { display: none; animation: fade .45s ease; }
+  .result.active { display: block; }
+  .r-tag { font-family: var(--font-display); font-style: italic; font-size: 14px; color: var(--gold-d); letter-spacing: .16em; text-align: center; }
+  .r-type { font-family: var(--font-serif); font-weight: 600; font-size: 30px; color: var(--navy); text-align: center; letter-spacing: .08em; margin: 6px 0 2px; }
+  .r-en { font-family: var(--font-display); font-size: 13px; color: var(--gold); letter-spacing: .3em; text-align: center; text-transform: uppercase; }
+  .r-desc { font-size: 15px; line-height: 2; margin: 22px 0 26px; padding: 0 4px; }
+  .r-block { border-top: 1px solid var(--cream-2); padding: 18px 2px; }
+  .r-label { font-size: 12px; color: var(--gold-d); letter-spacing: .16em; font-weight: 500; margin-bottom: 6px; }
+  .r-block p { font-size: 14.5px; }
+  .r-plan { list-style: none; display: grid; gap: 8px; margin-top: 2px; }
+  .r-plan li { display: flex; gap: 12px; align-items: baseline; font-size: 14.5px; }
+  .r-plan .t { font-family: var(--font-display); font-size: 15px; color: var(--navy); min-width: 52px; }
+  .r-plan .arrow { color: var(--gold); font-size: 12px; padding-left: 4px; }
+  .r-note { font-size: 13px; color: var(--text-muted); margin-top: 8px; }
+
+  .cta { background: var(--navy-dark); border-radius: 14px; padding: 30px 22px; text-align: center; margin-top: 10px; }
+  .cta .k { font-family: var(--font-serif); font-size: 18px; color: var(--cream); letter-spacing: .04em; }
+  .cta .s { font-size: 13px; color: rgba(244,241,233,.6); margin: 6px 0 20px; }
+  .cta-btns { display: grid; gap: 10px; max-width: 340px; margin: 0 auto; }
+  .btn-gold { display: block; background: var(--gold); color: var(--navy-dark); padding: 15px; border-radius: 30px; font-weight: 700; font-size: 15px; letter-spacing: .04em; }
+  .btn-gold:hover { opacity: .9; }
+  .btn-line { display: block; background: #06C755; color: #fff; padding: 13px; border-radius: 30px; font-weight: 500; font-size: 14px; }
+  .retry { display: block; margin: 20px auto 0; background: none; border: none; color: var(--text-muted); font-size: 13px; border-bottom: 1px solid #D8CFBF; cursor: pointer; padding-bottom: 1px; }
+
+  .foot-note { text-align: center; font-size: 12.5px; color: var(--text-muted); margin-top: 22px; }
+  footer { background: var(--navy-dark); color: rgba(244,241,233,.4); padding: 26px 0; text-align: center; font-size: 11.5px; letter-spacing: .06em; }
+  footer a { color: var(--gold); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <img src="logo-white.svg" alt="AMBIs">
+      <span class="nav-logo-sep"></span>
+      <span class="nav-logo-sub">Jiu-Jitsu Academy</span>
+    </a>
+    <a href="index.html" class="nav-back">← トップページに戻る</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <span class="hero-tag">Jiu-Jitsu Type Check</span>
+  <h1>あなたの柔術タイプと、<br>はじめ方。</h1>
+  <p>3つの質問に答えるだけ。30秒ほどで終わります。</p>
+  <div class="rule"></div>
+</header>
+
+<main class="wrap">
+  <div class="card">
+    <div class="progress" id="progress"><i class="on"></i><i></i><i></i></div>
+
+    <!-- Q1 -->
+    <section class="q active" data-key="type">
+      <div class="q-num">Question 01</div>
+      <h2 class="q-title">どちらかというと、あなたは？</h2>
+      <div class="opts">
+        <button class="opt" data-v="steady">こつこつ続けるのが好き</button>
+        <button class="opt" data-v="explore">考えて工夫するのが好き</button>
+        <button class="opt" data-v="refresh">体を動かしてすっきりしたい</button>
+        <button class="opt" data-v="connect">人と話すのが好き</button>
+        <button class="opt" data-v="live">実際に組み合って、力を試してみたい</button>
+      </div>
+    </section>
+
+    <!-- Q2 -->
+    <section class="q" data-key="goal">
+      <div class="q-num">Question 02</div>
+      <h2 class="q-title">始めてみたい理由は？</h2>
+      <div class="opts">
+        <button class="opt" data-v="health">運動不足・健康のため</button>
+        <button class="opt" data-v="mind">気分転換したい</button>
+        <button class="opt" data-v="hobby">新しい趣味・仲間がほしい</button>
+        <button class="opt" data-v="serious">柔術をしっかり学びたい</button>
+      </div>
+    </section>
+
+    <!-- Q3 -->
+    <section class="q" data-key="time">
+      <div class="q-num">Question 03</div>
+      <h2 class="q-title">通いやすいのは？</h2>
+      <div class="opts">
+        <button class="opt" data-v="am">土日の朝</button>
+        <button class="opt" data-v="satpm">土曜の夕方〜夜</button>
+        <button class="opt" data-v="sunpm">日曜の午後</button>
+        <button class="opt" data-v="wk">平日の朝も行けそう</button>
+      </div>
+      <label class="exp"><input type="checkbox" id="exp"> 柔術・格闘技・武道の経験がある</label>
+    </section>
+
+    <div class="nav-row" id="navRow">
+      <button class="back" id="back" style="visibility:hidden">← もどる</button>
+      <button class="go" id="next" disabled>次へ</button>
+    </div>
+
+    <!-- 結果 -->
+    <section class="result" id="result" aria-live="polite">
+      <div class="r-tag">Your Jiu-Jitsu Type</div>
+      <div class="r-type" id="rType"></div>
+      <div class="r-en" id="rEn"></div>
+      <p class="r-desc" id="rDesc"></p>
+
+      <div class="r-block">
+        <div class="r-label">おすすめの通い方</div>
+        <ul class="r-plan" id="rPlan"></ul>
+        <p class="r-note" id="rPlanNote"></p>
+      </div>
+      <div class="r-block">
+        <div class="r-label">ひとこと</div>
+        <p id="rTip"></p>
+      </div>
+      <div class="r-block">
+        <div class="r-label">始めたい理由に</div>
+        <p id="rGoal"></p>
+      </div>
+      <div class="r-block" id="rSeason" style="display:none">
+        <div class="r-label">年末年始のお知らせ</div>
+        <p>今年の土日クラスは12月27日（日）まで。12/31〜1/3はお休みで、土日のクラスは1月9日（土）から始まります。</p>
+      </div>
+      <div class="r-block">
+        <div class="r-label">料金のめやす</div>
+        <p id="rPrice"></p>
+      </div>
+
+      <div class="cta">
+        <div class="k">まずは一度、来てみてください。</div>
+        <div class="s">体験は無料。道着と帯もお貸しします。</div>
+        <div class="cta-btns">
+          <a class="btn-gold" id="ctaForm" href="taiken.html" data-ga-event="cta_click" data-ga-location="shindan" data-ga-text="無料体験を予約する">無料体験を予約する</a>
+          <a class="btn-line" href="https://lin.ee/67nT6Qw2" target="_blank" rel="noopener" data-ga-event="line_click" data-ga-location="shindan" data-ga-text="LINEで相談する">LINEで相談する</a>
+        </div>
+      </div>
+      <button class="retry" id="retry">もう一度診断する</button>
+    </section>
+  </div>
+  <p class="foot-note">※ 診断は、はじめ方を考えるための目安です。どのクラスに出ても大丈夫です。</p>
+</main>
+
+<footer>
+  <p><a href="index.html">トップ</a> &nbsp;|&nbsp; <a href="experience.html">体験の流れ</a> &nbsp;|&nbsp; <a href="naraigoto.html">週末に始める大人の習い事</a> &nbsp;|&nbsp; <a href="faq.html">FAQ</a> &nbsp;|&nbsp; <a href="privacy.html">プライバシーポリシー</a></p>
+  <p>© 2026 AMBIs Jiu-Jitsu Academy — 人生に、柔術を。</p>
+</footer>
+
+<script>
+(function(){
+  var TYPES = {
+    steady:  { n:'積み重ね型', en:'Steady',   d:'柔術は、続けた分だけ確かに上達するスポーツです。帯の色は、続けた時間の証。こつこつ型の人ほど、長く楽しめます。' },
+    explore: { n:'探究型',     en:'Explorer', d:'柔術は「マット上のチェス」とも言われます。大事なのは力より、順番と工夫。なぜこの動きをするのかを先に説明してから練習するので、考えるのが好きな人ほど、深くはまっていきます。' },
+    refresh: { n:'リフレッシュ型', en:'Refresh', d:'打撃のない組み技で、全身をしっかり使います。技に集中する1時間は、頭の中がすっと静かになります。' },
+    connect: { n:'つながり型', en:'Connect',  d:'2人1組で練習するのが柔術。年齢も仕事もちがう人と、同じマットの上で自然に会話が生まれます。' },
+    live:    { n:'実戦型',     en:'Live Roll', d:'柔術は、技を覚えたらすぐに、実際に組み合って試せるスポーツです。打撃がないので、思いきり動いてもけがをしにくいのが特長。試合に出てみたい人には、出場の相談にのり、会員アプリで大会の予定もお知らせしています。' }
+  };
+  var GOALS = {
+    health:  '運動が久しぶりでも大丈夫です。準備運動から一緒に始めて、きつければ途中で休めます。',
+    mind:    '1時間、目の前の相手と技のことだけを考える時間。終わるころには、気持ちが軽くなっています。',
+    hobby:   '2人1組で練習するので、自然と顔なじみができます。一人で来ても大丈夫です。',
+    serious: '全クラス、黒帯の代表が直接教えます。わからないことは、その場で聞けます。'
+  };
+  var PLANS = {
+    am:    { rows:[['9:30','初心者クラス'],['11:00','オールレベル']], note:'土曜・日曜どちらも同じ時間です。' },
+    satpm: { rows:[['17:30','初心者クラス'],['19:00','オールレベル']], note:'土曜の夕方〜夜です。' },
+    sunpm: { rows:[['15:00','初心者クラス']], note:'日曜の午後です。慣れてきたら、土日の朝のオールレベルにもどうぞ。' },
+    wk:    { rows:[['土日','初心者クラス → オールレベル'],['月木金','10:00 平日フリーマット']], note:'平日の朝は、自分のペースで練習できる時間です。' }
+  };
+
+  var ans = {}, step = 0;
+  var qs = document.querySelectorAll('.q');
+  var bars = document.querySelectorAll('#progress i');
+  var next = document.getElementById('next'), back = document.getElementById('back');
+  var navRow = document.getElementById('navRow'), result = document.getElementById('result');
+
+  function show(i){
+    step = i;
+    qs.forEach(function(q,k){ q.classList.toggle('active', k===i); });
+    bars.forEach(function(b,k){ b.classList.toggle('on', k<=i); });
+    back.style.visibility = i>0 ? 'visible' : 'hidden';
+    next.textContent = i===2 ? '結果を見る' : '次へ';
+    next.disabled = !ans[qs[i].dataset.key];
+  }
+
+  qs.forEach(function(q){
+    q.querySelectorAll('.opt').forEach(function(b){
+      b.addEventListener('click', function(){
+        q.querySelectorAll('.opt').forEach(function(x){ x.classList.remove('sel'); });
+        b.classList.add('sel');
+        ans[q.dataset.key] = b.dataset.v;
+        next.disabled = false;
+      });
+    });
+  });
+
+  back.addEventListener('click', function(){ if(step>0) show(step-1); });
+  next.addEventListener('click', function(){ if(step<2) show(step+1); else render(); });
+
+  function el(tag, cls, txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+
+  function render(){
+    var t = TYPES[ans.type], exp = document.getElementById('exp').checked;
+    document.getElementById('rType').textContent = t.n;
+    document.getElementById('rEn').textContent = t.en;
+    document.getElementById('rDesc').textContent = t.d;
+
+    var p = PLANS[ans.time], ul = document.getElementById('rPlan');
+    ul.innerHTML = '';
+    p.rows.forEach(function(r,i){
+      var li = el('li'); li.appendChild(el('span','t',r[0])); li.appendChild(el('span',null,r[1]));
+      ul.appendChild(li);
+    });
+    var note = p.note;
+    if (ans.type==='live' && ans.time==='satpm') note += '続けて20:00からのフリーマットにも出られます。';
+    document.getElementById('rPlanNote').textContent = note;
+
+    var tip;
+    if (ans.type==='live') tip = '初心者クラスで基本を覚えて、続けてオールレベルで実際に組み合う。この流れが一番の近道です。';
+    else if (exp || ans.goal==='serious') tip = '初心者クラスとオールレベルを続けて出ると、基本と実践を1日で練習できます。';
+    else tip = '最初は初心者クラスから。続けてオールレベルに出ても大丈夫です。';
+    document.getElementById('rTip').textContent = tip;
+    document.getElementById('rGoal').textContent = GOALS[ans.goal];
+
+    document.getElementById('rPrice').textContent = ans.time==='wk'
+      ? '基本会員 ¥8,800／月 ＋ 平日オプション ¥2,200／月（税込）'
+      : '基本会員 ¥8,800／月（税込）で、土日のクラスすべてに参加できます。';
+
+    if (new Date() < new Date('2027-01-10T00:00:00+09:00')) document.getElementById('rSeason').style.display = '';
+    qs.forEach(function(q){ q.classList.remove('active'); });
+    navRow.style.display = 'none';
+    document.getElementById('progress').style.display = 'none';
+    result.classList.add('active');
+    result.scrollIntoView({behavior:'smooth', block:'start'});
+    if (window.gtag) gtag('event','shindan_complete',{ shindan_type: ans.type, shindan_goal: ans.goal, shindan_time: ans.time, shindan_exp: exp ? 'yes' : 'no' });
+  }
+
+  document.getElementById('ctaForm').addEventListener('click', function(){
+    if (window.gtag) gtag('event','shindan_to_form',{ shindan_type: ans.type });
+  });
+
+  document.getElementById('retry').addEventListener('click', function(){
+    ans = {};
+    document.querySelectorAll('.opt').forEach(function(x){ x.classList.remove('sel'); });
+    document.getElementById('exp').checked = false;
+    result.classList.remove('active');
+    navRow.style.display = '';
+    document.getElementById('progress').style.display = '';
+    show(0);
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+})();
+</script>
+<!-- HP接客チャット（中身は chat-data.js） -->
+<link rel="stylesheet" href="chat-widget.css">
+<script src="chat-data.js"></script>
+<script src="chat-widget.js" defer></script>
+<script src="ga-events.js" defer></script>
+</body>
+</html>
