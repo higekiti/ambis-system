@@ -6,10 +6,10 @@
     <meta name="color-scheme" content="light">
     <meta name="robots" content="index,follow">
     <title>会員アプリ | AMBIs Jiu-Jitsu Academy</title>
-    <meta name="description" content="AMBIs Jiu-Jitsu Academyの会員専用アプリ。デジタル会員証・QRチェックイン・出席カレンダー・お知らせ機能。LINE登録後すぐにデモを体験できます。">
+    <meta name="description" content="AMBIs Jiu-Jitsu Academyの会員専用アプリ。会員証・QRチェックイン・出席カレンダーに加えて、練習ノート・今後の試合・道場長へメッセージなど、続けることを後押しする機能があります。">
     <link rel="canonical" href="https://ambis-jj.com/app.html">
     <meta property="og:title" content="会員アプリ | AMBIs Jiu-Jitsu Academy">
-    <meta property="og:description" content="AMBIs Jiu-Jitsu Academyの会員専用アプリ。デジタル会員証・QRチェックイン・出席カレンダー・お知らせ機能。LINE登録後すぐにデモを体験できます。">
+    <meta property="og:description" content="AMBIs Jiu-Jitsu Academyの会員専用アプリ。会員証・QRチェックイン・出席カレンダーに加えて、練習ノート・今後の試合・道場長へメッセージなど、続けることを後押しする機能があります。">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://ambis-jj.com/app.html">
     <meta property="og:image" content="https://ambis-jj.com/ogp.png">
@@ -19,7 +19,7 @@
     <meta property="og:locale" content="ja_JP">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="会員アプリ | AMBIs Jiu-Jitsu Academy">
-    <meta name="twitter:description" content="AMBIs Jiu-Jitsu Academyの会員専用アプリ。デジタル会員証・QRチェックイン・出席カレンダー・お知らせ機能。LINE登録後すぐにデモを体験できます。">
+    <meta name="twitter:description" content="AMBIs Jiu-Jitsu Academyの会員専用アプリ。会員証・QRチェックイン・出席カレンダーに加えて、練習ノート・今後の試合・道場長へメッセージなど、続けることを後押しする機能があります。">
     <meta name="twitter:image" content="https://ambis-jj.com/ogp.png">
     <!-- Favicon -->
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -36,28 +36,22 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,600;1,400;1,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@500;600&family=Playfair+Display:ital,wght@0,600;1,400;1,600&display=swap" rel="stylesheet">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         :root {
-            --navy:        #122E53;
-            --navy-dark:   #0B1E38;
-            --cream:       #F4F1E9;
-            --gold:        #C8A769;
-            --text-body:   #3D3028;
-            --text-muted:  #8A7B6E;
-            --white:       #FFFFFF;
-            --font-jp:      'Noto Sans JP', sans-serif;
-            --font-display: 'Playfair Display', serif;
-            --transition:   all 0.3s ease;
+            --navy: #122E53; --navy-dark: #0B1E38; --cream: #F4F1E9; --gold: #C8A769;
+            --text-body: #3D3028; --text-muted: #8A7B6E; --white: #FFFFFF;
+            --font-jp: 'Noto Sans JP', sans-serif; --font-serif: 'Noto Serif JP', serif;
+            --transition: all 0.3s ease;
         }
         html { scroll-behavior: smooth; font-size: 16px; }
         body { font-family: var(--font-jp); color: var(--text-body); line-height: 1.7; background: var(--navy-dark); overflow-x: hidden; }
-        a    { text-decoration: none; color: inherit; }
-        ul   { list-style: none; }
-        .container { max-width: 960px; margin: 0 auto; padding: 0 28px; }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
 
-        /* ===== HEADER ===== */
+        /* header */
         nav { background: var(--navy-dark); padding: 16px 0; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(200,167,105,0.15); }
         .nav-inner { max-width: 1100px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; }
         .nav-logo { display: flex; align-items: center; gap: 14px; }
@@ -68,161 +62,63 @@
         .nav-back { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: rgba(255,255,255,0.6); transition: var(--transition); }
         .nav-back:hover { color: var(--gold); }
 
-        /* ===== PAGE HERO ===== */
-        .page-hero {
-            padding: 72px 0 60px;
-            text-align: center;
-        }
-        .page-hero-tag {
-            font-family: var(--font-display);
-            font-style: italic;
-            font-size: 14px;
-            color: var(--gold);
-            margin-bottom: 12px;
-            display: block;
-            letter-spacing: 0.2em;
-        }
-        .page-hero h1 {
-            font-size: clamp(26px, 4.5vw, 40px);
-            font-weight: 700;
-            color: var(--cream);
-            letter-spacing: 0.04em;
-            margin-bottom: 16px;
-            line-height: 1.3;
-        }
-        .page-hero p {
-            font-size: 14.5px;
-            color: rgba(245,240,232,0.58);
-            line-height: 1.85;
-            max-width: 480px;
-            margin: 0 auto;
-        }
-        .page-hero-divider {
-            width: 50px; height: 1px;
-            background: linear-gradient(90deg, transparent, var(--gold), transparent);
-            margin: 20px auto 0;
-        }
+        /* hero */
+        .page-hero { padding: 68px 0 44px; text-align: center; }
+        .eyebrow { display: block; font-size: 12px; letter-spacing: .28em; color: var(--gold); text-transform: uppercase; margin-bottom: 14px; }
+        .page-hero h1 { font-family: var(--font-serif); font-weight: 600; font-size: clamp(26px, 4.6vw, 38px); color: var(--cream); letter-spacing: .05em; line-height: 1.5; margin-bottom: 16px; }
+        .page-hero p { font-size: 14.5px; color: rgba(245,240,232,0.62); line-height: 1.95; max-width: 520px; margin: 0 auto; }
+        .rule { width: 50px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 22px auto 0; }
 
-        /* ===== DEMO BANNER ===== */
-        .demo-banner {
-            background: rgba(6,199,85,0.1);
-            border: 1px solid rgba(6,199,85,0.3);
-            padding: 14px 24px;
-            display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-            justify-content: center;
-            margin: 0 auto 56px;
-            max-width: 560px;
-        }
-        .demo-banner p { font-size: 13px; color: rgba(245,240,232,0.75); letter-spacing: 0.04em; }
-        .demo-banner strong { color: #06C755; }
-        .demo-banner a {
-            display: inline-flex; align-items: center; gap: 8px;
-            background: #06C755; color: #fff;
-            padding: 9px 20px; font-size: 13px; font-weight: 700;
-            letter-spacing: 0.04em; border-radius: 2px; flex-shrink: 0;
-            transition: opacity .2s;
-        }
-        .demo-banner a:hover { opacity: 0.88; }
+        /* screens */
+        .screens { display: flex; gap: 28px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 18px 24px 26px; margin: 0 -24px 8px; scrollbar-width: none; }
+        .screens::-webkit-scrollbar { display: none; }
+        @media (min-width: 1000px) { .screens { justify-content: center; overflow: visible; } }
+        .screen { flex: 0 0 auto; scroll-snap-align: center; text-align: center; }
+        .phone { width: 172px; height: 360px; padding: 6px; border-radius: 28px; background: linear-gradient(145deg,#4a5d80 0%,#1f2f4d 20%,#7d8fb0 45%,#243352 65%,#5b6e92 85%,#18243b 100%); box-shadow: 0 18px 44px rgba(0,0,0,.45); position: relative; }
+        .phone::before { content:''; position:absolute; top:11px; left:50%; transform:translateX(-50%); width:44px; height:12px; background:#000; border-radius:8px; z-index:2; }
+        .phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 23px; display: block; background: #F3F0E7; }
+        .screen-cap { margin-top: 14px; font-size: 12.5px; color: rgba(245,240,232,0.75); letter-spacing: .04em; }
+        .screen-cap b { display:block; font-size: 10.5px; letter-spacing: .22em; color: var(--gold); font-weight: 500; margin-bottom: 2px; }
+        .screens-note { text-align: center; font-size: 11.5px; color: rgba(245,240,232,0.4); margin-bottom: 64px; }
+        @media (max-width: 640px) { .phone { width: 196px; height: 410px; } }
 
-        /* ===== MOCKUP + FEATURES ===== */
-        .app-showcase {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 48px;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 72px;
-        }
-        .app-mockup { flex: 0 0 200px; display: flex; justify-content: center; }
-        .app-features {
-            flex: 1; min-width: 280px;
-            display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
-        }
-        .feature-card {
-            background: rgba(255,255,255,0.04);
-            border: 1px solid rgba(200,167,105,0.15);
-            padding: 28px 22px;
-            transition: background .2s;
-        }
-        .feature-card:hover { background: rgba(255,255,255,0.07); }
-        .feature-icon { color: var(--gold); margin-bottom: 16px; }
-        .feature-tag {
-            font-size: 10px; letter-spacing: 0.18em; color: var(--gold);
-            margin-bottom: 8px; font-weight: 700;
-        }
-        .feature-title {
-            font-size: 15px; font-weight: 700; color: var(--cream); margin-bottom: 10px;
-        }
-        .feature-desc {
-            font-size: 12px; color: rgba(245,240,232,0.52); line-height: 1.8;
-        }
+        /* features */
+        .group { margin-bottom: 52px; }
+        .group-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid rgba(200,167,105,0.18); }
+        .group-head .eyebrow { margin: 0; font-size: 11px; }
+        .group-head h2 { font-family: var(--font-serif); font-weight: 600; font-size: 19px; color: var(--cream); letter-spacing: .04em; }
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2px; }
+        .card { background: rgba(255,255,255,0.04); border: 1px solid rgba(200,167,105,0.14); padding: 24px 22px; position: relative; }
+        .card h3 { font-size: 15px; font-weight: 700; color: var(--cream); margin-bottom: 8px; }
+        .card p { font-size: 12.5px; color: rgba(245,240,232,0.58); line-height: 1.85; }
+        .new { position: absolute; top: 18px; right: 18px; font-size: 10px; letter-spacing: .18em; color: var(--navy-dark); background: var(--gold); padding: 2px 8px; border-radius: 10px; font-weight: 700; }
 
-        /* ===== HOW TO USE ===== */
-        .how-section {
-            background: rgba(255,255,255,0.03);
-            border: 1px solid rgba(200,167,105,0.1);
-            padding: 48px;
-            margin-bottom: 72px;
-        }
-        .how-title {
-            font-size: 11px; letter-spacing: 0.2em; font-weight: 700;
-            color: var(--gold); text-transform: uppercase; margin-bottom: 32px;
-            padding-bottom: 12px; border-bottom: 1px solid rgba(200,167,105,0.15);
-        }
-        .how-steps {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 32px;
-        }
-        .how-step { text-align: center; }
-        .how-num {
-            font-family: var(--font-display); font-style: italic;
-            font-size: 48px; color: rgba(200,167,105,0.18); line-height: 1;
-            margin-bottom: 12px;
-        }
-        .how-step-title { font-size: 14px; font-weight: 700; color: var(--cream); margin-bottom: 8px; }
-        .how-step-desc { font-size: 12px; color: rgba(245,240,232,0.48); line-height: 1.7; }
+        /* how */
+        .how { background: rgba(255,255,255,0.03); border: 1px solid rgba(200,167,105,0.12); padding: 44px 40px; margin: 12px 0 64px; }
+        .how .group-head { border: none; padding: 0; margin-bottom: 26px; }
+        .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 28px; }
+        .step-num { font-size: 12px; letter-spacing: .2em; color: var(--gold); margin-bottom: 8px; }
+        .step h3 { font-size: 14.5px; font-weight: 700; color: var(--cream); margin-bottom: 6px; }
+        .step p { font-size: 12.5px; color: rgba(245,240,232,0.55); line-height: 1.8; }
+        @media (max-width: 640px) { .how { padding: 32px 22px; } }
 
-        /* ===== CTA ===== */
+        /* cta */
         .app-cta { text-align: center; padding-bottom: 80px; }
-        .app-cta p { font-size: 15px; color: rgba(245,240,232,0.55); margin-bottom: 24px; }
-        .btn-line {
-            display: inline-flex; align-items: center; gap: 10px;
-            background: #06C755; color: #fff;
-            padding: 14px 32px;
-            font-size: 14px; font-weight: 700; letter-spacing: 0.04em;
-            border-radius: 3px; transition: opacity .2s;
-        }
-        .btn-line:hover { opacity: 0.88; }
-        .back-link {
-            display: inline-block; margin-top: 20px;
-            font-size: 13px; color: rgba(245,240,232,0.4);
-            letter-spacing: 0.06em;
-            border-bottom: 1px solid rgba(245,240,232,0.15);
-            padding-bottom: 1px; transition: color .2s;
-        }
+        .app-cta .k { font-family: var(--font-serif); font-size: 20px; color: var(--cream); margin-bottom: 8px; }
+        .app-cta .s { font-size: 13.5px; color: rgba(245,240,232,0.55); margin-bottom: 24px; }
+        .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .btn-gold { display: inline-block; background: var(--gold); color: var(--navy-dark); padding: 14px 30px; border-radius: 30px; font-weight: 700; font-size: 14.5px; letter-spacing: .04em; }
+        .btn-line { display: inline-flex; align-items: center; gap: 8px; background: #06C755; color: #fff; padding: 14px 26px; border-radius: 30px; font-weight: 700; font-size: 14px; }
+        .btn-gold:hover, .btn-line:hover { opacity: .9; }
+        .back-link { display: inline-block; margin-top: 26px; font-size: 13px; color: rgba(245,240,232,0.4); border-bottom: 1px solid rgba(245,240,232,0.15); }
         .back-link:hover { color: var(--gold); }
 
-        /* ===== FOOTER ===== */
-        footer {
-            background: #060d1a;
-            color: rgba(245,240,232,0.3);
-            padding: 24px 0;
-            text-align: center;
-            font-size: 11.5px;
-            letter-spacing: 0.06em;
-        }
+        footer { background: #060d1a; color: rgba(245,240,232,0.3); padding: 24px 0; text-align: center; font-size: 11.5px; letter-spacing: 0.06em; }
         footer a { color: var(--gold); }
-
-        @media (max-width: 640px) {
-            .app-features { grid-template-columns: 1fr; }
-            .how-section { padding: 32px 24px; }
-            .feature-card { padding: 22px 18px; }
-        }
     </style>
 </head>
 <body>
 
-<!-- ===== HEADER ===== -->
 <nav>
     <div class="nav-inner">
         <a href="index.html" class="nav-logo">
@@ -230,261 +126,80 @@
             <span class="nav-logo-sep"></span>
             <span class="nav-logo-sub">Jiu-Jitsu Academy</span>
         </a>
-        <a href="index.html" class="nav-back">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
-            トップページに戻る
-        </a>
+        <a href="index.html" class="nav-back">← トップページに戻る</a>
     </div>
 </nav>
 
-<!-- ===== PAGE HERO ===== -->
-<div class="page-hero">
+<header class="page-hero">
     <div class="container">
-        <span class="page-hero-tag">MEMBER APP</span>
-        <h1>入会すると、<br>アプリが使えます。</h1>
-        <p>AMBIsでは会員専用アプリを提供します。自分の成長を可視化し、柔術を続けやすくするためのデジタルツールです。</p>
-        <div class="page-hero-divider"></div>
+        <span class="eyebrow">Member App</span>
+        <h1>通うたびに、<br>続けたくなるアプリ。</h1>
+        <p>会員になると、AMBIsの会員アプリが使えます。出席も、習ったことの記録も、道場とのやりとりも、スマホひとつで。続けることを、そっと後押しします。</p>
+        <div class="rule"></div>
     </div>
-</div>
+</header>
 
-<!-- ===== DEMO BANNER ===== -->
-<div class="container">
-    <div class="demo-banner">
-        <p><strong>LINE登録後すぐに</strong>デモアプリを体験できます</p>
-        <a href="https://lin.ee/67nT6Qw2" target="_blank" rel="noopener">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.07 2 11.1c0 2.652 1.228 5.025 3.168 6.67l-.52 3.49a.4.4 0 0 0 .574.42l3.893-2.05A11.3 11.3 0 0 0 12 20.2c5.523 0 10-4.07 10-9.1S17.523 2 12 2z"/></svg>
-            LINEでデモを試す →
-        </a>
+<main class="container">
+
+    <div class="screens" aria-label="アプリの画面（見本）">
+        <figure class="screen"><div class="phone"><img src="files/app-home.jpg" alt="ホーム画面：次のクラスと会員カード" width="478" height="1000" loading="lazy"></div><figcaption class="screen-cap"><b>HOME</b>ホーム・会員カード</figcaption></figure>
+        <figure class="screen"><div class="phone"><img src="files/app-notes.jpg" alt="練習ノートの画面" width="478" height="1000" loading="lazy"></div><figcaption class="screen-cap"><b>NOTES</b>練習ノート</figcaption></figure>
+        <figure class="screen"><div class="phone"><img src="files/app-calendar.jpg" alt="出席カレンダーの画面" width="478" height="1000" loading="lazy"></div><figcaption class="screen-cap"><b>ATTENDANCE</b>出席カレンダー</figcaption></figure>
+        <figure class="screen"><div class="phone"><img src="files/app-tournaments.jpg" alt="今後の試合の画面" width="478" height="1000" loading="lazy"></div><figcaption class="screen-cap"><b>TOURNAMENTS</b>今後の試合</figcaption></figure>
+        <figure class="screen"><div class="phone"><img src="files/app-message.jpg" alt="道場長へメッセージの画面" width="478" height="1000" loading="lazy"></div><figcaption class="screen-cap"><b>MESSAGE</b>道場長へメッセージ</figcaption></figure>
     </div>
-</div>
+    <p class="screens-note">※ 画面は見本です（名前・数字は架空のものです）。</p>
 
-<!-- ===== MOCKUP + FEATURES ===== -->
-<div class="container">
-    <div class="app-showcase">
-
-        <!-- Phone Mockup -->
-        <div class="app-mockup">
-            <svg viewBox="0 0 200 430" width="200" height="430" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 24px 52px rgba(0,0,0,0.6));display:block;">
-                <defs>
-                    <linearGradient id="mobAccent" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="60%" stop-color="#c9a96e"/>
-                        <stop offset="100%" stop-color="#0a1628"/>
-                    </linearGradient>
-                    <clipPath id="mobNextClip"><rect x="14" y="63" width="172" height="65" rx="8"/></clipPath>
-                    <clipPath id="mobCardClip"><rect x="14" y="132" width="172" height="151" rx="9"/></clipPath>
-                    <clipPath id="mobAttClip"><rect x="14" y="287" width="172" height="101" rx="8"/></clipPath>
-                </defs>
-                <!-- Phone body -->
-                <rect x="1" y="1" width="198" height="428" rx="30" fill="#080F1F" stroke="rgba(200,167,105,0.28)" stroke-width="1.5"/>
-                <rect x="10" y="38" width="180" height="352" fill="#f0f2f7"/>
-                <rect x="74" y="10" width="52" height="10" rx="5" fill="#060C18"/>
-                <rect x="0" y="110" width="1.5" height="26" rx="0.75" fill="#1E3256"/>
-                <rect x="0" y="142" width="1.5" height="26" rx="0.75" fill="#1E3256"/>
-                <rect x="198.5" y="128" width="1.5" height="48" rx="0.75" fill="#1E3256"/>
-                <!-- Topbar -->
-                <rect x="10" y="38" width="180" height="22" fill="#0a1628"/>
-                <text x="20" y="51" font-family="'Noto Sans JP',Arial" font-size="10" font-weight="300" letter-spacing="4" fill="#c9a96e">AMBIS</text>
-                <text x="20" y="57" font-family="Arial" font-size="3.5" letter-spacing="1.5" fill="#3a4a6a">JIU-JITSU ACADEMY · KUMAMOTO</text>
-                <line x1="170" y1="43" x2="181" y2="43" stroke="#c9a96e" stroke-width="1.5" stroke-linecap="round"/>
-                <line x1="170" y1="48" x2="181" y2="48" stroke="#c9a96e" stroke-width="1.5" stroke-linecap="round"/>
-                <line x1="170" y1="53" x2="181" y2="53" stroke="#c9a96e" stroke-width="1.5" stroke-linecap="round"/>
-                <!-- Next Class Card -->
-                <rect x="15" y="64" width="172" height="65" rx="8" fill="rgba(10,22,40,0.07)"/>
-                <rect x="14" y="63" width="172" height="65" rx="8" fill="white"/>
-                <g clip-path="url(#mobNextClip)">
-                    <rect x="14" y="63" width="172" height="19" fill="#0a1628"/>
-                    <text x="22" y="76" font-family="'Noto Sans JP',Arial" font-size="7.5" font-weight="300" letter-spacing="3" fill="#c9a96e">NEXT CLASS</text>
-                    <text x="100" y="94" text-anchor="middle" font-family="'Noto Sans JP',Arial" font-size="11" font-weight="500" fill="#c9a96e">初心者クラス</text>
-                    <text x="100" y="108" text-anchor="middle" font-family="'Noto Sans JP',Arial" font-size="9" font-weight="500" fill="#0a1628">明日</text>
-                    <text x="100" y="120" text-anchor="middle" font-family="Arial" font-size="7" fill="#6a7a9a">09:30〜10:30</text>
-                </g>
-                <!-- Member Card -->
-                <rect x="15" y="133" width="172" height="151" rx="9" fill="rgba(10,22,40,0.08)"/>
-                <rect x="14" y="132" width="172" height="151" rx="9" fill="white"/>
-                <g clip-path="url(#mobCardClip)">
-                    <rect x="14" y="132" width="172" height="3" fill="url(#mobAccent)"/>
-                    <rect x="14" y="135" width="172" height="30" fill="#0a1628"/>
-                    <text x="22" y="150" font-family="'Noto Sans JP',Arial" font-size="10" font-weight="300" letter-spacing="4" fill="#c9a96e">AMBIS</text>
-                    <text x="22" y="159" font-family="Arial" font-size="3.5" letter-spacing="1.5" fill="#3a4a6a">JIU-JITSU ACADEMY · KUMAMOTO</text>
-                    <rect x="148" y="141" width="34" height="13" rx="2" fill="none" stroke="rgba(200,167,105,0.7)" stroke-width="0.75"/>
-                    <text x="165" y="150" text-anchor="middle" font-family="'Noto Sans JP',Arial" font-size="5.5" font-weight="300" letter-spacing="1" fill="#c9a96e">MEMBER</text>
-                    <circle cx="36" cy="191" r="21" fill="#f0f3f8" stroke="#e0e6f0" stroke-width="1.5"/>
-                    <text x="36" y="196" text-anchor="middle" font-family="'Noto Sans JP',Arial" font-size="13" font-weight="700" fill="#0a1628">志</text>
-                    <text x="65" y="179" font-family="'Noto Sans JP',Arial" font-size="9.5" font-weight="700" fill="#0a1628">志水 抄太</text>
-                    <text x="65" y="190" font-family="Arial" font-size="5.5" letter-spacing="1.5" fill="#aab0c0">SHIMIZU SHOTA</text>
-                    <rect x="65" y="196" width="28" height="5.5" rx="1.5" fill="#cccccc"/>
-                    <text x="98" y="202" font-family="'Noto Sans JP',Arial" font-size="6.5" fill="#6a7a9a">白帯</text>
-                    <rect x="65" y="206" width="7" height="7" rx="1" fill="#f0f0f0" stroke="#e0e0e0" stroke-width="0.75"/>
-                    <rect x="74" y="206" width="7" height="7" rx="1" fill="#f0f0f0" stroke="#e0e0e0" stroke-width="0.75"/>
-                    <rect x="83" y="206" width="7" height="7" rx="1" fill="#f0f0f0" stroke="#e0e0e0" stroke-width="0.75"/>
-                    <rect x="92" y="206" width="7" height="7" rx="1" fill="#f0f0f0" stroke="#e0e0e0" stroke-width="0.75"/>
-                    <line x1="14" y1="217" x2="186" y2="217" stroke="#f0f0f0" stroke-width="1"/>
-                    <text x="57" y="231" text-anchor="middle" font-family="'Noto Sans JP',Arial" font-size="13" font-weight="500" fill="#0a1628">12</text>
-                    <text x="57" y="242" text-anchor="middle" font-family="'Noto Sans JP',Arial" font-size="5" fill="#aab0c0">総出席</text>
-                    <line x1="100" y1="221" x2="100" y2="245" stroke="#f0f0f0" stroke-width="1"/>
-                    <text x="100" y="231" text-anchor="middle" font-family="'Noto Sans JP',Arial" font-size="9" font-weight="500" fill="#0a1628">白帯</text>
-                    <text x="100" y="242" text-anchor="middle" font-family="'Noto Sans JP',Arial" font-size="5" fill="#aab0c0">現在の帯</text>
-                    <line x1="143" y1="221" x2="143" y2="245" stroke="#f0f0f0" stroke-width="1"/>
-                    <text x="162" y="231" text-anchor="middle" font-family="'Noto Sans JP',Arial" font-size="13" font-weight="500" fill="#0a1628">3</text>
-                    <text x="162" y="242" text-anchor="middle" font-family="'Noto Sans JP',Arial" font-size="5" fill="#aab0c0">在籍か月</text>
-                    <line x1="14" y1="248" x2="186" y2="248" stroke="#f0f0f0" stroke-width="1"/>
-                    <rect x="14" y="249" width="172" height="34" fill="#fafafa"/>
-                    <text x="22" y="260" font-family="'Noto Sans JP',Arial" font-size="5" font-weight="300" letter-spacing="2" fill="#aab0c0">MEMBER ID</text>
-                    <text x="22" y="271" font-family="'Noto Sans JP',Arial" font-size="9.5" font-weight="400" letter-spacing="2" fill="#c9a96e">AMB-0000</text>
-                    <text x="22" y="279" font-family="Arial" font-size="5" fill="#aab0c0">入会日　2026.10.01</text>
-                    <rect x="143" y="252" width="30" height="30" rx="4" fill="white" stroke="#e8e8e8" stroke-width="0.75"/>
-                    <rect x="146" y="255" width="9" height="9" rx="1" fill="#0a1628"/>
-                    <rect x="148" y="257" width="5" height="5" fill="white"/>
-                    <rect x="158" y="255" width="9" height="9" rx="1" fill="#0a1628"/>
-                    <rect x="160" y="257" width="5" height="5" fill="white"/>
-                    <rect x="146" y="267" width="9" height="9" rx="1" fill="#0a1628"/>
-                    <rect x="148" y="269" width="5" height="5" fill="white"/>
-                    <rect x="157" y="258" width="2" height="2" fill="#0a1628"/>
-                    <rect x="159" y="265" width="2" height="2" fill="#0a1628"/>
-                    <rect x="157" y="269" width="3" height="2" fill="#0a1628"/>
-                    <rect x="157" y="272" width="2" height="2" fill="#0a1628"/>
-                    <rect x="159" y="274" width="4" height="2" fill="#0a1628"/>
-                    <rect x="157" y="267" width="2" height="2" fill="#0a1628"/>
-                    <rect x="160" y="269" width="3" height="4" fill="#0a1628"/>
-                </g>
-                <!-- Attendance -->
-                <rect x="15" y="288" width="172" height="101" rx="8" fill="rgba(10,22,40,0.07)"/>
-                <rect x="14" y="287" width="172" height="101" rx="8" fill="white"/>
-                <g clip-path="url(#mobAttClip)">
-                    <rect x="14" y="287" width="172" height="19" fill="#0a1628"/>
-                    <text x="22" y="300" font-family="'Noto Sans JP',Arial" font-size="7.5" font-weight="300" letter-spacing="3" fill="#c9a96e">ATTENDANCE</text>
-                    <rect x="22" y="308" width="17" height="10" rx="5" fill="none" stroke="#d0d5e0" stroke-width="0.75"/>
-                    <text x="30" y="316" text-anchor="middle" font-family="'Noto Sans JP',Arial" font-size="5" fill="#aab0c0">5月</text>
-                    <rect x="43" y="308" width="17" height="10" rx="5" fill="none" stroke="#d0d5e0" stroke-width="0.75"/>
-                    <text x="51" y="316" text-anchor="middle" font-family="'Noto Sans JP',Arial" font-size="5" fill="#aab0c0">6月</text>
-                    <rect x="64" y="308" width="17" height="10" rx="5" fill="#0a1628"/>
-                    <text x="72" y="316" text-anchor="middle" font-family="'Noto Sans JP',Arial" font-size="5" fill="white">7月</text>
-                    <text x="46" y="328" text-anchor="middle" font-family="Arial" font-size="5.5" fill="#e74c3c">日</text>
-                    <text x="64" y="328" text-anchor="middle" font-family="Arial" font-size="5.5" fill="#aab0c0">月</text>
-                    <text x="82" y="328" text-anchor="middle" font-family="Arial" font-size="5.5" fill="#aab0c0">火</text>
-                    <text x="100" y="328" text-anchor="middle" font-family="Arial" font-size="5.5" fill="#aab0c0">水</text>
-                    <text x="118" y="328" text-anchor="middle" font-family="Arial" font-size="5.5" fill="#aab0c0">木</text>
-                    <text x="136" y="328" text-anchor="middle" font-family="Arial" font-size="5.5" fill="#3a5fc8">金</text>
-                    <text x="154" y="328" text-anchor="middle" font-family="Arial" font-size="5.5" fill="#3a5fc8">土</text>
-                    <text x="100" y="340" text-anchor="middle" font-family="Arial" font-size="6" fill="#aab0c0">1</text>
-                    <text x="118" y="340" text-anchor="middle" font-family="Arial" font-size="6" fill="#aab0c0">2</text>
-                    <text x="136" y="340" text-anchor="middle" font-family="Arial" font-size="6" fill="#aab0c0">3</text>
-                    <circle cx="154" cy="337" r="6.5" fill="#0a1628"/>
-                    <text x="154" y="340" text-anchor="middle" font-family="Arial" font-size="6" fill="white">4</text>
-                    <circle cx="46" cy="351" r="6.5" fill="#0a1628"/>
-                    <text x="46" y="354" text-anchor="middle" font-family="Arial" font-size="6" fill="white">5</text>
-                    <text x="64" y="354" text-anchor="middle" font-family="Arial" font-size="6" fill="#aab0c0">6</text>
-                    <text x="82" y="354" text-anchor="middle" font-family="Arial" font-size="6" fill="#aab0c0">7</text>
-                    <text x="100" y="354" text-anchor="middle" font-family="Arial" font-size="6" fill="#aab0c0">8</text>
-                    <text x="118" y="354" text-anchor="middle" font-family="Arial" font-size="6" fill="#aab0c0">9</text>
-                    <text x="136" y="354" text-anchor="middle" font-family="Arial" font-size="6" fill="#aab0c0">10</text>
-                    <circle cx="154" cy="351" r="6.5" fill="#0a1628"/>
-                    <text x="154" y="354" text-anchor="middle" font-family="Arial" font-size="6" fill="white">11</text>
-                    <circle cx="46" cy="365" r="6.5" fill="#0a1628"/>
-                    <text x="46" y="368" text-anchor="middle" font-family="Arial" font-size="6" fill="white">12</text>
-                    <text x="64" y="368" text-anchor="middle" font-family="Arial" font-size="6" fill="#aab0c0">13</text>
-                    <text x="82" y="368" text-anchor="middle" font-family="Arial" font-size="6" fill="#aab0c0">14</text>
-                    <text x="100" y="368" text-anchor="middle" font-family="Arial" font-size="6" fill="#aab0c0">15</text>
-                    <text x="118" y="368" text-anchor="middle" font-family="Arial" font-size="6" fill="#aab0c0">16</text>
-                    <text x="136" y="368" text-anchor="middle" font-family="Arial" font-size="6" fill="#aab0c0">17</text>
-                    <circle cx="154" cy="365" r="6.5" fill="#0a1628"/>
-                    <text x="154" y="368" text-anchor="middle" font-family="Arial" font-size="6" fill="white">18</text>
-                    <circle cx="46" cy="379" r="6.5" fill="#0a1628"/>
-                    <text x="46" y="382" text-anchor="middle" font-family="Arial" font-size="6" fill="white">19</text>
-                    <text x="64" y="382" text-anchor="middle" font-family="Arial" font-size="6" fill="#aab0c0">20</text>
-                    <text x="82" y="382" text-anchor="middle" font-family="Arial" font-size="6" fill="#aab0c0">21</text>
-                    <text x="100" y="382" text-anchor="middle" font-family="Arial" font-size="6" fill="#aab0c0">22</text>
-                    <circle cx="118" cy="379" r="6.5" fill="none" stroke="#c9a96e" stroke-width="1.5"/>
-                    <text x="118" y="382" text-anchor="middle" font-family="Arial" font-size="6" fill="#6a7a9a">23</text>
-                    <text x="136" y="382" text-anchor="middle" font-family="Arial" font-size="6" fill="#d0d5e0">24</text>
-                    <text x="154" y="382" text-anchor="middle" font-family="Arial" font-size="6" fill="#d0d5e0">25</text>
-                </g>
-                <rect x="80" y="394" width="40" height="3" rx="1.5" fill="rgba(255,255,255,0.12)"/>
-            </svg>
+    <section class="group">
+        <div class="group-head"><span class="eyebrow">Every Class</span><h2>毎回の練習に</h2></div>
+        <div class="cards">
+            <div class="card"><h3>デジタル会員証</h3><p>帯・出席回数・在籍期間が、いつでもスマホで見られます。</p></div>
+            <div class="card"><h3>QRチェックイン</h3><p>道場のタブレットに、アプリのQRをかざすだけで出席登録。</p></div>
+            <div class="card"><h3>次のクラス・スケジュール</h3><p>次のクラスと、休講・時間変更もアプリでわかります。</p></div>
+            <div class="card"><h3>出席カレンダー</h3><p>練習に来た日が、カレンダーでひと目でわかります。</p></div>
         </div>
+    </section>
 
-        <!-- Feature Cards -->
-        <div class="app-features">
-            <div class="feature-card">
-                <div class="feature-icon">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="14" x2="10" y2="14"/></svg>
-                </div>
-                <div class="feature-tag">DIGITAL ID</div>
-                <div class="feature-title">デジタル会員証</div>
-                <p class="feature-desc">帯・ストライプ・在籍期間・総出席数をいつでも確認。白帯からの軌跡が全部残ります。</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h3v-3m0 3v3m-3 0h3"/></svg>
-                </div>
-                <div class="feature-tag">QR CHECK-IN</div>
-                <div class="feature-title">QRチェックイン</div>
-                <p class="feature-desc">スマホのQRコードを道場のタブレットにかざすだけ。受付がスムーズに完了します。</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                </div>
-                <div class="feature-tag">ATTENDANCE</div>
-                <div class="feature-title">出席カレンダー</div>
-                <p class="feature-desc">直近3か月の出席履歴をカレンダーで表示。「今月何回来たか」が一目でわかります。</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                </div>
-                <div class="feature-tag">NEWS &amp; SCHEDULE</div>
-                <div class="feature-title">お知らせ・スケジュール</div>
-                <p class="feature-desc">スケジュール変更・大会情報・道場からのお知らせをアプリ内でいつでも確認できます。</p>
-            </div>
-            <div class="feature-card" style="grid-column:1 / -1;">
-                <div class="feature-icon">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                </div>
-                <div class="feature-tag">MESSAGE</div>
-                <div class="feature-title">道場長へメッセージ</div>
-                <p class="feature-desc">技の質問やちょっとした相談を、アプリからいつでも道場長へ。写真も送れて、返事はアプリとメールでお知らせします（道場長・スタッフだけが見られます）。</p>
-            </div>
+    <section class="group">
+        <div class="group-head"><span class="eyebrow">Your Progress</span><h2>続けた時間を、残す</h2></div>
+        <div class="cards">
+            <div class="card"><span class="new">NEW</span><h3>練習ノート</h3><p>習った技やできたことを、写真つきで残せます。わからないことは、そのまま道場長に聞けます。</p></div>
+            <div class="card"><span class="new">NEW</span><h3>わたしの歩み</h3><p>通うたびに、会員カードのマークが少しずつ育ちます。練習を重ねると記念のワッペンも。中身は入会してからのお楽しみです。</p></div>
+            <div class="card"><h3>戦歴</h3><p>試合の結果を記録できます。機種変更しても消えません。</p></div>
         </div>
+    </section>
 
-    </div><!-- /.app-showcase -->
-
-    <!-- How to use -->
-    <div class="how-section">
-        <p class="how-title">How to Start — 使い方</p>
-        <div class="how-steps">
-            <div class="how-step">
-                <div class="how-num">1</div>
-                <div class="how-step-title">LINEで友だち追加</div>
-                <div class="how-step-desc">友だち追加で、デモアプリのリンクが届きます。</div>
-            </div>
-            <div class="how-step">
-                <div class="how-num">2</div>
-                <div class="how-step-title">入会時にアカウント発行</div>
-                <div class="how-step-desc">入会時にGoogleアカウントでログインするだけで利用開始。</div>
-            </div>
-            <div class="how-step">
-                <div class="how-num">3</div>
-                <div class="how-step-title">毎回QRでチェックイン</div>
-                <div class="how-step-desc">道場のタブレットにQRをかざすだけ。出席が自動記録され、カレンダーに反映されます。</div>
-            </div>
+    <section class="group">
+        <div class="group-head"><span class="eyebrow">Stay Connected</span><h2>道場と、つながる</h2></div>
+        <div class="cards">
+            <div class="card"><h3>道場長へメッセージ</h3><p>質問や相談を、ひとことから気軽に。写真も送れます。返事はアプリとメールでお知らせします。</p></div>
+            <div class="card"><h3>道場ニュース</h3><p>道場からのお知らせが届きます。</p></div>
+            <div class="card"><span class="new">NEW</span><h3>今後の試合</h3><p>九州・全国・世界の大会と、はじめての試合ガイド。出るかどうかは自由です。</p></div>
+            <div class="card"><h3>ルール・マナー・道着の選び方</h3><p>はじめての方が知っておきたいことを、アプリでいつでも見返せます。</p></div>
         </div>
-    </div>
+    </section>
 
-    <!-- CTA -->
+    <section class="how">
+        <div class="group-head"><span class="eyebrow">How to Start</span><h2>使いはじめるまで</h2></div>
+        <div class="steps">
+            <div class="step"><div class="step-num">STEP 1</div><h3>LINEで友だち追加</h3><p>デモ（簡易版）のリンクが届きます。アプリの雰囲気を体験できます。</p></div>
+            <div class="step"><div class="step-num">STEP 2</div><h3>入会時に、Googleでログイン</h3><p>入会の手続きのときに、Googleアカウントでログインするだけで使いはじめられます。</p></div>
+            <div class="step"><div class="step-num">STEP 3</div><h3>毎回、QRでチェックイン</h3><p>道場の入口のタブレットにQRをかざすだけ。出席がカレンダーに記録されます。</p></div>
+        </div>
+    </section>
+
     <div class="app-cta">
-        <p>まずはLINE登録でデモを体験してみてください。</p>
-        <a href="https://lin.ee/67nT6Qw2" target="_blank" rel="noopener" class="btn-line">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.07 2 11.1c0 2.652 1.228 5.025 3.168 6.67l-.52 3.49a.4.4 0 0 0 .574.42l3.893-2.05A11.3 11.3 0 0 0 12 20.2c5.523 0 10-4.07 10-9.1S17.523 2 12 2z"/></svg>
-            LINEで「入会金無料希望」と送信で入会金無料（先着10名・12/31まで）
-        </a>
-        <br>
+        <div class="k">まずは一度、道場へ。</div>
+        <div class="s">体験は無料です。アプリは、入会したその日から使えます。</div>
+        <div class="btns">
+            <a href="taiken.html" class="btn-gold" data-ga-event="cta_click" data-ga-location="app" data-ga-text="無料体験を予約する">無料体験を予約する</a>
+            <a href="https://lin.ee/67nT6Qw2" target="_blank" rel="noopener" class="btn-line">LINEでデモを試す</a>
+        </div>
         <a href="index.html" class="back-link">← トップページに戻る</a>
     </div>
 
-</div><!-- /.container -->
+</main>
 
-<!-- ===== FOOTER ===== -->
 <footer>
     <div class="container" style="text-align:center;">
         <p style="margin-bottom:8px;">AMBIs Jiu-Jitsu Academy — 熊本市中央区水前寺 / 2026年11月22日オープン</p>
@@ -494,22 +209,6 @@
     </div>
 </footer>
 
-<!-- 計測：LINE・電話クリック（GA4） -->
-<script>
-(function(){
-    if (typeof gtag !== 'function') return;
-    var page = location.pathname.replace(/^\/|\.html$/g, '') || 'top';
-    document.addEventListener('click', function(e){
-        var a = e.target.closest ? e.target.closest('a') : null; if (!a) return;
-        var h = a.getAttribute('href') || '';
-        if (h.indexOf('lin.ee') > -1 || h.indexOf('line.me') > -1) {
-            gtag('event', 'line_click', { cta_location: page, cta_text: (a.textContent || '').trim().slice(0, 40), link_destination: h });
-        } else if (h.indexOf('tel:') === 0) {
-            gtag('event', 'phone_click', { cta_location: page });
-        }
-    }, true);
-})();
-</script>
 <!-- 計測：LINEボタン・電話タップ（全ページ共通・GA4） -->
 <script src="ga-events.js" defer></script>
 </body>
