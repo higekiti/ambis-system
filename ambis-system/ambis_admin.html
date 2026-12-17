@@ -4464,6 +4464,7 @@ function renderTrialList(){
         <td><div class="action-btns">
           ${t.date&&t.date>=localDateStr()?calBtnHtml(t):''}
           ${t.memberId?`<span style="font-size:10px;color:var(--text-muted);align-self:center;">会員 ${escapeHtml(t.memberId)}</span>`:`<button class="btn btn-ghost btn-sm" onclick="startJoinFromTrial('${t.id}')" title="この記録の情報を会員登録に転記">入会登録へ</button>`}
+          ${t.memberId?'':`<button class="btn btn-ghost btn-sm" onclick="openTrialModal('again','${t.id}')" title="この方の情報を使って、新しい日時で登録します">もう一度登録</button>`}
           <button class="btn btn-ghost btn-sm" onclick="openTrialModal('edit','${t.id}')">編集</button>
           <button class="btn btn-ghost btn-sm" onclick="openTrialDeleteModal('${t.id}')">削除</button>
         </div></td>
@@ -4571,6 +4572,29 @@ function openTrialModal(mode,id){
     toggleReferrerRow();
     document.getElementById('tr-paste-wrap').style.display='none';
     document.getElementById('tr-join-btn').style.display = t.memberId ? 'none' : 'inline-block';
+  } else if(mode==='again'&&id){
+    // 過去の記録から、もう一度登録（お名前・連絡先・帯などを引き継ぎ、日時は新しく選ぶ）
+    const t=trialVisitors.find(x=>x.id===id);
+    if(!t) return;
+    document.getElementById('modal-trial-title').textContent='もう一度登録（前回の情報から）';
+    document.getElementById('tr-type').value='visitor';   // 2回目からはビジター（無料体験は1回）
+    const v=(k,x)=>{ document.getElementById(k).value=x||''; };
+    v('tr-name',t.name); v('tr-kana',t.kana); v('tr-phone',t.phone); v('tr-email',t.email);
+    v('tr-dojo',t.dojo); v('tr-belt',t.belt); v('tr-health',t.health);
+    v('tr-gender',t.gender); v('tr-age',t.age); v('tr-height',t.height); v('tr-weight',t.weight); v('tr-exp',t.experience);
+    document.getElementById('tr-source-type').value=t.sourceType||'SNS';
+    v('tr-referrer',t.referrer); v('tr-source-other',t.sourceOther);
+    document.getElementById('tr-date').value='';
+    buildTrialClassOptions('');
+    const pd=t.date?t.date.replace(/-/g,'/'):'';
+    v('tr-note', pd?`前回：${pd}（${t.type==='trial'?'体験':'ビジター'}）`:'');
+    toggleDojoLabel();
+    updateTrialGiOptions(t.giRental||'');
+    document.getElementById('tr-fee').value = DEFAULT_TRIAL_FEE + (TRIAL_GI_RENT_FEE[document.getElementById('tr-gi').value]||0);
+    toggleReferrerRow();
+    document.getElementById('tr-join-btn').style.display='none';
+    document.getElementById('tr-paste-wrap').style.display='none';
+    setTimeout(()=>{ const d=document.getElementById('tr-date'); if(d) d.focus(); },200);
   } else {
     document.getElementById('tr-join-btn').style.display='none';
     document.getElementById('tr-paste-wrap').style.display='block';
