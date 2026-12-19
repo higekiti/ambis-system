@@ -50,6 +50,14 @@ body{background:radial-gradient(120% 90% at 50% 35%,#16365f 0%,var(--navy-deep) 
 .bar{width:min(78vw,1300px);height:5px;background:rgba(255,255,255,.08);border-radius:3px;margin-top:3vh;overflow:hidden;}
 .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#a9874f,var(--gold),var(--gold-light));transition:width .25s linear;}
 .next-up{margin-top:2vh;font-size:clamp(12px,1.8vh,20px);color:var(--muted);letter-spacing:2px;min-height:1.5em;}
+/* 設定画面（操作パネルが出ているとき）：パネルの高さの分だけ小さくして、上下の文字と重ならないように */
+.stage{overflow:hidden;}
+body:not(.monitor) .time{font-size:clamp(64px,min(26vw,33vh),480px);margin:.4vh 0;}
+body:not(.monitor) .phase{font-size:clamp(16px,2.6vh,34px);}
+body:not(.monitor) .round{font-size:clamp(16px,3vh,40px);}
+body:not(.monitor) .bar{margin-top:1.6vh;}
+body:not(.monitor) .next-up{margin-top:1vh;}
+@media (max-height:640px){body:not(.monitor) .time{font-size:clamp(56px,min(24vw,28vh),400px);}body:not(.monitor) .next-up{display:none;}}
 
 /* 状態ごとの色 */
 body.st-rest .time{color:var(--rest);}
@@ -338,6 +346,7 @@ body.remote-mode .remote{display:flex;flex-direction:column;min-height:100vh;min
       <div class="r-set-row" id="r-set-rdrow"><span class="lbl">ラウンド</span><input type="number" id="r-rd" min="1" max="99" inputmode="numeric"><span class="u">回</span><label class="fr"><input type="checkbox" id="r-free"> FREE</label></div>
       <button class="r-set-apply" id="r-set-apply">この時間にする</button>
     </div>
+    <button class="r-btn" id="r-monitor">▣ モニターを全画面表示にする</button>
     <button class="r-btn" id="r-idle">☰ モニターをスケジュール画面にする</button>
     <div class="r-foot"><span id="r-user"></span>　<button class="link-btn" id="r-logout">ログアウト</button></div>
   </div>
@@ -574,6 +583,8 @@ setInterval(()=>{
 {const f=phaseEnd;phaseEnd=function(){f();notify();};}
 {const f=readInputs;readInputs=function(){f();notify();};}
 {const f=idleOn;idleOn=function(){f();notify();};}
+{const f=monitorOn;monitorOn=function(){f();notify();};}
+{const f=monitorOff;monitorOff=function(){f();notify();};}
 {const f=activity;activity=function(){const w=document.body.classList.contains('idle-on');f();if(w)notify();};}
 // ── スマホ（リモコン）からの操作を受ける窓口 ──
 window.AMBIS_TIMER={
@@ -586,6 +597,7 @@ window.AMBIS_TIMER={
     else if(a==='preset')applyPreset(+arg);
     else if(a==='mode'&&PRESETS[arg])setMode(arg);
     else if(a==='idle'){if(arg)idleOn();else activity();}
+    else if(a==='monitor'){ if(document.body.classList.contains('idle-on')) activity(); if(arg)monitorOn();else monitorOff(); }
     else if(a==='set'&&arg){   // スマホから時間を指定（1ラウンドの分・秒、休憩秒、ラウンド数、FREE）
       const w=Math.round(+arg.work||0), r=Math.round(+arg.rest||0), n=Math.round(+arg.rounds||0);
       if(w>=5) S.work=Math.min(w,99*60+59);
@@ -596,7 +608,7 @@ window.AMBIS_TIMER={
   state(){return{mode:S.mode,phase:S.phase,running:S.running,
     remain:S.running?Math.max(0,(S.endAt-performance.now())/1000):S.remain,
     round:S.round,rounds:S.rounds,free:S.free,work:S.work,rest:S.rest,preset:S.preset,
-    idle:document.body.classList.contains('idle-on'),warnSec:+$('in-warnsec').value};}
+    idle:document.body.classList.contains('idle-on'),monitor:document.body.classList.contains('monitor'),warnSec:+$('in-warnsec').value};}
 };
 
 // ── イベント ──
@@ -728,6 +740,7 @@ function setupRemote(){
   $('r-start').onclick=()=>send('toggle');
   document.querySelectorAll('.r-mode').forEach(b=>b.onclick=()=>send('mode',b.dataset.m));
   $('r-idle').onclick=()=>send('idle',!(st&&st.idle));
+  $('r-monitor').onclick=()=>send('monitor',!(st&&st.monitor));
   // ── 時間の指定（CUSTOM）──
   let setDirty=false;   // 入力中はモニターの値で上書きしない
   ['r-wm','r-ws','r-rs','r-rd','r-free'].forEach(id=>{ $(id).addEventListener('input',()=>{setDirty=true;}); $(id).addEventListener('change',()=>{setDirty=true;}); });
@@ -765,6 +778,7 @@ function setupRemote(){
     const alive=Date.now()-(st.updatedAt||0)<90000;
     $('r-dot').classList.toggle('on',alive); $('r-conn').textContent=alive?'モニター接続中':'モニター応答なし';
     $('r-idle').textContent=st.idle?'⏱ モニターをタイマー画面に戻す':'☰ モニターをスケジュール画面にする';
+    $('r-monitor').textContent=st.monitor?'⚙ モニターを設定画面に戻す':'▣ モニターを全画面表示にする';
   }
   function renderStatic(){
     if(!st) return;
