@@ -24,8 +24,8 @@ window.AMBIS_CHAT = {
   /* 季節のアイコン（期間中だけ、チャットのアイコンを差し替える。start〜end は月-日。期間外はいつものアイコン）
      新しい季節を足すときは、画像を作ってここに1行追加する */
   seasonalIcons: [
-    { name: 'クリスマス', start: '12-01', end: '12-25', image: 'chat-mark-xmas.png' }
-    // 例）{ name: 'お正月', start: '12-26', end: '01-07', image: 'chat-mark-newyear.png' }
+    { name: 'クリスマス', start: '12-01', end: '12-25', image: 'chat-mark-xmas.png' },
+    { name: 'お正月', start: '01-01', end: '01-31', image: 'chat-mark-newyear.png' }
   ],
 
   /* 今月のお知らせ（月が変わったら差し替え。空にすると出ません） */
