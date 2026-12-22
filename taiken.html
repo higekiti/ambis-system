@@ -522,7 +522,14 @@
                             <input type="number" id="t-age" min="5" max="99" inputmode="numeric" placeholder="例：35" oninput="checkAge('t')">
                         </div>
                     </div>
-                    <p class="f-note warn is-hidden" id="t-age-note" style="margin:-10px 0 16px;">18歳未満の方は、保護者の方の同意が必要です。詳しくは、ご予約後にご連絡します。</p>
+                    <label class="check-item" style="margin:-6px 0 14px;"><input type="checkbox" id="t-minor" onchange="checkAge('t')"> 18歳未満です（中学生・高校生の方）</label>
+                    <p class="f-note warn is-hidden" id="t-age-note" style="margin:-6px 0 16px;">18歳未満の方は、保護者の方の同意が必要です。保護者の方がご入力ください（メール・電話番号は保護者の方の連絡先をお願いします）。</p>
+                    <div class="f-row is-hidden" id="t-guardian-row">
+                        <label class="f-label" for="t-guardian">保護者のお名前<span class="req">必須</span></label>
+                        <input type="text" id="t-guardian" placeholder="例：山田 花子">
+                        <p class="f-note">上の「お名前」には、参加するお子さまのお名前をご入力ください。</p>
+                        <label class="check-item" style="margin-top:10px;"><input type="checkbox" id="t-guardian-agree"> 保護者として、体験への参加に同意します<span class="req">必須</span></label>
+                    </div>
                     <div class="f-row">
                         <label class="f-label">道着・帯<span class="req">必須</span></label>
                         <div class="radio-group col">
@@ -619,7 +626,14 @@
                             <input type="number" id="d-age" min="5" max="99" inputmode="numeric" placeholder="例：35" oninput="checkAge('d')">
                         </div>
                     </div>
-                    <p class="f-note warn is-hidden" id="d-age-note" style="margin:-10px 0 16px;">18歳未満の方は、保護者の方の同意が必要です。詳しくは、お申込み後にご連絡します。</p>
+                    <label class="check-item" style="margin:-6px 0 14px;"><input type="checkbox" id="d-minor" onchange="checkAge('d')"> 18歳未満です（中学生・高校生の方）</label>
+                    <p class="f-note warn is-hidden" id="d-age-note" style="margin:-6px 0 16px;">18歳未満の方は、保護者の方の同意が必要です。保護者の方がご入力ください（メール・電話番号は保護者の方の連絡先をお願いします）。</p>
+                    <div class="f-row is-hidden" id="d-guardian-row">
+                        <label class="f-label" for="d-guardian">保護者のお名前<span class="req">必須</span></label>
+                        <input type="text" id="d-guardian" placeholder="例：山田 花子">
+                        <p class="f-note">上の「お名前」には、参加するお子さまのお名前をご入力ください。</p>
+                        <label class="check-item" style="margin-top:10px;"><input type="checkbox" id="d-guardian-agree"> 保護者として、練習への参加に同意します<span class="req">必須</span></label>
+                    </div>
                     <div class="f-row">
                         <label class="f-label">道着・帯<span class="req">必須</span></label>
                         <div class="radio-group col">
@@ -804,7 +818,8 @@
     function toggleBelt(prefix){ document.getElementById(prefix+'-belt-row').classList.toggle('is-hidden', radioVal(prefix+'-exp')!=='柔術の経験あり'); }
     function toggleSize(prefix){ const g=radioVal(prefix+'-gi'); document.getElementById(prefix+'-size-row').classList.toggle('is-hidden', !(g==='無料レンタル希望'||g.indexOf('道着＋帯')===0)); }
     function toggleReferrer(prefix){ const v=document.getElementById(prefix+'-source').value; document.getElementById(prefix+'-referrer-row').classList.toggle('is-hidden', !(v==='友人・知人の紹介'||v==='既存会員の紹介')); }
-    function checkAge(prefix){ const a=parseInt(document.getElementById(prefix+'-age').value,10); document.getElementById(prefix+'-age-note').classList.toggle('is-hidden', !(a>0&&a<18)); }
+    function isMinor(prefix){ const a=parseInt(document.getElementById(prefix+'-age').value,10); return (a>0&&a<18) || document.getElementById(prefix+'-minor').checked; }
+    function checkAge(prefix){ const m=isMinor(prefix); [prefix+'-age-note',prefix+'-guardian-row'].forEach(id=>document.getElementById(id).classList.toggle('is-hidden', !m)); }
 
     // Init
     switchTab('taiken');
@@ -834,6 +849,8 @@
             if (!radioVal('t-exp')) missing.push('柔術の経験');
             if (!radioVal('t-gi'))  missing.push('道着・帯');
             if (!document.getElementById('t-agree').checked) missing.push('参加前の確認（チェック）');
+            if (isMinor('t') && !val('t-guardian')) missing.push('保護者のお名前');
+            if (isMinor('t') && !document.getElementById('t-guardian-agree').checked) missing.push('保護者の同意（チェック）');
         } else if (currentTab === 'dejugi') {
             if (!val('d-dojo'))  missing.push('所属道場');
             if (!val('d-belt'))  missing.push('帯の色');
@@ -841,6 +858,8 @@
             if (!val('d-class')) missing.push('希望クラス');
             if (!radioVal('d-gi')) missing.push('道着・帯');
             if (!document.getElementById('d-agree').checked) missing.push('参加前の確認（チェック）');
+            if (isMinor('d') && !val('d-guardian')) missing.push('保護者のお名前');
+            if (isMinor('d') && !document.getElementById('d-guardian-agree').checked) missing.push('保護者の同意（チェック）');
         }
         if (missing.length) {
             alert('次の項目を入力してください：\n・' + missing.join('\n・'));
@@ -880,6 +899,7 @@
             }
             if (val(p+'-gender')) lines.push(`【性別】${val(p+'-gender')}`);
             if (val(p+'-age'))    lines.push(`【年齢】${val(p+'-age')}歳`);
+            if (isMinor(p)) lines.push(`【保護者】${val(p+'-guardian')}（参加に同意）`);
             lines.push(`【道着】${radioVal(p+'-gi')}`);
             if (!document.getElementById(p+'-size-row').classList.contains('is-hidden')) {
                 if (val(p+'-height')) lines.push(`【身長】${val(p+'-height')}cm`);
