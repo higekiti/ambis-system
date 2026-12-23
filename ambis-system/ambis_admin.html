@@ -1521,8 +1521,8 @@ function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(
       </div>
       <div id="exc-time-row" style="display:none;">
         <div class="form-row-2">
-          <div><label>変更後の開始時間</label><input type="time" id="exc-start" value="19:00"></div>
-          <div><label>変更後の終了時間</label><input type="time" id="exc-end" value="20:00"></div>
+          <div><label id="exc-start-lbl">変更後の開始時間</label><input type="time" id="exc-start" value="19:00"></div>
+          <div><label id="exc-end-lbl">変更後の終了時間</label><input type="time" id="exc-end" value="20:00"></div>
         </div>
       </div>
       <div class="form-row"><label>メモ（会員アプリに表示されます）</label>
@@ -3588,7 +3588,7 @@ function renderExceptions(){
     td3.style.fontSize='12px'; td3.textContent=(e.targetClass||'すべてのクラス')+(e.targetStart?`（${e.targetStart}〜の回）`:'');
     const td4=document.createElement('td');
     td4.style.fontSize='12px';
-    td4.textContent=e.type==='change'&&e.newStart?`${e.newStart}〜${e.newEnd}`:'―';
+    td4.textContent=(e.type==='change'||e.type==='extra')&&e.newStart?`${e.newStart}〜${e.newEnd}`:'―';
     const td5=document.createElement('td');
     td5.style.fontSize='12px'; td5.style.color='var(--text-secondary)';
     td5.textContent=e.note||'';
@@ -3606,7 +3606,10 @@ function renderExceptions(){
 
 function toggleExcType(){
   const t=document.getElementById('exc-type').value;
-  document.getElementById('exc-time-row').style.display=(t==='change')?'block':'none';
+  document.getElementById('exc-time-row').style.display=(t==='change'||t==='extra')?'block':'none';
+  // 臨時開催は「開始・終了時間」、時間変更は「変更後の開始・終了時間」
+  document.getElementById('exc-start-lbl').textContent = t==='extra' ? '開始時間' : '変更後の開始時間';
+  document.getElementById('exc-end-lbl').textContent   = t==='extra' ? '終了時間' : '変更後の終了時間';
 }
 function toggleExcClassOther(){
   const v=document.getElementById('exc-class').value;
@@ -3640,10 +3643,10 @@ function openExceptionModal(id){
     } else {
       document.getElementById('exc-class').value=e.targetClass||'';
     }
-    if(e.type==='change'){
+    if(e.type==='change'||e.type==='extra'){
       document.getElementById('exc-start').value=e.newStart||'19:00';
       document.getElementById('exc-end').value=e.newEnd||'20:00';
-      document.getElementById('exc-time-row').style.display='block';
+      toggleExcType();
     }
     document.getElementById('exc-note').value=e.note||'';
     __slot=e.targetStart||'';
@@ -3906,8 +3909,8 @@ function saveException(){
   const data={
     date, type, targetClass,
     targetStart: (document.getElementById('exc-slot-row').style.display!=='none' && targetClass) ? document.getElementById('exc-slot').value : '',
-    newStart: type==='change'?document.getElementById('exc-start').value:'',
-    newEnd:   type==='change'?document.getElementById('exc-end').value:'',
+    newStart: (type==='change'||type==='extra')?document.getElementById('exc-start').value:'',
+    newEnd:   (type==='change'||type==='extra')?document.getElementById('exc-end').value:'',
     note: document.getElementById('exc-note').value.trim(),
   };
   if(editingExceptionId){
