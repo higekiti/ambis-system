@@ -540,7 +540,7 @@ function dayListFor(dt){
     const chg=ex.find(e=>e.type==='change'&&hit(e,c)&&e.newStart);
     list.push(chg?{...c,s:chg.newStart,e:chg.newEnd||c.e,chg:true}:{...c});
   });
-  ex.filter(e=>e.type==='extra'&&e.newStart).forEach(e=>list.push({dow:dt.getDay(),s:e.newStart,e:e.newEnd||e.newStart,n:e.targetClass||'臨時開催',chg:true}));
+  ex.filter(e=>e.type==='extra'&&e.newStart).forEach(e=>list.push({dow:dt.getDay(),s:e.newStart,e:e.newEnd||e.newStart,n:e.targetClass||'臨時開催',extra:true}));
   return list.sort((a,b)=>a.s.localeCompare(b.s));
 }
 function dayList(dow){return SCHEDULE.filter(c=>c.dow===dow).sort((a,b)=>a.s.localeCompare(b.s));}
@@ -558,7 +558,7 @@ function renderIdle(){
     if(off===0&&toMin(c.e)<=nowMin){cls='past';bd='DONE';}
     else if(off===0&&toMin(c.s)<=nowMin){cls='now';bd='NOW';}
     else if(!nextMarked){cls='next';bd='NEXT';nextMarked=true;}
-    return `<div class="sch-row ${cls}"><div class="tm">${c.s}–${c.e}</div><div class="nm">${c.n}${c.chg?'<span style="font-size:.62em;opacity:.75;margin-left:.5em;">（時間変更）</span>':''}</div><div class="bd">${bd}</div></div>`;
+    return `<div class="sch-row ${cls}"><div class="tm">${c.s}–${c.e}</div><div class="nm">${c.n}${c.extra?'<span style="font-size:.62em;opacity:.75;margin-left:.5em;">（臨時開催）</span>':(c.chg?'<span style="font-size:.62em;opacity:.75;margin-left:.5em;">（時間変更）</span>':'')}</div><div class="bd">${bd}</div></div>`;
   }).join(''):'<div class="sch-empty">本日のクラスはありません</div>';
   // 1週間のクラス数
   let wk='';for(let i=0;i<7;i++){const dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);const n=dayListFor(dt).length;
