@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>柔術おみくじ 2027 | AMBIs Jiu-Jitsu Academy</title>
+<meta name="description" content="水引をほどいて、今年のひとことを引く。熊本・水前寺のブラジリアン柔術道場 AMBIs の、お正月の柔術おみくじです。">
+<link rel="canonical" href="https://ambis-jj.com/omikuji.html">
+<meta property="og:title" content="柔術おみくじ 2027｜AMBIs">
+<meta property="og:description" content="水引をほどいて、今年のひとことをどうぞ。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ambis-jj.com/omikuji.html">
+<meta property="og:image" content="https://ambis-jj.com/files/omikuji/ogp.jpg">
+<meta property="og:site_name" content="AMBIs Jiu-Jitsu Academy">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<!--LIVE-->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-9F3JKVRCG1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-9F3JKVRCG1');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;600;700&display=swap" rel="stylesheet">
+<!--/LIVE-->
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{--navy:#122E53;--navy-d:#0B1E38;--cream:#F4F1E9;--gold:#C8A769;--gold-t:#7B602D;--serif:'Noto Serif JP','Yu Mincho','YuMincho','Hiragino Mincho ProN',serif;--sans:'Noto Sans JP','Yu Gothic','YuGothic','Hiragino Sans',sans-serif}
+  body{font-family:var(--sans);color:#3D3028;line-height:1.8;background:var(--navy) url(files/omikuji/bg.jpg) center top/900px auto;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none} button{font-family:inherit;cursor:pointer}
+  .top{display:flex;justify-content:space-between;align-items:center;max-width:960px;margin:0 auto;padding:18px 20px 0;position:absolute;left:0;right:0;top:0;z-index:2}
+  .top img{height:54px;display:block}
+  .top a.home{font-size:13px;color:#fff;padding:10px 0}
+  .stage{position:relative;overflow:hidden;padding:72px 18px 56px;text-align:center}
+  .sun{position:absolute;width:250px;height:250px;border-radius:50%;top:34px;right:max(-84px,calc(50% - 400px));background:linear-gradient(180deg,rgba(203,90,54,.95) 10%,rgba(176,64,46,.6) 52%,rgba(150,46,40,0) 88%);filter:drop-shadow(0 0 40px rgba(220,110,60,.28))}
+  .head{position:relative;padding:26px 0 24px}
+  .head .k{font-size:12.5px;letter-spacing:.3em;color:var(--gold)}
+  .head h1{font-family:var(--serif);font-weight:600;font-size:34px;letter-spacing:.12em;color:#fff;line-height:1.5;margin-top:4px}
+  .head p{font-size:14.5px;color:rgba(244,241,233,.85)}
+
+  /* 結び文 */
+  .letter{position:relative;display:block;width:236px;height:372px;margin:6px auto 0;border:0;background:#F9F6EE url(files/omikuji/paper.jpg) center/cover;box-shadow:0 22px 50px rgba(3,12,28,.5),0 2px 5px rgba(3,12,28,.3);border-radius:2px;transition:transform .3s}
+  .letter::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(120,100,70,.10),transparent 7%,transparent 49.6%,rgba(120,100,70,.13) 50%,transparent 53%,transparent 94%,rgba(120,100,70,.08))}
+  .letter:hover{transform:translateY(-3px)}
+  .letter:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+  .letter .mark{position:absolute;top:26px;left:50%;height:88px;transform:translateX(-50%)}
+  .letter .ttl{position:absolute;bottom:38px;left:0;right:0;font-family:var(--serif);font-weight:600;font-size:24px;letter-spacing:.28em;text-indent:.28em;color:var(--navy)}
+  .knot{position:absolute;left:0;width:100%;top:50%;transform:translateY(-54%);filter:drop-shadow(0 4px 5px rgba(60,40,10,.28));transition:opacity .5s,transform .55s}
+  .tap{margin-top:26px;font-size:15px;color:#fff;letter-spacing:.06em}
+  .tap b{display:inline-block;font-weight:500;border-bottom:1px solid var(--gold);padding-bottom:3px}
+  .tap b{animation:breath 2.8s ease-in-out infinite}
+  @keyframes breath{0%,100%{opacity:1}50%{opacity:.2}}
+  .opening .letter{animation:sway .74s ease}
+  .untie .knot{opacity:0;transform:translateY(-54%) scale(1.25)}
+  .opening .tap{visibility:hidden}
+  @keyframes sway{0%,100%{transform:rotate(0)}20%{transform:rotate(-3deg)}45%{transform:rotate(2.6deg)}70%{transform:rotate(-1.6deg)}}
+
+  /* おみくじの紙 */
+  .slip{display:none;position:relative;width:min(364px,100%);margin:0 auto;background:#F9F6EE url(files/omikuji/paper.jpg) center/cover;box-shadow:0 22px 50px rgba(3,12,28,.5);padding:12px;animation:unfold .85s cubic-bezier(.2,.7,.2,1);color:var(--navy)}
+  @keyframes unfold{from{clip-path:inset(0 50% 0 50%);opacity:.5}to{clip-path:inset(0 0 0 0);opacity:1}}
+  .in{border:1px solid rgba(168,138,80,.65);padding:20px 16px 18px}
+  .slip .mark{height:78px;display:block;margin:0 auto 8px}
+  .slip .yr{font-size:12px;letter-spacing:.2em;color:var(--gold-t)}
+  .luck{font-family:var(--serif);font-weight:700;font-size:66px;line-height:1.25;letter-spacing:.1em;text-indent:.1em;margin:6px 0 8px}
+  .word{white-space:pre-line;font-family:var(--serif);font-weight:600;font-size:clamp(16.5px,4.9vw,19.5px);line-height:1.75;letter-spacing:.03em}
+  .rows{display:flex;flex-direction:row-reverse;justify-content:center;margin:18px -9px 0;border-top:1px solid rgba(168,138,80,.5);border-bottom:1px solid rgba(168,138,80,.5)}
+  .rows div{writing-mode:vertical-rl;text-align:left;height:186px;padding:14px 0;flex:1;display:flex;flex-direction:column;justify-content:center;font-family:var(--serif);font-weight:500;font-size:15.5px;line-height:1.5;letter-spacing:.06em}
+  .rows div+div{border-right:1px solid rgba(168,138,80,.32)}
+  .rows b{font-weight:700;color:var(--gold-t);letter-spacing:.04em}
+  .rows span{white-space:pre-line}
+  .rows i{font-style:normal} .rows .tcy{text-combine-upright:all;-webkit-text-combine:horizontal;letter-spacing:0}
+  .rows div:last-child span{letter-spacing:0}
+  .gloss{font-size:12.5px;line-height:1.7;margin-top:12px;color:#4A4A50}
+  .slip .foot{font-size:11px;letter-spacing:.03em;color:var(--gold-t);margin-top:10px}
+  .open .letter,.open .tap{display:none}
+  .open .slip{display:block}
+  .after{display:none;max-width:364px;margin:26px auto 0;color:rgba(244,241,233,.9)}
+  .open .after{display:block;animation:up .6s .5s both}
+  @keyframes up{from{opacity:0;transform:translateY(8px)}}
+  .save{font-size:13.5px}
+  .end .letter,.end .tap,.end .save,.end .again{display:none}
+  .end .after{display:block;margin-top:0}
+  .end .head p{line-height:1.9}
+  .cta{margin-top:26px;padding-top:24px;border-top:1px solid rgba(200,167,105,.4)}
+  .cta h2{font-family:var(--serif);font-weight:600;font-size:20px;line-height:1.7;color:#fff;letter-spacing:.05em}
+  .cta p{font-size:14px;margin:8px 0 18px}
+  .btn{display:block;width:100%;padding:15px 12px;border-radius:30px;font-weight:700;font-size:15.5px;border:0;text-align:center}
+  .gold{background:var(--gold);color:var(--navy-d)} .line{margin-top:12px;border:1px solid rgba(244,241,233,.6);color:#fff;font-weight:500}
+  .again{margin-top:20px;font-size:13px;color:rgba(244,241,233,.75)}
+  footer{background:var(--navy-d);color:rgba(244,241,233,.7);text-align:center;font-size:12.5px;padding:24px 16px}
+  footer a{color:var(--gold);padding:4px 6px;display:inline-block}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  @media (max-width:350px){.luck{font-size:56px}.rows div{font-size:13.5px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="index.html"><img src="files/omikuji/logo-white.svg" alt="AMBIs Jiu-Jitsu Academy"></a>
+  <a class="home" href="index.html">トップページへ</a>
+</header>
+<main class="stage" id="stage">
+  <div class="sun" aria-hidden="true"></div>
+  <div class="head">
+    <div class="k">2027 新春　1/31まで</div>
+    <h1>柔術おみくじ</h1>
+    <p id="lead">水引をほどいて、今年のひとことを。</p>
+  </div>
+
+  <button class="letter" id="letter" aria-label="おみくじを引く">
+    <img class="mark" src="files/omikuji/logo-navy.svg" alt="">
+    <img class="knot" src="files/omikuji/mizuhiki.webp" alt="">
+    <span class="ttl">おみくじ</span>
+  </button>
+  <div class="tap"><b>水引をタップしてください</b></div>
+
+  <section class="slip" id="slip" aria-live="polite" tabindex="-1">
+    <div class="in">
+      <img class="mark" src="files/omikuji/logo-navy.svg" alt="AMBIs Jiu-Jitsu Academy">
+      <div class="yr">2027 柔術おみくじ　<span id="no"></span></div>
+      <div class="luck" id="luck"></div>
+      <div class="word" id="word"></div>
+      <div class="rows" id="rows"></div>
+      <p class="gloss" id="gloss"></p>
+      <div class="foot">熊本・水前寺</div>
+    </div>
+  </section>
+
+  <div class="after">
+    <p class="save">スクリーンショットで残して、ストーリーでシェアしてもらえるとうれしいです。</p>
+    <!-- 抽選（LINE）のご案内は、内容が決まってからここに入れる -->
+    <div class="cta">
+      <h2>今年は、続くものをひとつ。</h2>
+      <p>無料体験は、土日のクラスで受け付けています。<br>道着と帯もお貸しします。<span id="season"></span></p>
+      <a class="btn gold" id="toForm" href="taiken.html">無料体験を予約する</a>
+      <a class="btn line" href="https://lin.ee/67nT6Qw2" target="_blank" rel="noopener">公式LINEで聞いてみる</a>
+      <p class="again">おみくじは、1日1回引けます。</p>
+    </div>
+  </div>
+</main>
+<footer><a href="index.html">トップ</a>｜<a href="shindan.html">柔術タイプ診断</a>｜<a href="experience.html">体験の流れ</a>｜<a href="privacy.html">プライバシーポリシー</a><br>© 2026 AMBIs Jiu-Jitsu Academy — 人生に、柔術を。</footer>
+
+<script>
+(function(){
+  // 運勢（w＝出やすさ）。「凶」は入れない。「/」で改行。言葉を足すときは、行をふやすだけでよい
+  var L=[
+   {n:'大吉',w:3,t:['続けるほど、/楽しくなる一年。','好きなものが、/ひとつ増える一年。','はじめたことが、/習慣になる一年。','去年の自分に、/教えたくなる一年。','週末のたびに、/笑っている一年。','思ったより、/遠くまで来ている一年。']},
+   {n:'中吉',w:3,t:['小さな「できた」が、/積み重なる一年。','月曜の朝が、/少し軽くなる一年。','わからないことが、/面白くなる一年。','誰かの背中に、/教わる一年。','迷った日ほど、/行ってよかった一年。','新しい名前を、/いくつも覚える一年。']},
+   {n:'吉',w:3,t:['いつもの週末が、/少し待ち遠しくなる一年。','自分のペースが、/見つかる一年。','同じことのくり返しが、/心地いい一年。','できない日も、/なんだか楽しい一年。','ひと呼吸おくのが、/上手になる一年。','ひとつのものを、/大切に使う一年。']},
+   {n:'小吉',w:2,t:['急がないほうが、/遠くまで行ける一年。','力を抜くと、/うまくいく一年。','一歩ずつが、/いちばん早い一年。','聞いてみると、/道がひらける一年。','休んだあとに、/また始められる一年。','基本に戻ると、/先が見える一年。']},
+   {n:'末吉',w:2,t:['あとから、/じわりと効いてくる一年。','いま種をまくと、/あとが楽しみな一年。','遠回りが、/あとで役に立つ一年。','失敗の数だけ、/話が面白くなる一年。','湯船のように、/ゆっくり温まる一年。','最後に笑うための、/仕込みの一年。']}
+  ];
+  var A=['思い立った週末が、/はじめどき。','週に一度で、/ちょうどいい。','道具より先に、/一度やってみる。','上達は、/忘れたころに。','遅すぎる、/ということはない。','比べるなら、/先月の自分と。','休んでも、/また来ればいい。','見学から、/はじめてよし。','覚えるより、/慣れるが先。','忘れても、/体が覚えている。','一人で行くと、/かえって身軽。','質問は、/その場でするが吉。','三日坊主も、/十回で一か月。','うまい人ほど、/基本が好き。','予定に書けば、/半分できた。','帯は白が、/いちばん自由。'];
+  var D=['同じ時間に、/いつもの顔。','教わった人が、/いつか友になる。','年の離れた友が、/できる兆し。','「お願いします」/から始まる。','聞いてみると、/話がひろがる。','名前を呼ぶと、/近くなる。','静かな人ほど、/話すと面白い。','隣の人に、/ひとことが吉。','仕事の話を、/しない仲もよし。','「ありがとう」/が縁を結ぶ。','久しぶりの人に、/連絡してみる。','同じ失敗で、/笑い合える。','待ち人、/マットの上に来る。','相手がいるから、/うまくなる。','知らない町の、/話が聞ける。','はじめましてが、/多い年。'];
+  var S=['朝の一時間が、/一日を長くする。','予定をひとつ、/先に入れておく。','帰り道の風が、/心地いい。','よく休むのも、/予定のうち。','いつもと違う道に、/楽しみあり。','午前に動けば、/午後はごほうび。','温泉と、/相性よし。','市電に乗ると、/よいことあり。','水前寺を、/ひと回りして吉。','スマホを置くと、/時間が増える。','おいしいものが、/待っている。','洗濯日和に、/恵まれる。','早起きは、/日曜だけでも吉。','家族の予定も、/一緒に立てる。','何もしない日が、/効いてくる。','本を一冊、/かばんに入れて。'];
+  // 今年の◯◯（分類ごと。[名前, 説明]。名前が10文字をこえるときは「/」で改行）
+  var KC={
+   'ガード':[['クローズドガード','下から両足で相手をはさむ、守りと攻めの構え。'],['オープンガード','足を組まずに、手と足で距離をあやつる構え。'],['ハーフガード','相手の片足を、両足ではさむ構え。'],['ディープハーフ','相手の下に、深くもぐり込むハーフガード。'],['Ｚガード','ハーフガードから、ひざを盾のように入れる構え。'],['バタフライガード','座って、両足の甲を相手の内ももにかける構え。'],['シッティング/ガード','座った姿勢で、相手と向き合う構え。'],['デラヒーバガード','相手の足に、外側から自分の足をからめる構え。'],['リバース/デラヒーバ','相手の足に、内側から自分の足をからめる構え。'],['スパイダーガード','両そでをつかみ、足の裏を相手の腕に当てる構え。'],['ラッソーガード','そでをつかみ、足を相手の腕に巻きつける構え。'],['カラースリーブガード/（片襟片袖ガード）','片手でえり、片手でそでをつかむ構え。'],['Ｘガード','相手の下に入り、両足をXの形にかける構え。'],['片足Ｘガード','相手の片足に、自分の両足をからめる構え。'],['ラバーガード','足を高く引きつけて、相手の姿勢をくずす構え。'],['ワームガード','相手の道着のすそを、足に巻いて使う構え。'],['50／50','お互いの足が、同じ形でからみ合う構え。']],
+   'パスガード':[['トレアンドパス','両ひざのあたりをつかみ、足をさばいて横へ抜けるパス。'],['ニースライスパス','ひざをすべらせて、相手の足の間を抜けるパス。'],['オーバーアンダー/パス','相手の足を、片方は上、片方は下から抱えて進むパス。'],['ダブルアンダー/パス','両足を下から抱えて、相手を丸めるように進むパス。'],['レッグドラッグ','相手の足を横へ流して、おさえに入るパス。'],['スタックパス','相手の体を折りたたむように、重さをかけて進むパス。'],['ロングステップ/パス','大きく一歩まわり込んで、足を越えるパス。'],['スマッシュパス','相手の足をまとめておさえ、じわじわ進むパス。'],['ボディロックパス','腰に腕をまわして組み、密着して進むパス。'],['フローティングパス','軽く浮くように動いて、足を越えるパス。'],['ヘッドクォーター','相手の片足をまたいで、次の動きを選べる姿勢。']],
+   'ポジション':[['マウント','相手にまたがって、上からおさえる姿勢。'],['Ｓマウント','足をSの形にして、高い位置で乗る姿勢。'],['テクニカル/マウント','マウントから片ひざを立てた、攻めやすい姿勢。'],['サイドコントロール','相手の横から、胸を合わせておさえる姿勢。'],['バックポジション','相手の背中についた、とても有利な姿勢。'],['ニーオンベリー','片ひざを相手のおなかにのせて、おさえる姿勢。'],['ノースサウス','頭が反対を向く形で、上からおさえる姿勢。'],['袈裟固め','相手の首と腕を抱えて、横からおさえる姿勢。'],['タートル','四つんばいで丸まって、身を守る姿勢。'],['クルスフィックス','相手の両腕を、手と足で別々におさえる姿勢。']],
+   'スイープ':[['シザースイープ','はさみのように足を動かして、横に倒すスイープ。'],['ヒップバンプ/（ヒップスロー）','腰を起こして、体ごと当てて返すスイープ。'],['フラワースイープ','足を大きく振って、相手を横へ返すスイープ。'],['バタフライ/スイープ','足の甲で相手を浮かせて、横へ返すスイープ。'],['草刈り','相手の足首をつかみ、後ろへ倒すスイープ。'],['デラヒーバ/スイープ','足をからめたまま、相手を後ろへ倒すスイープ。'],['Ｘガードスイープ','相手の足を抱えて立ち上がり、倒すスイープ。'],['スパイダー/スイープ','足で相手の腕を引き上げて、横へ返すスイープ。'],['ラッソースイープ','足を相手の腕に巻きつけたまま、横へ返すスイープ。'],['ベリンボロ','くるりと回って、相手の背中側へまわる動き。'],['ウェイタースイープ','相手の足を下から抱え、お盆を運ぶような形で返すスイープ。']],
+   'テイクダウン':[['ダブルレッグ','両足をとって前に出る、代表的なタックル。'],['シングルレッグ','片足をとって倒すタックル。'],['アンクルピック','足首をすばやくとって、倒す動き。'],['アームドラッグ','相手の腕を引いて、横や後ろへまわる動き。'],['カラードラッグ','えりを引いて、相手を前にくずす動き。'],['引き込み','自分から下になって、ガードをつくる動き。'],['大外刈り','相手の足を、外側から大きく刈る投げ。'],['大内刈り','内側から足をかけて、後ろへ倒す投げ。'],['小外刈り','相手のかかとを、外側から刈る投げ。'],['小内刈り','相手の足を、内側から小さく刈る投げ。'],['出足払い','踏み出した足を、タイミングよく払う投げ。'],['背負投','相手を背中にのせて投げる技。'],['大腰','相手を腰にのせて投げる、基本の投げ。'],['払い腰','腰にのせて、足で払い上げる投げ。'],['内股','足を内ももに入れて、はね上げる投げ。'],['体落とし','足を横に出して、前に落とすように投げる技。'],['巴投げ','後ろに倒れながら、足で相手を投げる技。']],
+   'コントロール':[['アンダーフック','わきの下に腕を差して、相手をおさえる形。'],['オーバーフック','相手の腕を、上から巻いておさえる形。'],['クロスフェイス','腕で顔の向きを変えて、動きをおさえる形。'],['枕','相手の頭の下に腕を入れて、おさえる形。'],['シートベルト','背中から、肩とわきに腕をまわす形。'],['フック','足を相手の内ももにかけて、逃がさない形。'],['リスト/コントロール','手首をおさえて、相手の手を自由にさせない形。'],['グリップ','道着のつかみ方。ここから技が始まります。'],['フレーム','腕を枠のように使って、すき間をつくる形。'],['ボディロック','腰に両腕をまわして、しっかり組む形。'],['プレッシャー','体の重さを、うまく相手に伝えること。']],
+   '極め技':[['腕十字固め','両足と腰を使って、相手の腕を伸ばす代表的な技。'],['三角絞め','両足で三角の形をつくる、柔術らしい技。'],['オモプラータ','足を使って、相手の肩を決める技。'],['キムラ','相手の腕を背中側へ曲げる、腕がらみのひとつ。'],['アメリカーナ','相手の腕を頭側へ曲げる、腕がらみのひとつ。'],['リアネイキッド/チョーク（裸絞め）','背中から、腕を首にまわして決める技。'],['送り襟絞め','背中から、えりを使って決める技。'],['十字絞め','両手を交差させて、えりを使う基本の技。'],['袖車絞め/（エゼキエル）','自分のそでをつかんで決める技。'],['肩固め','首と腕をまとめて抱えて決める技。'],['ボーアンド/アローチョーク','弓を引くような形で、えりを使って決める技。'],['ループチョーク','えりを輪のように使って決める技。'],['ベースボール/チョーク','バットを握るような手の形で、えりを使う技。'],['ギロチンチョーク','前から相手の首を抱えて決める技。'],['ダースチョーク','わきの下から腕を通して、首と腕を決める技。'],['ノースサウス/チョーク','頭が反対を向く位置から、首を抱えて決める技。'],['アンクルロック','足首を伸ばして決める、足の技。'],['ひざ十字固め','ひざを伸ばして決める、経験者向けの技。']],
+   '動き':[['エビ','寝た姿勢から腰を引いて、すき間をつくる動き。'],['逆エビ','エビとは反対の、足のほうへ進む動き。'],['ブリッジ','腰を持ち上げて、相手のバランスをくずす動き。'],['受け身','安全に倒れるための動き。最初に練習します。'],['柔術立ち','身を守りながら、安全に立ち上がる動き。'],['足回し','足を大きく回して、ガードにもどす動き。'],['インバーテッド','肩を使って、くるりと回る動き。'],['ヒップスイッチ','腰の向きを入れかえて、体勢を変える動き。'],['エスケープ','おさえられた形から、抜け出す動き。']],
+   'ことば':[['タップ','「まいった」の合図。早めに伝えるのが、長く続けるこつ。'],['白帯','はじめの帯。黒帯の人も、みんなここから。'],['スパーリング','覚えた動きを、実際に組み合って試す練習。'],['ドリル','同じ動きをくり返して、体になじませる練習。'],['フリーマット','決まった内容のない、自由に練習する時間。'],['ベース','くずれにくい、土台の姿勢。'],['ガード/リテンション','ガードを越えられないように、守り続けること。']]
+  };
+  var K=[];Object.keys(KC).forEach(function(c){KC[c].forEach(function(x){K.push([c,x[0],x[1]])})});
+  var $=function(i){return document.getElementById(i)},stage=$('stage'),KEY='ambis_omikuji_2027';
+  function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function ok(r){return r&&r.length===6&&L[r[0]]&&L[r[0]].t[r[1]]&&A[r[2]]&&D[r[3]]&&S[r[4]]&&K[r[5]]}
+  function load(){try{var o=JSON.parse(localStorage.getItem(KEY));return o&&o.d===today()&&ok(o.r)?o.r:null}catch(e){return null}}
+  function save(r){try{localStorage.setItem(KEY,JSON.stringify({d:today(),r:r}))}catch(e){}}
+  function luck(){var s=0,i;for(i=0;i<L.length;i++)s+=L[i].w;var r=Math.random()*s;for(i=0;i<L.length;i++){r-=L[i].w;if(r<0)return i}return 0}
+  function draw(i){return [i,rnd(L[i].t.length),rnd(A.length),rnd(D.length),rnd(S.length),rnd(K.length)]}
+  function kan(n){var k='〇一二三四五六七八九',t=Math.floor(n/10),u=n%10;return (t>1?k[t]:'')+(t?'十':'')+(u?k[u]:'')}
+  function br(x){return x.replace('/','\n')}
+  // 縦書きの中の2けたの数字は、横に並べて1文字分にする
+  function tate(el,x){x.split(/(\d\d)/).forEach(function(p){if(!p)return;var t=document.createElement('i');t.textContent=p;if(/^\d\d$/.test(p))t.className='tcy';el.appendChild(t)})}
+  function fill(r){
+    var o=L[r[0]],no=r[1]+1,j;for(j=0;j<r[0];j++)no+=L[j].t.length;
+    $('no').textContent='第'+kan(no)+'番';$('luck').textContent=o.n;$('word').textContent=br(o.t[r[1]]);
+    $('rows').textContent='';
+    [['習い事',A[r[2]]],['出会い',D[r[3]]],['週末',S[r[4]]],['今年の'+K[r[5]][0],K[r[5]][1]]].forEach(function(x){
+      var d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');
+      b.textContent=x[0];tate(s,br(x[1]));d.appendChild(b);d.appendChild(s);$('rows').appendChild(d)});
+    $('gloss').textContent='「'+K[r[5]][1].replace('/','').replace('／','/')+'」'+K[r[5]][2];
+  }
+  function show(r,again){
+    fill(r);stage.classList.remove('opening');stage.classList.remove('untie');stage.classList.add('open');
+    $('lead').textContent=again?'今日のおみくじです。':'今年のひとことは、こちらです。';
+    if(!again)$('slip').focus({preventScroll:true});
+  }
+  // 効果音：音声ファイルは使わず、その場でつくる。場面ごとに分けて、動きが始まる瞬間に鳴らす
+  var VOL=1; // 全体の音量（0.5で半分、2で2倍）
+  function makeSound(sr){
+    function buf(len){return new Float32Array(Math.floor(sr*len))}
+    function rub(o,t,len,a,lo,hi,pk){ // こすれる音。pk＝いちばん強くなる位置（0〜1）
+      var s=Math.floor(t*sr),m=Math.floor(len*sr),x=0,y=0,j,k1=1-Math.exp(-6.283*hi/sr),k2=1-Math.exp(-6.283*lo/sr);
+      for(j=0;j<m&&s+j<o.length;j++){var p=j/m,w=Math.random()*2-1,e=p<pk?p/pk:(1-p)/(1-pk);x+=k1*(w-x);y+=k2*(x-y);o[s+j]+=(x-y)*a*e*e*(3-2*e)}
+    }
+    function pluck(o,t,f,a){ // 弦をはじく音
+      var s=Math.floor(t*sr),N=Math.round(sr/f+.5),b=new Float32Array(N),z=0,d=0,q=0,w,j;
+      for(j=0;j<N;j++){w=j/N;z+=.6*((Math.random()*2-1)-z);b[j]=(w<.14?w/.14:(1-w)/.86)+.18*z;d+=b[j]}
+      for(j=0;j<N;j++)b[j]-=d/N;
+      for(j=0;s+j<o.length;j++){var c=b[q],e=(q+1)%N;b[q]=.9985*(.5*c+.5*b[e]);q=e;o[s+j]+=c*a*Math.min(1,j/60)*Math.min(1,(o.length-s-j)/(sr*.6))}
+    }
+    var shake=buf(.75),untie=buf(.6),open=buf(3);
+    rub(shake,.02,.2,.16,900,4000,.5);rub(shake,.22,.22,.16,900,4000,.5);rub(shake,.45,.24,.12,900,4000,.5); // 左右にゆれる3回に合わせる
+    rub(untie,0,.55,.42,1100,5200,.35);                                                                       // 水引がほどける
+    rub(open,0,.6,.34,800,4200,.18);                                                                          // 紙がひらく
+    [[.06,587.33,.2],[.17,783.99,.2],[.28,880,.2],[.39,1174.66,.2],[.58,1567.98,.15],[.58,783.99,.15]].forEach(function(x){pluck(open,x[0],x[1],x[2])});
+    return {shake:shake,untie:untie,open:open};
+  }
+  // 音は水引をタップしたときに鳴る（ページを開いただけでは鳴らない）。先に作っておき、タップの瞬間に待たせない
+  var ac=null,snd=null,SR=44100;
+  function ready(){if(!snd)snd=makeSound(SR)}
+  if(new Date()<new Date('2027-02-01T00:00:00+09:00'))setTimeout(ready,400);
+  function wake(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.resume)ac.resume();ready()}catch(e){ac=null}}
+  function play(name){
+    if(!ac||!snd)return;
+    try{var b=ac.createBuffer(1,snd[name].length,SR),s=ac.createBufferSource(),g=ac.createGain();
+      b.getChannelData(0).set(snd[name]);g.gain.value=VOL;s.buffer=b;s.connect(g);g.connect(ac.destination);s.start()}catch(e){}
+  }
+  var busy=false;
+  $('letter').addEventListener('click',function(){
+    if(busy)return;busy=true;wake();
+    var r=draw(luck());save(r);stage.classList.add('opening');
+    var still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+    function done(){play('open');show(r,false);busy=false;if(window.gtag)gtag('event','omikuji_draw',{omikuji_result:L[r[0]].n})}
+    if(still){done();return}
+    play('shake');
+    setTimeout(function(){play('untie');stage.classList.add('untie')},750);
+    setTimeout(done,1350);
+  });
+  $('toForm').addEventListener('click',function(){if(window.gtag)gtag('event','omikuji_to_form')});
+  if(new Date()<new Date('2027-01-10T00:00:00+09:00'))$('season').innerHTML='<br>新年のクラスは、1/9（土）からです。';
+  // 1月限定：2/1 0:00（日本時間）からは引けなくなり、お礼と体験の案内だけになる
+  if(new Date()>=new Date('2027-02-01T00:00:00+09:00')){
+    stage.classList.add('end');document.querySelector('.head .k').textContent='2027 新春';
+    $('lead').innerHTML='今年のおみくじは、1/31で終わりました。<br>たくさん引いていただき、ありがとうございました。<br>また来年のお正月に。';
+    return;
+  }
+  var p=load();if(p)show(p,true);
+  /*PREVIEW*/
+})();
+</script>
+<!--LIVE-->
+<link rel="stylesheet" href="chat-widget.css">
+<script src="chat-data.js"></script>
+<script src="chat-widget.js" defer></script>
+<script src="ga-events.js" defer></script>
+<!--/LIVE-->
+</body>
+</html>
