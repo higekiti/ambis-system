@@ -78,6 +78,7 @@
   .rows div:last-child span{letter-spacing:0}
   .gloss{font-size:12.5px;line-height:1.7;margin-top:12px;color:#4A4A50}
   .slip .foot{font-size:11px;letter-spacing:.03em;color:var(--gold-t);margin-top:10px}
+  .opening .slip{display:block;position:absolute;left:0;right:0;top:0;visibility:hidden;animation:none}
   .open .letter,.open .tap{display:none}
   .open .slip{display:block}
   .after{display:none;max-width:364px;margin:26px auto 0;color:rgba(244,241,233,.9)}
@@ -193,7 +194,7 @@
     $('gloss').textContent='「'+K[r[5]][1].replace('/','').replace('／','/')+'」'+K[r[5]][2];
   }
   function show(r,again){
-    fill(r);stage.classList.remove('opening');stage.classList.remove('untie');stage.classList.add('open');
+    if(again)fill(r);stage.classList.remove('opening');stage.classList.remove('untie');stage.classList.add('open');
     $('lead').textContent=again?'今日のおみくじです。':'今年のひとことは、こちらです。';
     if(!again)$('slip').focus({preventScroll:true});
   }
@@ -231,9 +232,9 @@
   var busy=false;
   $('letter').addEventListener('click',function(){
     if(busy)return;busy=true;wake();
-    var r=draw(luck());save(r);stage.classList.add('opening');
+    var r=draw(luck());save(r);fill(r);stage.classList.add('opening');
     var still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-    function done(){play('open');show(r,false);busy=false;if(window.gtag)gtag('event','omikuji_draw',{omikuji_result:L[r[0]].n})}
+    function done(){show(r,false);requestAnimationFrame(function(){play('open')});busy=false;if(window.gtag)gtag('event','omikuji_draw',{omikuji_result:L[r[0]].n})}
     if(still){done();return}
     play('shake');
     setTimeout(function(){play('untie');stage.classList.add('untie')},750);
